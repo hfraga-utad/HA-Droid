@@ -173,6 +173,7 @@ Im Bereich **Display** schaltest du den **Standby** ein: Nach der eingestellten 
 wird der Bildschirm schwarz und ganz dunkel. Er bleibt dabei wach für Berührungen – **ein Antippen
 weckt ihn sofort**. Statt nur Schwarz kannst du eine **stark gedimmte Uhr** wählen, mit Datum und bis
 zu **drei Infos deiner Wahl** (zum Beispiel Temperatur innen und außen). Die Beschriftung ist frei.
+Automatisch geht es nur im Panel-Modus, **„Jetzt in den Standby“** immer, solange HA-Pocket offen ist.
 
 Für Automationen gibt es beim Gerät „HA-Pocket“ den Schalter **„Standby“**: So legt zum Beispiel ein
 Präsenzmelder das Tablet schlafen und weckt es wieder.

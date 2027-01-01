@@ -160,6 +160,7 @@ In the **Display** section you switch on **standby**: after the chosen time with
 turns black and very dim. It stays awake for touch – **a tap wakes it at once**. Instead of plain
 black you can pick a **heavily dimmed clock** with date and up to **three values of your choice**
 (indoor and outdoor temperature, for example). The labels are yours to choose.
+Automatic standby needs panel mode; **“Standby now”** works whenever HA-Pocket is open.
 
 For automations the device “HA-Pocket” offers the switch **“Standby”** – a presence sensor can put
 the tablet to sleep and wake it again.

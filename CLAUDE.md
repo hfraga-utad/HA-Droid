@@ -780,3 +780,7 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - **Check on a device:** test alarm (sound, full screen with “Stop”), muted phone, real siren/speaker, `dumpsys battery set temp 510`.
 - 0.1.112: `Clock.ring("heat")` plays `frontend/alarm.mp3` (siren) instead of the wake-up tone. The companion app cannot play a sound of ours, so
   Android phones also get `message: TTS` with `media_stream: alarm_stream_max` (never to iPhones: they would show the word “TTS”).
+
+## 2027-01-01 – Standby without panel mode (0.1.114, untested on a device)
+- `setStandby()` used to ignore the request silently outside panel mode. Now it works there too: button bar and system bars are hidden only
+  while standby runs, and leaving the app ends it. Automatic standby (`armIdle`) stays limited to panel mode.

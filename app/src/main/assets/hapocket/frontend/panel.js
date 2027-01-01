@@ -27,9 +27,9 @@ const TEXT = {
     check: "Nach Updates suchen",
     preview: "Vorschau", previewHint: "So sieht der Standby aus – in echt deutlich dunkler. Antippen weckt den Bildschirm.",
     standby: "Standby",
-    standbyHint: "Wirkt im Panel-Modus der App (Knopf „Panel“). Der Bildschirm wird schwarz und ganz dunkel, bleibt aber wach für Berührungen.",
+    standbyHint: "Automatisch geht es nur im Panel-Modus der App (Knopf „Panel“), „Jetzt in den Standby“ immer, solange HA-Pocket offen ist. Der Bildschirm wird schwarz und ganz dunkel, bleibt aber wach für Berührungen.",
     auto: "Automatisch in den Standby", after: "… nach Minuten ohne Berührung", style: "Anzeige im Standby",
-    black: "Nur schwarz", clock: "Gedimmte Uhr", date: "Datum unter der Uhr", now: "Jetzt in den Standby",
+    black: "Nur schwarz", clock: "Gedimmte Uhr", date: "Datum unter der Uhr", now: "Jetzt in den Standby", nowFail: "HA-Pocket ist auf dem Gerät gerade nicht offen",
     infos: "Infos unter der Uhr",
     infosHint: "Bis zu drei Einträge. Die Beschriftung ist frei wählbar – ohne Beschriftung steht nur der Wert da.",
     entity: "Eintrag suchen (Name oder ID)", label: "Beschriftung", remove: "Entfernen", unknown: "Diesen Eintrag gibt es nicht",
@@ -184,9 +184,9 @@ const TEXT = {
     check: "Check for updates",
     preview: "Preview", previewHint: "This is what standby looks like – much darker in reality. A tap wakes the screen.",
     standby: "Standby",
-    standbyHint: "Works in the app's panel mode (button “Panel”). The screen turns black and very dim but stays awake for touch.",
+    standbyHint: "Automatic standby works in the app's panel mode (button “Panel”). “Standby now” works whenever HA-Pocket is open. The screen turns black and very dim but stays awake for touch.",
     auto: "Go to standby automatically", after: "… after minutes without touch", style: "Standby display",
-    black: "Black only", clock: "Dimmed clock", date: "Date below the clock", now: "Standby now",
+    black: "Black only", clock: "Dimmed clock", date: "Date below the clock", now: "Standby now", nowFail: "HA-Pocket is not open on the device right now",
     infos: "Info below the clock",
     infosHint: "Up to three entities. The label is yours to choose – without a label only the value is shown.",
     entity: "Search entity (name or ID)", label: "Label", remove: "Remove", unknown: "This entity does not exist",
@@ -816,7 +816,11 @@ class HaPocketPanel extends HTMLElement {
     this._all("input[name=style]").forEach((r) =>
       r.addEventListener("change", () => { this._call("select", "select_option", "standby_style", { option: r.value }); this._preview(); }));
     this._$("#date").addEventListener("change", (e) => { this._date = e.target.checked; this._save(); this._preview(); });
-    this._$("#now").addEventListener("click", () => this._call("switch", "turn_on", "standby", {}, t.sent));
+    this._$("#now").addEventListener("click", async () => {
+      await this._call("switch", "turn_on", "standby", {}, t.sent);
+      // Ist die App nicht zu sehen, kann sie nicht in den Standby – das auch sagen
+      setTimeout(() => { if (this._state("standby")?.state === "off") this._toast(t.nowFail); }, 2500);
+    });
     this._$("#bright").addEventListener("change", (e) => this._call("light", "turn_on", "screen", { brightness: parseInt(e.target.value, 10) }));
     this._$("#check").addEventListener("click", () => this._call("button", "press", "check_update", {}, t.sent));
     this._$("#restart").addEventListener("click", () => this._call("button", "press", "restart_zigbee", {}, t.sent));

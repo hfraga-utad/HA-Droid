@@ -700,7 +700,7 @@ class MainActivity : Activity() {
 
     @Suppress("DEPRECATION")
     private fun applyImmersive() {
-        window.decorView.systemUiVisibility = if (panel)
+        window.decorView.systemUiVisibility = if (panel || Screen.standby)
             View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
         else View.SYSTEM_UI_FLAG_VISIBLE
@@ -711,19 +711,19 @@ class MainActivity : Activity() {
         val lp = window.attributes
         val b = Screen.brightness(this)
         lp.screenBrightness = when {
-            panel && Screen.standby && !wakeLit -> 0.01f // kleinste Stufe; 0 schaltet bei manchen Geräten ganz ab
+            Screen.standby && !wakeLit -> 0.01f // kleinste Stufe; 0 schaltet bei manchen Geräten ganz ab
             panel && b > 0 -> b / 255f
             else -> android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
         window.attributes = lp
         // Mit automatischem Standby ersetzt dieser die Abschaltzeit von Android: Der Bildschirm muss
         // technisch an bleiben, sonst weckt ihn ein Antippen nicht.
-        if (panel && (Screen.keepOn(this) || Screen.standbyAuto(this) || Screen.standby))
+        if (Screen.standby || (panel && (Screen.keepOn(this) || Screen.standbyAuto(this))))
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
-    // --- Standby (Panel-Modus) --------------------------------------------------------------------
+    // --- Standby (automatisch nur im Panel-Modus, von Hand immer) --------------------------------------------------------------------
     private lateinit var standbyView: FrameLayout
     private lateinit var standbyBox: LinearLayout
     private lateinit var standbyClock: TextView
@@ -745,9 +745,11 @@ class MainActivity : Activity() {
     override fun onUserInteraction() { super.onUserInteraction(); armIdle() }
 
     fun setStandby(on: Boolean) {
-        if (!::standbyView.isInitialized || (on && !panel) || Screen.standby == on) return
+        if (!::standbyView.isInitialized || Screen.standby == on) return
         Screen.standby = on
         standbyView.visibility = if (on) View.VISIBLE else View.GONE
+        // Ohne Panel-Modus verschwinden Knopfleiste und Systemleisten nur, solange der Standby läuft
+        if (!panel) { topViews.forEach { it.visibility = if (on) View.GONE else View.VISIBLE }; applyImmersive() }
         ui.removeCallbacks(tickRun)
         if (on) { updateStandbyText(); ui.postDelayed(tickRun, 15_000) }
         Voice.refreshHa()   // Schalter „Standby“ in Home Assistant gleich nachziehen
@@ -813,7 +815,7 @@ class MainActivity : Activity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && panel) applyImmersive()
+        if (hasFocus && (panel || Screen.standby)) applyImmersive()
     }
 
     override fun onDestroy() {
@@ -980,12 +982,16 @@ class MainActivity : Activity() {
         Screen.visible = false
         checking = false; web.removeCallbacks(haCheck); ui.removeCallbacks(siteRetry)
         AppLog.unlisten(logListener); AppLog.unlistenStatus(statusListener)
-        if (!isChangingConfigurations) Clock.activityHidden(this)
+        if (!isChangingConfigurations) {
+            Clock.activityHidden(this)
+            if (!panel) setStandby(false)        // App verlassen: beim nächsten Öffnen nicht vor Schwarz stehen
+        }
         super.onStop()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        if (Screen.standby) { setStandby(false); return }
         val other = loadedSite?.takeIf { showingWeb && it != haUrl }
         if (other != null) {
             // ESPHome/Zigbee: innerhalb der Seite zurück, sonst zurück zu Home Assistant

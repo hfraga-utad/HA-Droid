@@ -386,8 +386,10 @@ class LocalApi(
             // /standby/info?l1=…&l2=…&l3=… (Zeilen unter der Uhr, URL-kodiert)
             method == "POST" && path == "/screen/reload" -> reply(200, JSONObject().put("ok", Screen.reloadPage()))
             method == "POST" && path == "/standby" -> {
-                Screen.requestStandby(query["on"] == "1")
-                Thread.sleep(150) // der Wechsel läuft im UI-Thread; die Antwort soll ihn schon zeigen
+                val on = query["on"] == "1"
+                Screen.requestStandby(on)
+                // der Wechsel läuft im UI-Thread; die Antwort soll ihn schon zeigen
+                for (i in 1..10) { Thread.sleep(100); if (Screen.standby == on) break }
                 reply(200, status())
             }
             method == "POST" && path == "/standby/config" -> {

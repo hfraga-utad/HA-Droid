@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.114
+
+- **Fixed:** “Standby now” did nothing unless the app was in panel mode. It now works whenever HA-Pocket is open; a tap wakes the screen. Automatic standby still needs panel mode.
+
 ## 0.1.113
 
 - The “Zigbee & MQTT” tab is now called **“Zigbee & Bluetooth”**. MQTT is still on the same page.
