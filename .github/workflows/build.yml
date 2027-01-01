@@ -118,9 +118,7 @@ jobs:
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E 'Signer #1 certificate (DN|SHA-256)' || true
 
       - name: APK umbenennen
-        run: |
-          cp app/build/outputs/apk/debug/app-debug.apk HA-Droid.apk
-          cp HA-Droid.apk HA-Pocket.apk   # Apps bis 0.1.118 holen ihr Update unter dem alten Namen
+        run: cp app/build/outputs/apk/debug/app-debug.apk HA-Droid.apk
 
       # Für das Update in der App: Versionsnummer und Prüfsumme der APK
       - name: version.json schreiben
@@ -141,7 +139,7 @@ jobs:
         run: |
           ./scripts/release-notes.sh "0.1.$(( ${{ github.run_number }} + 100 ))" > release-notes.md
           gh release delete aktuell --yes --cleanup-tag || true
-          gh release create aktuell HA-Droid.apk HA-Pocket.apk version.json \
+          gh release create aktuell HA-Droid.apk version.json \
             --title "HA-Droid 0.1.$(( ${{ github.run_number }} + 100 )) (Beta)" \
             --notes-file release-notes.md \
             --target "${{ github.sha }}" --prerelease

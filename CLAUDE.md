@@ -792,7 +792,7 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 ## 2027-01-01 – HA-Droid: new name, look and tidier menus (0.1.119, integration 0.31.0, untested on a device)
 - Visible name is **HA-Droid**. **Unchanged on purpose:** package `de.drsilv.hapocket`, integration domain `hapocket`, WS/LocalApi paths, file and
   preference names, firmware. Changing them would lose data or entities. Always credit HA-Pocket (NOTICE, About, READMEs).
-- CI also publishes the same APK as `HA-Pocket.apk`: apps up to 0.1.118 download that name. Do not remove.
+- The release holds only `HA-Droid.apk` (since 0.1.122, user's wish). Apps up to 0.1.118 look for `HA-Pocket.apk` and need one manual install.
 - The voice pipeline is found under both names and renamed to “HA-Droid” the next time it is saved (`PIPELINE_OLD`).
 - Logo `design/logo.svg` (phone with a house on its screen, 0.1.121), flat style without outlines – deliberately unlike the original's comic style. Colours `#7566f2` / `#4a3cc4`. `website/` still belongs to the original project.
 - Rule for the page: show only what Home Assistant lacks or what is much easier here; otherwise link to it. Tabs: overview, display, voice, clock,

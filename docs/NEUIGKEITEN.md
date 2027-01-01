@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.122
+
+- The release now contains only HA-Droid.apk. If you still have 0.1.118 or older, install HA-Droid.apk once by hand; your data stays. Nothing else changed.
+
 ## 0.1.121
 
 - **New logo:** a phone with a house on its screen, in the app icon, the status bar, the settings page and Home Assistant.
