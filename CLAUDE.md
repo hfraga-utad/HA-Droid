@@ -715,22 +715,23 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   Bildschirmhöhe misst, muss danach nachmessen.
 - **Am Redmi Pad prüfen (NICHT zuerst Lenovo):** Knopf in HA drücken → Seite lädt neu, gleiches Dashboard, weiter angemeldet, Leisten weg.
 
-## 01.01.2027 – Lokale Sprache ohne Internet (Zweig `local-voice`, Erweiterung 0.26.0, ungetestet am Gerät)
-- **Aufbau:** `localvoice.py` (Laden, Ausführen, Sprache), `stt.py`/`tts.py` (Einträge in HA), `correct.py` (Gerätenamen
-  richten), `localvoice_models.json` (Sprachen, Adressen, Prüfsummen). App: `PhoneTts.kt`, LocalApi `GET/POST /tts`.
-  Programme baut `scripts/fetch-localvoice.sh` nach `assets/localvoice` → `files/localvoice/base`, im Linux `/localvoice`.
-- **Sprache:** immer `hass.config.language`; Wechsel lädt die passenden Dateien und löscht die alten. Fehlt etwas: Hinweis
-  auf der Seite und Reparatur `local_voice_language`.
-- **Pro Frage ein Prozess** – kein Speicher belegt, wenn niemand spricht; dafür lädt das Modell jedes Mal neu.
-- **Geprüft (PC):** in Home Assistant 2026.2.3 mit echten Downloads, ARM64-Programme unter qemu. **Nicht geprüft:**
-  am Gerät (proot, Tempo, Arbeitsspeicher), Stimme des Geräts, echte Sprecher, Darstellung der Seite in Home Assistant.
-- **Erkennung:** mit synthetischen portugiesischen Stimmen wurde mit beiden Motoren nur etwa jeder zweite Befehl richtig.
+## 2027-01-01 – Local voice without internet (branch `local-voice`, integration 0.26.0, untested on a device)
+- **Structure:** `localvoice.py` (downloading, running, language), `stt.py`/`tts.py` (entities in HA), `correct.py` (fixes misheard
+  device names), `localvoice_models.json` (languages, addresses, checksums). App: `PhoneTts.kt`, LocalApi `GET/POST /tts`.
+  `scripts/fetch-localvoice.sh` builds the programs into `assets/localvoice` → `files/localvoice/base`, `/localvoice` inside Linux.
+- **Language:** always `hass.config.language`; changing it downloads the matching files and deletes the old ones. If something is
+  missing: note on the page and repair issue `local_voice_language`.
+- **One process per question** – no memory used while nobody speaks; in return the model is loaded every time.
+- **Tested (PC):** in Home Assistant 2026.2.3 with real downloads, ARM64 programs under qemu. **Not tested:** on a device (proot,
+  speed, memory), the device's own voice, real speakers, the page inside Home Assistant.
+- **Recognition:** with synthetic Portuguese voices, both engines got clearly fewer than half of the commands fully right in most runs
+  (2 to 8 out of 13).
 
-## 01.01.2027 – Bluetooth-Sensoren über das Handy (Zweig `phone-bluetooth`, Erweiterung 0.27.0, ungetestet am Gerät)
-- `BleScan.kt` sucht, solange HA an `GET /ble/stream` hängt (Päckchen: Länge, Adresse, RSSI, Rohdaten); `ble.py` meldet sich in HA
-  als entfernter Empfänger an (`BaseHaRemoteScanner`, nur zuhören). Schalter `POST /ble?on=`, Status `ble{…}`, WS `hapocket/ble/get|set`.
-- Android: Erlaubnis Standort („Immer zulassen“) + Standort an. Dunkler Bildschirm → nur die Suche mit Filtern liefert (`filters()`;
-  fehlende Sensor-Arten dort ergänzen). Neustart der Suche alle 8 min.
-- Keine Änderung an Firmware oder C6-Protokoll; `BleLink` bleibt unberührt. **Zuerst prüfen: stört die Suche die C6-Verbindung?**
-- **Geprüft (PC):** HA 2026.2.3 mit nachgestellter App: BTHome-Thermometer wird gefunden, Werte stimmen, Aus/Ein/Entladen.
-  **Am Gerät prüfen:** Erlaubnis-Abfrage, echte Sensoren, 1 h mit dunklem Bildschirm, Akkuverbrauch.
+## 2027-01-01 – Bluetooth sensors through the phone (branch `phone-bluetooth`, integration 0.27.0, untested on a device)
+- `BleScan.kt` scans while HA is connected to `GET /ble/stream` (packets: length, address, RSSI, raw data); `ble.py` registers in HA as
+  a remote receiver (`BaseHaRemoteScanner`, listen only). Switch `POST /ble?on=`, status `ble{…}`, WS `hapocket/ble/get|set`.
+- Android: location permission (“Allow all the time”) + location turned on. Screen off → only the filtered scan delivers (`filters()`;
+  add missing kinds of sensors there). The scan restarts every 8 minutes.
+- No change to firmware or C6 protocol; `BleLink` is untouched. **Check first: does scanning disturb the C6 connection?**
+- **Tested (PC):** HA 2026.2.3 with a simulated app: BTHome thermometer is found, values are right, off/on/unload.
+  **Check on a device:** permission prompt, real sensors, 1 h with the screen off, battery use.
