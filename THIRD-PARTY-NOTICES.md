@@ -19,6 +19,9 @@ come from others and keep their own licenses.
 | **Ton-Aufbereitung „micro frontend“** aus TensorFlow Lite Micro, gebündelt von pymicro-features (`libmicrofrontend.so`) | Apache-2.0 | https://github.com/rhasspy/pymicro-features |
 | ↳ darin: **KISS FFT** | BSD-3-Clause | https://github.com/mborgerding/kissfft |
 | **Weckwort-Modelle** (microWakeWord: „Hey Jarvis“, „Okay Nabu“, „Hey Mycroft“) | Apache-2.0 | https://github.com/esphome/micro-wake-word-models |
+| **TinyASR** (Spracherkennung, in `tinyasr-cli`), Quelltext des Programms in `localvoice/` | Apache-2.0 | https://github.com/dkaraush/tinyasr |
+| **GNU C Library** (`assets/localvoice/lib`), unverändert aus conda-forge | LGPL-2.1-or-later | https://www.gnu.org/software/libc/ – Bauanleitung: https://github.com/conda-forge/linux-sysroot-feedstock |
+| **GCC-Laufzeit** (`libstdc++`, `libgcc_s`), aus conda-forge, ohne Fehlersuch-Angaben | GPL-3.0-or-later mit GCC Runtime Library Exception | https://gcc.gnu.org – Bauanleitung: https://github.com/conda-forge/ctng-compilers-feedstock |
 | **Zigbee-Firmware für den ESP32-C6** (`zigbee-c6-factory.bin`), Quelltext in `firmware/` | MIT (Grundlage: esp-coordinator) | https://github.com/tostmann/esp-coordinator – siehe `firmware/LICENSE`, `firmware/HERKUNFT.md` |
 | ↳ darin: ESP-IDF, NimBLE, Mbed TLS | Apache-2.0 | https://github.com/espressif/esp-idf |
 | ↳ darin: esp-zigbee-lib, esp-zboss-lib (nur als Binärbibliothek) | Espressif-Lizenz für ZBOSS/Zigbee-SDK | https://github.com/espressif/esp-zigbee-sdk, https://github.com/espressif/esp-zboss-lib |
@@ -47,6 +50,11 @@ https://www.gnu.org/licenses/lgpl-3.0.txt
 | Bestandteil | Lizenz | Quelle |
 |---|---|---|
 | **Home Assistant Core** (offizielles Container-Image, enthält Alpine Linux und viele weitere Pakete mit eigenen Lizenzen) | Apache-2.0 | https://github.com/home-assistant/core – Image: `ghcr.io/home-assistant/home-assistant` |
+| **TinyASR-Modelle** (lokale Sprache, nur wenn eingeschaltet) | Apache-2.0 | https://github.com/dkaraush/tinyasr |
+| **Silero VAD** (lokale Sprache) | MIT | https://github.com/snakers4/silero-vad |
+| **sherpa-onnx** mit ONNX Runtime (lokale Sprache), eigenständige Programme; enthält **espeak-ng** | Apache-2.0 / MIT; espeak-ng: GPL-3.0-or-later | https://github.com/k2-fsa/sherpa-onnx, https://github.com/espeak-ng/espeak-ng |
+| **FastConformer-Modelle** von NVIDIA NeMo (lokale Sprache) | siehe Modellkarte (meist CC-BY-4.0) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models |
+| **Piper-Stimmen** (lokale Sprache) | je Stimme verschieden, liegt der Stimme bei (`MODEL_CARD`); manche nur nicht-kommerziell | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
 | **Zigbee2MQTT** (Alpine-Paket) | GPL-3.0 | https://github.com/Koenkk/zigbee2mqtt |
 | **Eclipse Mosquitto** (Alpine-Paket) | EPL-2.0 / EDL-1.0 | https://github.com/eclipse-mosquitto/mosquitto |
 

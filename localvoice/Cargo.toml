@@ -1,0 +1,14 @@
+[package]
+name = "tinyasr-cli"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Ein gesprochener Satz rein, eine Zeile Text raus (für HA-Pocket)"
+
+[dependencies]
+# Derselbe Stand wie die Modelle in app/src/main/assets/hapocket/localvoice_models.json
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "388ffb2eb7d3ba39d9c6b39272f2d6a47b1dc454" }
+
+[profile.release]
+lto = "thin"
+strip = true

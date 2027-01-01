@@ -194,6 +194,19 @@ everything up on the “HA-Pocket” page in the **Voice** section:
    also set up Gemini or OpenAI.
 5. Turn on **“Listen and answer after the wake word”**. **“Listen now”** lets you try it without the wake word.
 
+#### Without internet: local voice (beta)
+
+Under **“Local voice”** you turn on what should run on the device itself. It is downloaded once and can then be chosen
+for “Listens” and “Speaks”, next to the online providers:
+
+- **Listening:** TinyASR (small, 75 languages) or FastConformer (larger, a few languages). Try which one understands you better.
+- **Speaking:** a Piper voice or the device's own voice (Android “Text-to-speech”, offline voice).
+- **Answers:** choose “Home Assistant”. Everything then works without AI and without internet, but only with fixed commands.
+
+It follows the language Home Assistant is set to. If there is nothing for listening or speaking in that language, the page
+says so, and so does Settings → System → Repairs. Name your devices the way you say them (aliases in Home Assistant):
+HA-Pocket uses these names to fix slightly misheard ones, except for locks, alarms and gates.
+
 Simple commands like “turn on the light” are handled by Home Assistant itself without asking the AI – that
 is faster. Saying the wake word interrupts an answer, a tap cancels it.
 

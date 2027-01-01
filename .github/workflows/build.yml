@@ -40,6 +40,12 @@ jobs:
       - name: Weckwort-Bausteine holen
         run: ./scripts/fetch-wakeword.sh
 
+      # Hilfsprogramm für die lokale Sprache bauen und einen gesprochenen Satz damit prüfen
+      - name: Lokale Sprache bauen
+        run: |
+          sudo apt-get install -y -qq qemu-user binutils-aarch64-linux-gnu >/dev/null
+          ./scripts/fetch-localvoice.sh
+
       # Rechnung der Bluetooth-Anmeldung in der Firmware gegen feste Prüfwerte
       # (dieselben Werte prüft LinkCryptoTest in der App → App und ESP rechnen gleich)
       - name: Firmware-Verschlüsselung prüfen

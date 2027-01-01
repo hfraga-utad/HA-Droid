@@ -23,6 +23,10 @@ class Paths(ctx: Context) {
     val envFile = File(files, "image-env.txt")
     val installedMarker = File(files, "installed.txt")
 
+    // Lokale Sprache: Programme und Modelle, im Linux als /localvoice. Außerhalb von /config, damit die
+    // Backups klein bleiben (ein Modell hat 35–130 MB).
+    val localVoice = File(files, "localvoice")
+
     /** Lief Home Assistant auf diesem Gerät schon einmal? (gilt auch, wenn ein Update das Linux gerade ersetzt) */
     fun wasSetUp(): Boolean = File(config, ".HA_VERSION").exists()
 

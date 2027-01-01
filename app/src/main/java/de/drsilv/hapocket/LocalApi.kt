@@ -427,6 +427,15 @@ class LocalApi(
                 Voice.begin(ctx, "")
                 reply(200, JSONObject().put("ok", true))
             }
+            // Sprachausgabe des Geräts: GET /tts?lang=pt-PT (gibt es eine Stimme ohne Internet?),
+            // POST /tts?lang=…&text=… → {"file": "….wav"} in /localvoice/tmp
+            path == "/tts" -> {
+                val dec = { k: String -> query[k]?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty() }
+                if (method == "GET") { reply(200, JSONObject().put("available", PhoneTts.available(ctx, dec("lang")))); return }
+                val file = PhoneTts.speak(ctx, paths, dec("lang"), dec("text"))
+                if (file != null) reply(200, JSONObject().put("file", file.name))
+                else reply(409, JSONObject().put("error", tr("Die Sprachausgabe des Geräts hat nichts geliefert", "The device's text-to-speech returned nothing")))
+            }
             // Nur zum Prüfen: Tondatei aus /config statt des Mikrofons (16 kHz, 16 Bit, mono, ohne Kopf)
             method == "POST" && path == "/voice/test" -> {
                 val name = query["file"]?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty()
@@ -528,6 +537,10 @@ object IntegrationInstaller {
                 }
             }
             copy(ASSET_DIR, target)
+            // Programme für die lokale Sprache (scripts/fetch-localvoice.sh), ausführbar machen
+            val base = File(paths.localVoice, "base")
+            copy("localvoice", base)
+            base.walk().filter { it.isFile }.forEach { it.setExecutable(true, true) }
             if (n > 0) AppLog.i(tr("Erweiterung: $n Datei(en) nach /config/custom_components/hapocket gelegt", "Integration: $n file(s) placed in /config/custom_components/hapocket"))
         } catch (e: Exception) {
             AppLog.e(tr("Erweiterung konnte nicht angelegt werden", "Could not install the integration"), e)

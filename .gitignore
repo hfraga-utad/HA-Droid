@@ -15,6 +15,9 @@ app/src/main/assets/licenses/
 *.keystore
 *.jks
 *.p12
+# Lokale Sprache: baut und holt scripts/fetch-localvoice.sh
+app/src/main/assets/localvoice/
+localvoice/target/
 # Weckwort: Quellen und Modelle holt scripts/fetch-wakeword.sh
 app/src/main/cpp/third_party/
 app/src/main/assets/wakeword/

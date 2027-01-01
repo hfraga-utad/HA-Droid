@@ -57,6 +57,10 @@ const TEXT = {
     animShown: "Läuft jetzt am Gerät",
     ownWake: "Eigenes Weckwort", ownWakeHint: "Ein microWakeWord-Modell: die .tflite-Datei und die .json dazu zusammen auswählen – fertige gibt es zum Beispiel bei ESPHome, eigene lassen sich trainieren.",
     ownWakePick: "Hochladen …", ownWakeNone: "noch keins hochgeladen", ownWakeUploaded: "Weckwort hochgeladen und ausgewählt",
+    lv: "Lokale Sprache (ohne Internet)", lvHint: "Hören und Sprechen direkt auf dem Gerät. Was du einschaltest, wird einmal geladen und steht danach unter „KI-Assistent“ bei „Hört“ und „Spricht“ zur Wahl, neben den Online-Anbietern. Antworten kann „Home Assistant“ selbst, ganz ohne KI.",
+    lvLang: "Sprache", lvLangHint: "Wie in Home Assistant eingestellt", lvPart: { tinyasr: "Hören: TinyASR", fastconformer: "Hören: FastConformer", piper: "Sprechen: Piper-Stimme", phone: "Sprechen: Stimme des Geräts" },
+    lvVoice: "Piper-Stimme", lvVoiceHint: "Jede Stimme hat ihre eigene Lizenz, manche nur für private Nutzung", lvNot: "Gibt es für diese Sprache nicht", lvReady: "Bereit", lvLoad: "Lädt … {p} %", lvLoad0: "Lädt …", lvWait: "Wartet …", lvSize: "Download etwa {n} MB", lvNoSize: "Kein Download",
+    lvWarn: { both: "Für deine Sprache gibt es weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert auf diesem Gerät nur mit einem Online-Anbieter.", stt: "Für deine Sprache gibt es keine lokale Spracherkennung. Zum Hören brauchst du einen Online-Anbieter.", tts: "Für deine Sprache gibt es keine lokale Stimme. Zum Sprechen brauchst du einen Online-Anbieter." },
     ai: "KI-Assistent", aiHint: "Wohin deine Frage geht. Anbieter wählen, API-Schlüssel einfügen, Modell aussuchen – HA-Pocket richtet den Rest in Home Assistant ein und nutzt ihn als Assistenten „HA-Pocket“. Der Schlüssel bleibt in deinem Home Assistant.",
     aiProvider: "Anbieter", aiKey: "API-Schlüssel", aiKeyKeep: "eingerichtet – leer lassen, um den vorhandenen zu nutzen",
     aiKeyWhere: "Schlüssel gibt es bei", aiModel: "Modell", aiLoad: "Modelle laden", aiLoading: "Frage Modelle ab …",
@@ -64,7 +68,7 @@ const TEXT = {
     aiRecommended: "empfohlen", aiCurrent: "aktuell",
     aiNoSpeech: "Dieser Anbieter kann nicht hören und sprechen. Dafür zusätzlich Google Gemini oder OpenAI einrichten (unten auswählen).",
     aiUses: "Assistent „HA-Pocket“", aiAnswer: "Antwortet", aiStt: "Hört", aiTts: "Spricht", aiNone: "– nichts –",
-    aiNeedStt: "Zum Hören fehlt noch etwas: richte Google Gemini oder OpenAI ein.",
+    aiNeedStt: "Zum Hören fehlt noch etwas: schalte oben „Lokale Sprache“ ein oder richte Google Gemini oder OpenAI ein.",
     aiNoPipe: "Noch nicht eingerichtet.", aiCount: "{n} Modelle gefunden",
     cAlarms: "Wecker", cAlarmsHint: "Klingelt auf diesem Gerät – auch ohne Internet und wenn Home Assistant gerade neu startet. Ohne Wochentage klingelt ein Wecker einmal und schaltet sich dann aus.",
     cAdd: "Wecker hinzufügen", cNone: "Noch kein Wecker.", cLabel: "Name (optional)", cNext: "Nächster Wecker", cNoNext: "keiner geplant",
@@ -190,6 +194,10 @@ const TEXT = {
     animShown: "Playing on the device now",
     ownWake: "Own wake word", ownWakeHint: "A microWakeWord model: select the .tflite file and its .json together – ready-made ones come from ESPHome, for example, or train your own.",
     ownWakePick: "Upload …", ownWakeNone: "none uploaded yet", ownWakeUploaded: "Wake word uploaded and selected",
+    lv: "Local voice (no internet)", lvHint: "Listening and speaking right on the device. Whatever you turn on is downloaded once and can then be chosen under “AI assistant” for “Listens” and “Speaks”, next to the online providers. “Home Assistant” itself can answer, without any AI.",
+    lvLang: "Language", lvLangHint: "As set in Home Assistant", lvPart: { tinyasr: "Listening: TinyASR", fastconformer: "Listening: FastConformer", piper: "Speaking: Piper voice", phone: "Speaking: device voice" },
+    lvVoice: "Piper voice", lvVoiceHint: "Each voice has its own licence, some for private use only", lvNot: "Not available for this language", lvReady: "Ready", lvLoad: "Downloading … {p} %", lvLoad0: "Downloading …", lvWait: "Waiting …", lvSize: "Download about {n} MB", lvNoSize: "No download",
+    lvWarn: { both: "There is neither local speech recognition nor a local voice for your language. On this device the voice assistant only works with an online provider.", stt: "There is no local speech recognition for your language. Listening needs an online provider.", tts: "There is no local voice for your language. Speaking needs an online provider." },
     ai: "AI assistant", aiHint: "Where your question goes. Pick a provider, paste your API key, choose a model – HA-Pocket sets up the rest in Home Assistant and uses it as the “HA-Pocket” assistant. The key stays in your Home Assistant.",
     aiProvider: "Provider", aiKey: "API key", aiKeyKeep: "set up – leave empty to keep the existing one",
     aiKeyWhere: "Get a key at", aiModel: "Model", aiLoad: "Load models", aiLoading: "Fetching models …",
@@ -197,7 +205,7 @@ const TEXT = {
     aiRecommended: "recommended", aiCurrent: "current",
     aiNoSpeech: "This provider cannot listen or speak. For that, also set up Google Gemini or OpenAI (choose below).",
     aiUses: "“HA-Pocket” assistant", aiAnswer: "Answers", aiStt: "Listens", aiTts: "Speaks", aiNone: "– none –",
-    aiNeedStt: "Listening still needs a provider: set up Google Gemini or OpenAI.",
+    aiNeedStt: "Listening still needs a provider: turn on “Local voice” above or set up Google Gemini or OpenAI.",
     aiNoPipe: "Not set up yet.", aiCount: "{n} models found",
     cAlarms: "Alarms", cAlarmsHint: "Rings on this device – even without internet and while Home Assistant restarts. An alarm without weekdays rings once and then switches itself off.",
     cAdd: "Add alarm", cNone: "No alarm yet.", cLabel: "Name (optional)", cNext: "Next alarm", cNoNext: "none planned",
@@ -504,6 +512,15 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" style="margin:12px 0 0">${t.voiceTap}</p>
           </section>
           <section>
+            <h2><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}</h2><p class="hint">${t.lvHint}</p>
+            <p class="bad" id="lv-warn" hidden></p>
+            <div class="row first"><span>${t.lvLang}<small>${t.lvLangHint}</small></span><b style="font-weight:500" id="lv-lang"></b></div>
+            ${["tinyasr", "fastconformer", "piper", "phone"].map((k) =>
+              `<div class="row"><span>${t.lvPart[k]}<small id="lv-s-${k}"></small></span>${sw(`lv-${k}`)}</div>`).join("")}
+            <div class="row" id="lv-voice-row" hidden><span>${t.lvVoice}<small>${t.lvVoiceHint}</small></span><select id="lv-voice" style="max-width:260px"></select></div>
+            <p class="bad" id="lv-err" hidden></p>
+          </section>
+          <section>
             <h2><ha-icon icon="mdi:robot-outline"></ha-icon>${t.ai}</h2><p class="hint">${t.aiHint}</p>
             <div class="row first"><span>${t.aiProvider}</span><select id="ai-prov">
               ${Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></div>
@@ -752,6 +769,8 @@ class HaPocketPanel extends HTMLElement {
     this._$("#ai-key").addEventListener("input", () => { this._$("#ai-model").disabled = true; this._$("#ai-setup").disabled = true; });
     this._$("#ai-load").addEventListener("click", () => this._aiModels());
     this._$("#ai-setup").addEventListener("click", () => this._aiSetup());
+    for (const k of ["tinyasr", "fastconformer", "piper", "phone"]) this._$(`#lv-${k}`).addEventListener("change", (e) => this._lvSet({ part: k, on: e.target.checked }));
+    this._$("#lv-voice").addEventListener("change", (e) => this._lvSet({ voice: e.target.value }));
     for (const k of ["conv", "stt", "tts"]) this._$(`#ai-${k}`).addEventListener("change", () => this._aiPipeline({}));
     this._$("#w-input").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) this._ownWakeUpload(files); });
     this._$("#a-input").addEventListener("change", (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) this._animUpload(file); });
@@ -1116,6 +1135,7 @@ class HaPocketPanel extends HTMLElement {
     await this._wakeCall(null, true);
     this._animLoad();
     this._aiLoad();
+    this._lvLoad();
     clearInterval(this._wakeTimer);
     this._wakeTimer = setInterval(() => {
       if (this._tab !== "voice" || !this.isConnected) { clearInterval(this._wakeTimer); return; }
@@ -1232,6 +1252,50 @@ class HaPocketPanel extends HTMLElement {
       this._aiModelsFor = prov;
       this._toast(t.aiCount.replace("{n}", res.models.length));
     } catch (err) { this._toast(err?.message || t.failed); }
+  }
+
+  // Lokale Sprache: Zustand holen; solange etwas lädt, alle 2 s nachsehen
+  async _lvLoad(res) {
+    clearTimeout(this._lvTimer);
+    try { this._lv = res || await this._hass.callWS({ type: "hapocket/local_voice/get" }); }
+    catch (err) { this._$("#lv-err").hidden = false; this._$("#lv-err").textContent = err?.message || this._t.failed; return; }
+    this._lvRender();
+    if (this._lv.busy && this.isConnected) this._lvTimer = setTimeout(() => this._lvLoad(), 2000);
+    else if (this._lvWas) this._aiEngines(); // neu Geladenes in den Listen zeigen
+    this._lvWas = !!this._lv.busy;
+  }
+
+  async _lvSet(change) {
+    try {
+      await this._hass.callWS({ type: "hapocket/local_voice/set", ...change });
+      this._lvWas = true;
+      clearTimeout(this._lvTimer);
+      this._lvTimer = setTimeout(() => this._lvLoad(), 500); // das Laden beginnt gleich danach
+    } catch (err) { this._toast(err?.message || this._t.failed); this._lvLoad(); }
+  }
+
+  _lvRender() {
+    const t = this._t, v = this._lv;
+    this._$("#lv-lang").textContent = v.language;
+    const warn = this._$("#lv-warn");
+    warn.hidden = !v.missing.length;
+    warn.textContent = v.missing.length ? t.lvWarn[v.missing.length > 1 ? "both" : v.missing[0]] : "";
+    for (const [k, p] of Object.entries(v.parts)) {
+      const box = this._$(`#lv-${k}`);
+      box.checked = p.on; box.disabled = !p.offered && !p.on;
+      this._$(`#lv-s-${k}`).textContent = !p.offered ? t.lvNot : p.ready ? t.lvReady
+        : v.busy === k ? (v.percent == null ? t.lvLoad0 : t.lvLoad.replace("{p}", v.percent))
+        : p.on && v.busy ? t.lvWait : p.mb ? t.lvSize.replace("{n}", p.mb) : t.lvNoSize;
+    }
+    this._$("#lv-voice-row").hidden = v.voices.length < 2;
+    const sel = this._$("#lv-voice");
+    if (this.shadowRoot.activeElement !== sel) {
+      sel.innerHTML = "";
+      for (const name of v.voices) sel.append(Object.assign(document.createElement("option"), { value: name, textContent: name.replace("-", " – ").replace(/_/g, " ") }));
+      sel.value = v.voice || "";
+    }
+    this._$("#lv-err").hidden = !v.error;
+    this._$("#lv-err").textContent = v.error || "";
   }
 
   async _aiSetup() {

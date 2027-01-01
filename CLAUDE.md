@@ -714,3 +714,14 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - **Merke für eigene Karten:** Die Kopfzeile verschwindet erst nach dem Laden (`PANEL_JS`), die Knopfleiste mit dem Panel-Modus. Wer die
   Bildschirmhöhe misst, muss danach nachmessen.
 - **Am Redmi Pad prüfen (NICHT zuerst Lenovo):** Knopf in HA drücken → Seite lädt neu, gleiches Dashboard, weiter angemeldet, Leisten weg.
+
+## 01.01.2027 – Lokale Sprache ohne Internet (Zweig `local-voice`, Erweiterung 0.26.0, ungetestet am Gerät)
+- **Aufbau:** `localvoice.py` (Laden, Ausführen, Sprache), `stt.py`/`tts.py` (Einträge in HA), `correct.py` (Gerätenamen
+  richten), `localvoice_models.json` (Sprachen, Adressen, Prüfsummen). App: `PhoneTts.kt`, LocalApi `GET/POST /tts`.
+  Programme baut `scripts/fetch-localvoice.sh` nach `assets/localvoice` → `files/localvoice/base`, im Linux `/localvoice`.
+- **Sprache:** immer `hass.config.language`; Wechsel lädt die passenden Dateien und löscht die alten. Fehlt etwas: Hinweis
+  auf der Seite und Reparatur `local_voice_language`.
+- **Pro Frage ein Prozess** – kein Speicher belegt, wenn niemand spricht; dafür lädt das Modell jedes Mal neu.
+- **Geprüft (PC):** in Home Assistant 2026.2.3 mit echten Downloads, ARM64-Programme unter qemu. **Nicht geprüft:**
+  am Gerät (proot, Tempo, Arbeitsspeicher), Stimme des Geräts, echte Sprecher, Darstellung der Seite in Home Assistant.
+- **Erkennung:** mit synthetischen portugiesischen Stimmen wurde mit beiden Motoren nur etwa jeder zweite Befehl richtig.

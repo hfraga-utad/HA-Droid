@@ -31,6 +31,7 @@ from . import ai_setup
 from .battery import ALLOWED_DOMAINS, BatteryGuard
 from .health import HealthCheck, async_backup_now, async_last_backup, backup_info
 from .lang import tr
+from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
 from .link import async_local_session
 from .wear import COMMIT_CHOICES, DEFAULT_COMMIT, DEFAULT_QUIET, WearControl
 from .const import (
@@ -42,8 +43,9 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.UPDATE, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.LIGHT,
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
+    Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.20.4"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.21.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -71,6 +73,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.battery_guard = BatteryGuard(hass, self)
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
+        self.local_voice = LocalVoice(hass, self)
 
     def _read_token(self) -> str:
         with open(self.hass.config.path(TOKEN_FILE), encoding="utf-8") as f:
@@ -441,6 +444,41 @@ async def _mqtt_call(hass: HomeAssistant, connection: websocket_api.ActiveConnec
 @websocket_api.async_response
 async def _ws_mqtt_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     await _mqtt_call(hass, connection, msg, "GET", "/status")
+
+
+# --- Lokale Sprache ohne Internet (Reiter „Sprache“) ------------------------------------------------------
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/local_voice/get"})
+@websocket_api.require_admin
+@callback
+def _ws_local_voice_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    entry = _entry(hass)
+    if entry is None or getattr(entry, "runtime_data", None) is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        return
+    connection.send_result(msg["id"], entry.runtime_data.local_voice.info())
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/local_voice/set",
+    vol.Optional("part"): vol.In(LOCAL_VOICE_PARTS),
+    vol.Optional("on", default=True): bool,
+    vol.Optional("voice"): vol.All(str, vol.Length(max=64)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_local_voice_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    entry = _entry(hass)
+    if entry is None or getattr(entry, "runtime_data", None) is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        return
+    local_voice: LocalVoice = entry.runtime_data.local_voice
+    try:
+        await local_voice.async_set(msg.get("part"), msg["on"], msg.get("voice"))
+    except LocalVoiceError as err:
+        connection.send_error(msg["id"], "not_offered", str(err))
+        return
+    connection.send_result(msg["id"], local_voice.info())
 
 
 # --- Wecker und Timer (Reiter „Wecker“) ------------------------------------------------------------------
@@ -908,6 +946,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_ai_list)
         websocket_api.async_register_command(hass, _ws_ai_models)
         websocket_api.async_register_command(hass, _ws_ai_setup)
+        websocket_api.async_register_command(hass, _ws_local_voice_get)
+        websocket_api.async_register_command(hass, _ws_local_voice_set)
         websocket_api.async_register_command(hass, _ws_clock_get)
         websocket_api.async_register_command(hass, _ws_clock_set)
         websocket_api.async_register_command(hass, _ws_clock_action)
@@ -932,6 +972,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = PocketCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    await coordinator.local_voice.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     try:
         await _async_register_panel(hass)

@@ -125,6 +125,22 @@
       "assistant": {
         "name": "Sprachassistent"
       }
+    },
+    "stt": {
+      "stt_tinyasr": {
+        "name": "TinyASR (lokal)"
+      },
+      "stt_fastconformer": {
+        "name": "FastConformer (lokal)"
+      }
+    },
+    "tts": {
+      "tts_piper": {
+        "name": "Piper-Stimme (lokal)"
+      },
+      "tts_phone": {
+        "name": "Stimme des Geräts"
+      }
     }
   },
   "issues": {
@@ -143,6 +159,18 @@
     "no_offsite_backup": {
       "title": "Kein Backup außerhalb des Geräts",
       "description": "Backups liegen nur auf diesem Gerät (oder seiner SD-Karte). Geht es verloren oder kaputt, sind alle Einstellungen weg.\n\nAbhilfe: Seite „HA-Pocket“ → Reiter „Backup“ → „OneDrive einrichten“, oder unter Einstellungen → System → Backups einen Cloud-Speicherort wählen und bei den automatischen Backups anhaken."
+    },
+    "local_voice_none": {
+      "title": "Lokale Sprache geht hier nicht",
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es auf diesem Gerät weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert ohne Internet also nicht.\n\nWas geht: unter „HA-Pocket“ → „Sprache“ einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
+    },
+    "local_voice_no_stt": {
+      "title": "Lokale Spracherkennung fehlt für deine Sprache",
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Spracherkennung. Das Gerät kann ohne Internet sprechen, aber nicht hören.\n\nWas geht: unter „HA-Pocket“ → „Sprache“ zum Hören einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
+    },
+    "local_voice_no_tts": {
+      "title": "Lokale Stimme fehlt für deine Sprache",
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Stimme, auch nicht in der Sprachausgabe des Geräts. Das Gerät versteht dich, kann aber nicht antworten.\n\nWas geht: in Android unter „Text-in-Sprache“ Sprachdaten für diese Sprache installieren oder unter „HA-Pocket“ → „Sprache“ zum Sprechen einen Online-Anbieter einrichten."
     }
   }
 }

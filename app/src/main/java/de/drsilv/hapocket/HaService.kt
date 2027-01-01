@@ -300,7 +300,7 @@ class HaService : Service() {
                     else tr("Erster Start – Home Assistant wird eingerichtet. Das dauert eine Weile.", "First start – setting up Home Assistant. This takes a while."))
                 installWithRetry(inst)
             }
-            val proot = Proot(paths)
+            val proot = Proot(paths, extraBinds = listOf(paths.localVoice to "/localvoice"))
             proot.writeHelperScripts()
             AppLog.i(paths.sdBackupDir()?.let { tr("SD-Karte gefunden – Backups möglich unter ${Paths.SD_MOUNT}", "SD card found – backups possible at ${Paths.SD_MOUNT}") }
                 ?: tr("Keine SD-Karte gefunden", "No SD card found"))

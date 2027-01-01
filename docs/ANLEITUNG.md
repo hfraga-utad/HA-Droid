@@ -209,6 +209,20 @@ Alles stellst du auf der Seite „HA-Pocket“ im Bereich **Sprache** ein:
 5. **„Nach dem Weckwort zuhören und antworten“** einschalten. Mit **„Jetzt zuhören“** kannst du ohne Weckwort
    ausprobieren.
 
+#### Ohne Internet: lokale Sprache (Beta)
+
+Unter **„Lokale Sprache“** schaltest du ein, was auf dem Gerät selbst laufen soll. Es wird einmal geladen und steht
+danach bei „Hört“ und „Spricht“ zur Wahl, neben den Online-Anbietern:
+
+- **Hören:** TinyASR (klein, 75 Sprachen) oder FastConformer (größer, nur einige Sprachen). Probiere aus, was dich besser versteht.
+- **Sprechen:** eine Piper-Stimme oder die Stimme des Geräts (Android „Text-in-Sprache“, Stimme ohne Internet).
+- **Antwortet:** „Home Assistant“ wählen. Dann geht alles ohne KI und ohne Internet, aber nur mit festen Befehlen.
+
+Es gilt die Sprache, auf die Home Assistant eingestellt ist. Gibt es für sie nichts zum Hören oder Sprechen, steht das
+auf der Seite und unter Einstellungen → System → Reparaturen. Gib deinen Geräten Namen, wie du sie aussprichst
+(Alias in Home Assistant): Leicht falsch verstandene Namen richtet HA-Pocket damit selbst, außer bei Schlössern,
+Alarmanlagen und Toren.
+
 Einfache Befehle wie „Schalte das Licht an“ erledigt Home Assistant selbst, ohne die KI zu fragen – das geht
 schneller. Mit dem Weckwort lässt sich eine laufende Antwort unterbrechen, Antippen bricht ab.
 
