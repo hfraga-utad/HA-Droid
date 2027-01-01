@@ -70,10 +70,11 @@ Without these two switches the system stops the app after a while.
 1. Home Assistant walks you through onboarding. **Create the user account right away** – Home
    Assistant is reachable on your whole Wi-Fi, and until an account exists anyone on the network
    could create it.
-2. **Add the integration:** Settings → Devices & services. At the top you see
-   **“Discovered: HA-Droid”** → **Add**. You then get the device “HA-Droid” with battery,
-   updates, Zigbee link and more.
-3. **From other devices:** open `http://<device-IP>:8123` in a browser. The address is shown on
+2. **HA-Droid is added by itself** during onboarding, with battery, updates, Zigbee link and more. Only if it is missing later: Settings →
+   Devices & services → **“Discovered: HA-Droid”** → **Add**.
+3. **Useful services:** HA-Droid asks once which free services you want. [More about them](#weather-holidays-and-news)
+4. **Your devices:** the wizard shows what was found on your network, popular brands and a search box. [More about it](#adding-devices)
+5. **From other devices:** open `http://<device-IP>:8123` in a browser. The address is shown on
    the third page of the help screen.
 
 ## 5. Zigbee with the ESP32-C6
@@ -259,6 +260,12 @@ HA-Droid uses these names to fix slightly misheard ones, except for locks, alarm
 
 Simple commands like “turn on the light” are handled by Home Assistant itself without asking the AI – that
 is faster. Saying the wake word interrupts an answer, a tap cancels it.
+
+### Adding devices
+
+Open **“Android settings” → “Connections” → “Add a device”**. At the top you see what Home Assistant found on your network, below it popular brands
+and the full list. Search for a brand or an app name (“Tapo”, “Smart Life”) and tap it: Home Assistant asks for the rest. Many Wi-Fi devices first have to
+join the Wi-Fi in the manufacturer’s app. Zigbee devices are paired in Zigbee2MQTT instead.
 
 ### Weather, holidays and news
 

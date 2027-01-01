@@ -572,5 +572,20 @@
       "Catástrofes (GDACS)",
       "Sismos, cheias e tempestades graves num raio de 500 km"
     ]
-  }
+  },
+  "add": "Adicionar dispositivos",
+  "addHint": "Toca na marca e o Home Assistant pergunta o resto. Muitos dispositivos têm de ser ligados primeiro ao Wi-Fi na app do fabricante.",
+  "addGo": "Adicionar dispositivo",
+  "addFound": "Encontrados na tua rede",
+  "addFoundSee": "Ver",
+  "addSearch": "Procurar marca ou dispositivo",
+  "addPop": "Populares",
+  "addAll": "Todas",
+  "addNone": "Nada encontrado. O dispositivo tem o símbolo Zigbee ou Matter? Então funciona sem a marca: procura por “Matter” ou usa o rádio Zigbee.",
+  "addLocal": "na rede de casa",
+  "addCloud": "pela internet",
+  "addZigbee": "Zigbee: através do rádio Zigbee",
+  "addBack": "Voltar",
+  "addDone": "Concluir",
+  "addZbHint": "Este dispositivo usa Zigbee: liga aqui o rádio e emparelha-o no Zigbee2MQTT"
 }

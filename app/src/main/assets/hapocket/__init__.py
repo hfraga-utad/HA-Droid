@@ -53,7 +53,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.36.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.37.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"

@@ -572,5 +572,20 @@
       "Catastrofi (GDACS)",
       "Terremoti, alluvioni e tempeste gravi entro 500 km"
     ]
-  }
+  },
+  "add": "Aggiungi dispositivi",
+  "addHint": "Tocca la marca e Home Assistant chiede il resto. Molti dispositivi vanno prima collegati al Wi-Fi nell’app del produttore.",
+  "addGo": "Aggiungi dispositivo",
+  "addFound": "Trovati nella tua rete",
+  "addFoundSee": "Vedi",
+  "addSearch": "Cerca marca o dispositivo",
+  "addPop": "Popolari",
+  "addAll": "Tutte",
+  "addNone": "Nessun risultato. Il dispositivo ha il logo Zigbee o Matter? Allora funziona senza la marca: cerca “Matter” o usa la radio Zigbee.",
+  "addLocal": "nella rete di casa",
+  "addCloud": "via internet",
+  "addZigbee": "Zigbee: tramite la radio Zigbee",
+  "addBack": "Indietro",
+  "addDone": "Fine",
+  "addZbHint": "Questo dispositivo usa Zigbee: collega qui la radio e abbinalo in Zigbee2MQTT"
 }

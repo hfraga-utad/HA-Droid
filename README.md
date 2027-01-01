@@ -20,6 +20,18 @@ You need about 3 GB of free storage and 3 GB of memory. Keep the phone on a char
 
 **Coming from 0.1.126 or older?** The new version installs next to the old one. [This is how you move your data.](docs/GUIDE.md#moving-from-01126-or-older)
 
+## Ready from the start
+
+You do not start with an empty system. After you create your user and choose your home:
+
+- **Already set up:** the connection between Home Assistant and the phone, the weather, internet radio and a shopping list.
+- **One tap more:** HA-Droid asks which free services you want, such as weather and news by voice, public holidays, a calendar and a task list.
+  None of them needs an account.
+- **A wizard for your devices:** it shows what was found on your network, popular brands such as Xiaomi, Shelly, Tuya and TP-Link, and a search box for
+  everything else Home Assistant supports. Tap a brand and follow the questions.
+
+You can skip both steps and find them later under **“Android settings” → “Connections”**.
+
 ## What it looks like
 
 <p align="center"><img src="docs/img/app.jpg" alt="Four phone screens showing the “Android settings” page: Overview, Voice, Screen and Battery" width="100%"></p>
@@ -57,6 +69,7 @@ plus up to three values from your home. A tap wakes it. The camera can wake it t
 
 ### 📡 Sensors and devices
 
+- **Wizard:** adds devices step by step, with popular brands on top and a search box.
 - **Bluetooth:** the phone itself picks up thermometers, door sensors and motion sensors that broadcast their values.
 - **Zigbee:** add an ESP32-C6 board for a few euros. [See how](#add-zigbee-for-a-few-euros)
 - **ESPHome:** build firmware for your own ESP32 devices right on the phone.
@@ -64,7 +77,7 @@ plus up to three values from your home. A tap wakes it. The camera can wake it t
 
 ### 🧰 And the rest
 
-- **Weather, holidays and news by voice**, without AI: “Will it rain tomorrow?”. Set up with one tap after the first start
+- **Weather, holidays and news by voice**, without AI: “Will it rain tomorrow?”
 - **Alarms and timers** that ring even while Home Assistant restarts, with the tones already on your device
 - **Remote access** through Tailscale, without opening ports on your router
 - **Backups** to OneDrive or an SD card, and automatically before every Home Assistant update. Restore them with one tap
@@ -90,7 +103,7 @@ HA-Droid is a **beta**. Please set up backups before you rely on it.
 |---|---|
 | ✅ **Tested on devices by the original project** | Home Assistant on Android, Zigbee with the ESP32-C6, updates, backups, alarms, standby |
 | 🟡 **Tried on a phone for the first time** | receiving Bluetooth sensors, the new start screen and settings page |
-| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, weather and news by voice |
+| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, weather and news by voice, the device wizard |
 
 The original project tested on a Motorola moto g05 (Android 15), a Redmi Pad 2 (Android 16) and a ZTE Blade A7 (Android 8.1).
 

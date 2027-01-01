@@ -43,6 +43,7 @@ const TEXT = {
     screenTile: "Bildschirm", on: "An", offS: "Aus", standbyS: "Standby",
     updCore: "Der Motor: Automationen, Geräte, Verlauf", updApp: "Unsere App drumherum: Bildschirm, Sprache, Akku", updZ2m: "Verbindet deine Zigbee-Geräte", autoUpd: "Home Assistant nachts selbst aktualisieren", autoUpdHint: "Nur Home Assistant, nicht die App. Einmal pro Nacht um {t}, immer mit Backup vorher. Es steht dann einige Minuten still.", autoUpdStates: {"ok": "Nichts zu tun", "tonight": "{v} kommt heute Nacht", "wait": "{v} wartet auf die erste Korrektur", "battery": "{v} wartet: Gerät ans Ladegerät", "heat": "{v} wartet: Akku zu warm", "space": "{v} wartet: 4 GB freier Speicher nötig", "failed": "{v} hat nicht geklappt, weiter mit der nächsten Version"},
     svc: "Nützliche Dienste", svcHint: "Kostenlos und ohne Konto. Entfernen: Einstellungen → Geräte & Dienste.", svcAsk: "Diese Dienste gleich einrichten?", svcAskHint: "Ort, Land und Sprache sind schon bekannt. Ein Tipp genügt, alles ist kostenlos und ohne Konto.", svcAdd: "Einrichten", svcLater: "Jetzt nicht", svcLaterHint: "Später findest du das unter „Android-Einstellungen“ → „Verbindungen“.", svcWait: "Wird eingerichtet …", svcFailed: "Nicht geklappt: {s}. Ist das Gerät im Internet?", svcNet: "Braucht Internet. Der Wetterdienst bekommt den ungefähren Standort, die Nachrichten nur Land und Sprache.", svcList: {"weather": ["Wetter fragen", "„Wie ist das Wetter?“, „Regnet es morgen?“ (Met.no, weltweit)"], "holiday": ["Feiertage", "Kalender deines Landes. „Ist morgen Feiertag?“"], "news": ["Nachrichten", "„Was sind die Nachrichten?“ liest fünf Schlagzeilen vor (Google News)"], "planner": ["Kalender und Aufgaben", "Liegen auf diesem Gerät"], "omie": ["Strompreis (OMIE)", "Börsenpreis je Viertelstunde, nur bei dynamischem Tarif sinnvoll"], "workday": ["Arbeitstag", "Für Automationen nur an Werktagen"], "gdacs": ["Katastrophen (GDACS)", "Schwere Erdbeben, Fluten und Stürme im Umkreis von 500 km"]},
+    add: "Geräte hinzufügen", addHint: "Marke antippen, den Rest fragt Home Assistant ab. Viele Geräte müssen vorher in der App des Herstellers im WLAN sein.", addGo: "Gerät hinzufügen", addFound: "In deinem Netz gefunden", addFoundSee: "Ansehen", addSearch: "Marke oder Gerät suchen", addPop: "Beliebt", addAll: "Alle", addNone: "Nichts gefunden. Steht ein Zigbee- oder Matter-Zeichen auf dem Gerät? Dann geht es auch ohne die Marke: nach „Matter“ suchen oder über den Zigbee-Funkstick.", addLocal: "im eigenen Netz", addCloud: "über das Internet", addZigbee: "Zigbee: über den Zigbee-Funkstick", addBack: "Zurück", addDone: "Fertig", addZbHint: "Dieses Gerät funkt mit Zigbee: hier den Funkstick verbinden und in Zigbee2MQTT anlernen",
     updates: "Updates", installed: "installiert", current: "aktuell", running: "läuft …",
     appNote: "Das App-Update muss am Gerät einmal bestätigt werden.",
     check: "Nach Updates suchen",
@@ -211,6 +212,7 @@ const TEXT = {
     screenTile: "Screen", on: "On", offS: "Off", standbyS: "Standby",
     updCore: "The engine: automations, devices, history", updApp: "Our app around it: screen, voice, battery", updZ2m: "Connects your Zigbee devices", autoUpd: "Update Home Assistant by itself at night", autoUpdHint: "Only Home Assistant, not the app. Once a night at {t}, always with a backup first. It is down for a few minutes.", autoUpdStates: {"ok": "Nothing to do", "tonight": "{v} comes tonight", "wait": "{v} waits for its first fix", "battery": "{v} waits: plug in the device", "heat": "{v} waits: battery too warm", "space": "{v} waits: needs 4 GB of free storage", "failed": "{v} did not work, trying again with the next version"},
     svc: "Useful services", svcHint: "Free and without an account. To remove one: Settings → Devices & services.", svcAsk: "Set up these services now?", svcAskHint: "Location, country and language are already known. One tap is enough, everything is free and needs no account.", svcAdd: "Set up", svcLater: "Not now", svcLaterHint: "You can find this later under “Android settings” → “Connections”.", svcWait: "Setting up …", svcFailed: "Did not work: {s}. Is the device online?", svcNet: "Needs internet. The weather service gets the approximate location, the news only country and language.", svcList: {"weather": ["Ask about the weather", "“What’s the weather?”, “Will it rain tomorrow?” (Met.no, worldwide)"], "holiday": ["Public holidays", "Calendar for your country. “Is tomorrow a holiday?”"], "news": ["News", "“What’s the news?” reads five headlines aloud (Google News)"], "planner": ["Calendar and tasks", "Stored on this device"], "omie": ["Electricity price (OMIE)", "Market price per quarter hour, only useful with a dynamic tariff"], "workday": ["Workday", "For automations on working days only"], "gdacs": ["Disasters (GDACS)", "Severe earthquakes, floods and storms within 500 km"]},
+    add: "Add devices", addHint: "Tap the brand, and Home Assistant asks for the rest. Many devices first have to join the Wi-Fi in the manufacturer’s app.", addGo: "Add a device", addFound: "Found on your network", addFoundSee: "View", addSearch: "Search brand or device", addPop: "Popular", addAll: "All", addNone: "Nothing found. Is there a Zigbee or Matter logo on the device? Then it works without the brand: search for “Matter” or use the Zigbee radio.", addLocal: "on your own network", addCloud: "over the internet", addZigbee: "Zigbee: through the Zigbee radio", addBack: "Back", addDone: "Done", addZbHint: "This device uses Zigbee: connect the radio here and pair it in Zigbee2MQTT",
     updates: "Updates", installed: "installed", current: "up to date", running: "running …",
     appNote: "The app update has to be confirmed once on the device.",
     check: "Check for updates",
@@ -433,6 +435,11 @@ const CSS = `
   .fold:not(.open) > :not(h2) { display:none !important; } .fold > h2:focus-visible { outline:2px solid var(--hp); border-radius:6px; }
   .fold > h2:has(.use:not(:empty))::after { margin-left:8px; }
   .sub { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:6px; } .sub > h2 { font-size:16px; font-weight:500; }
+  .brands { max-height:min(56vh,520px); overflow-y:auto; margin-top:8px; overscroll-behavior:contain; }
+  .brands h3 { position:sticky; top:0; z-index:1; margin:0; padding:10px 0 6px; font-size:13px; font-weight:500; color:var(--secondary-text-color); background:var(--card-background-color); }
+  .brands button { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:6px 2px; border:none; border-top:1px solid var(--divider-color); background:none; font:inherit; color:inherit; text-align:start; cursor:pointer; }
+  .brands img, .brands i { flex:none; width:32px; height:32px; object-fit:contain; } .brands span { min-width:0; } .brands small { display:block; color:var(--secondary-text-color); font-size:13px; }
+  .brands i { display:grid; place-items:center; border-radius:8px; background:var(--secondary-background-color); font-style:normal; font-weight:600; }
   .part { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:12px; }
   h3 { margin:0 0 4px; font-size:16px; font-weight:500; display:flex; align-items:center; gap:8px; } h3 ha-icon { color:var(--hp); }
   .use { text-align:right; } .use.bad { color:var(--error-color); }
@@ -479,6 +486,11 @@ const CSS = `
   #msg.on { opacity:.94; }
   [hidden] { display:none !important; }
 `;
+
+// „Geräte hinzufügen“: beliebte Marken (Kennungen von Home Assistant) und Namen, unter denen man sie auch sucht
+const POPULAR = ["xiaomi", "shelly", "tuya", "tplink", "philips", "ikea", "aqara", "samsung", "lg", "google", "sonos", "roborock", "switchbot", "broadlink", "reolink", "ring", "daikin", "tado", "netatmo", "matter"];
+const ALIAS = { xiaomi: "mi home mijia redmi", tuya: "smart life smartlife", tplink: "kasa tapo", google: "chromecast nest home", amazon: "alexa echo", lg: "thinq webos", samsung: "smartthings tizen", ikea: "tradfri dirigera", roomba: "irobot", broadlink: "rm4 rm mini", androidtv: "android tv google tv" };
+const fold = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 class HaPocketPanel extends HTMLElement {
   constructor() {
@@ -710,7 +722,22 @@ class HaPocketPanel extends HTMLElement {
           </section>
         </div>
 
+        <div class="page" data-page="add">
+          <section>
+            <h2><ha-icon icon="mdi:plus-circle-outline"></ha-icon>${t.add}</h2><p class="hint">${t.addHint}</p>
+            <div id="ad-found" hidden><h3 style="margin:12px 0 2px;font-size:15px">${t.addFound}</h3>
+              <div class="row first"><span id="ad-names"></span><button class="act" id="ad-see">${t.addFoundSee}</button></div></div>
+            <input type="search" id="ad-q" placeholder="${t.addSearch}" aria-label="${t.addSearch}" style="width:100%;box-sizing:border-box;margin-top:10px">
+            <div id="ad-list" class="brands"></div>
+            <div class="row" style="border-top:none"><span></span><button class="act ghost" id="ad-back"></button></div>
+          </section>
+        </div>
+
         <div class="page" data-page="devices">
+          <section>
+            <h2><ha-icon icon="mdi:plus-circle-outline"></ha-icon>${t.add}</h2>
+            <div class="row first"><span><small style="margin:0">Xiaomi, Shelly, Tuya, TP-Link, Philips Hue …</small></span><button class="act" id="ad-go">${t.addGo}</button></div>
+          </section>
           <section>
             <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
             <div class="row first"><span id="z-state">–</span><button class="act" data-open="zigbee">${t.z2mOpen}</button></div>
@@ -932,6 +959,14 @@ class HaPocketPanel extends HTMLElement {
     this._$("#m-lan").addEventListener("change", (e) => this._mqttCall({ type: "hapocket/mqtt/set", lan: e.target.checked }));
     this._$("#e-on").addEventListener("change", (e) => this._espCall({ type: "hapocket/esphome/set", on: e.target.checked }));
     this._all('input[name="wrc"]').forEach((r) => r.addEventListener("change", () => this._wearCall({ type: "hapocket/wear/set", commit: Number(r.value) })));
+    this._$("#ad-go").addEventListener("click", () => this._show("add"));
+    this._$("#ad-see").addEventListener("click", () => this._go("/config/integrations/dashboard"));
+    this._$("#ad-q").addEventListener("input", () => this._addFill());
+    this._$("#ad-back").addEventListener("click", () => {
+      const first = this._first; this._first = false;
+      this._show(first ? "overview" : "devices");
+      if (first) this._go("/");
+    });
     this._$("#u-auto").addEventListener("change", (e) => this._autoUpd(e.target.checked));
     this._$("#wr-quiet").addEventListener("change", (e) => this._wearCall({ type: "hapocket/wear/set", quiet: e.target.checked }));
     this._$("#b-file").addEventListener("click", () => this._$("#b-pick").click());
@@ -1040,10 +1075,11 @@ class HaPocketPanel extends HTMLElement {
 
   _show(tab) {
     tab = { zigbee: "devices", esphome: "devices" }[tab] || tab;   // gemerkt von früher
-    if (!TEXT.de.tabs[tab] && tab !== "welcome") tab = "overview";
-    this._$("nav").hidden = tab === "welcome";
+    const extra = tab === "welcome" || tab === "add";   // Seiten ohne eigenen Reiter
+    if (!TEXT.de.tabs[tab] && !extra) tab = "overview";
+    this._$("nav").hidden = extra;
     this._tab = tab;
-    if (tab !== "welcome") try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
+    if (tab !== "welcome") try { sessionStorage.setItem("hapocket-tab", tab === "add" ? "devices" : tab); } catch (e) { /* egal */ }
     this._all("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     const nav = this._$("nav"), cur = this._$(`nav [data-tab="${tab}"]`);   // schmal: Reiter in einer Zeile, den gewählten zeigen
     if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
@@ -1053,6 +1089,7 @@ class HaPocketPanel extends HTMLElement {
     const every = (ms, fn) => { fn(); return setInterval(() => { if (this.isConnected) fn(); }, ms); };
     if (tab === "overview") { this._bakCall(true); this._autoUpd(); }
     if (tab === "devices") this._svcLoad();
+    if (tab === "add") this._addLoad();
     if (tab === "devices") {
       this._mqttCall({ type: "hapocket/mqtt/get" }, true);
       this._blePoll = every(5000, () => this._bleCall({ type: "hapocket/ble/get" }, true));
@@ -2210,6 +2247,72 @@ class HaPocketPanel extends HTMLElement {
   }
 
   // --- Speicher schonen -----------------------------------------------------------------------------------
+  // --- Geräte hinzufügen: Gefundenes, beliebte Marken und Suche. Einrichten macht der Dialog von Home Assistant ---
+  async _addLoad() {
+    const t = this._t;
+    this._$("#ad-back").textContent = this._first ? t.addDone : t.addBack;
+    if (!this._brands) {
+      let d;
+      try { d = await this._hass.callWS({ type: "integration/descriptions" }); }
+      catch (err) { this._$("#ad-list").textContent = err?.message || t.failed; return; }
+      const all = { ...d.core.integration, ...d.custom.integration }, names = {};
+      this._brands = Object.entries(all).filter(([id]) => id !== "hapocket").map(([id, x]) => {
+        const parts = Object.entries(x.integrations || {}).filter(([, p]) => p.config_flow);
+        for (const [pid, p] of parts) names[pid] = p.name || x.name;
+        names[id] = x.name || id;
+        const std = x.iot_standards || [], cls = [x, ...parts.map(([, p]) => p)].map((p) => p.iot_class || "");
+        const usable = x.config_flow || parts.length || std.length || x.supported_by;
+        return usable && {
+          id, name: id === "shelly" ? "Shelly" : x.name || id, brand: !!x.integrations,
+          // nur Zigbee: über Zigbee2MQTT, nicht über die Zigbee-Integration von Home Assistant
+          zigbee: !x.config_flow && !parts.length && !x.supported_by && std.includes("zigbee"),
+          matter: !x.config_flow && !parts.length && !x.supported_by && !std.includes("zigbee") && std.includes("matter"),
+          service: !x.integrations && x.integration_type === "service",
+          note: cls.some((c) => c.startsWith("local")) ? t.addLocal : cls.some((c) => c.startsWith("cloud")) ? t.addCloud : "",
+          find: fold([id, x.name, ...parts.flatMap(([pid, p]) => [pid, p.name]), ALIAS[id]].join(" ")),
+        };
+      }).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
+      this._brandNames = names;
+    }
+    this._addFill();
+    try {
+      const flows = (await this._hass.callWS({ type: "config_entries/flow/progress" })).filter((f) => f.handler !== "hapocket");
+      this._$("#ad-found").hidden = !flows.length;
+      this._$("#ad-names").textContent = [...new Set(flows.map((f) => f.context?.title_placeholders?.name || this._brandNames[f.handler] || f.handler))].join(", ");
+    } catch (e) { /* dann ohne diese Zeile */ }
+  }
+
+  _addFill() {
+    const t = this._t, box = this._$("#ad-list"), q = fold(this._$("#ad-q").value.trim());
+    const row = (b) => {
+      const el = document.createElement("button");
+      const img = Object.assign(document.createElement("img"), { alt: "", loading: "lazy", referrerPolicy: "no-referrer" });
+      img.addEventListener("error", () => img.replaceWith(Object.assign(document.createElement("i"), { textContent: b.name[0].toUpperCase() })));
+      img.src = `https://brands.home-assistant.io/_/${b.id}/icon.png`;
+      const text = Object.assign(document.createElement("span"), { textContent: b.name });
+      const note = b.zigbee ? t.addZigbee : b.matter ? "Matter" : b.note;
+      if (note) text.append(Object.assign(document.createElement("small"), { textContent: note }));
+      el.append(img, text);
+      el.addEventListener("click", () => {
+        if (b.zigbee) { this._first = false; this._show("devices"); this._toast(t.addZbHint); return; }
+        this._go(`/config/integrations/dashboard/add?${b.brand && !b.matter ? "brand" : "domain"}=${b.matter ? "matter" : b.id}`);
+      });
+      return el;
+    };
+    const head = (text) => Object.assign(document.createElement("h3"), { textContent: text });
+    if (q) {
+      // zuerst, was mit dem Gesuchten anfängt
+      const hits = this._brands.filter((b) => q.split(" ").every((w) => b.find.includes(w)))
+        .sort((a, b) => fold(b.name).startsWith(q) - fold(a.name).startsWith(q));
+      box.replaceChildren(...(hits.length ? hits.slice(0, 60).map(row)
+        : [Object.assign(document.createElement("p"), { className: "hint", textContent: t.addNone })]));
+    } else {
+      const top = POPULAR.map((id) => this._brands.find((b) => b.id === id)).filter(Boolean);
+      box.replaceChildren(head(t.addPop), ...top.map(row), head(t.addAll), ...this._brands.filter((b) => !b.service).map(row));
+    }
+    box.scrollTop = 0;
+  }
+
   // --- Nützliche Dienste: einmal nach der ersten Einrichtung (Seite „welcome“), sonst unter „Verbindungen“ ----
   async _svcLoad() {
     try { this._svc = await this._hass.callWS({ type: "hapocket/services" }); } catch (e) { return; }
@@ -2263,7 +2366,7 @@ class HaPocketPanel extends HTMLElement {
     if (failed) this._toast(t.svcFailed.replace("{s}", failed)); else if (ids.length) this._toast(t.saved);
     if (!ask) this._svcFill();
     else if (failed) this._show("devices");   // dort steht, was noch fehlt
-    else { this._show("overview"); this._go("/"); }
+    else { this._first = true; this._show("add"); }   // weiter: Geräte hinzufügen
   }
 
   /** Home Assistant nachts selbst aktualisieren: lesen (ohne Wert) oder schalten */

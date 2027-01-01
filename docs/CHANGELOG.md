@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.135
+
+- **Add devices step by step.** New page with devices found on your network, popular brands such as Xiaomi, Shelly, Tuya and TP-Link, a search box and a list of everything Home Assistant knows. Tap a brand, and Home Assistant asks for the rest. It appears once after the first setup, and later under “Connections” → “Add a device”. Brands that only use Zigbee lead to the Zigbee radio.
+- The welcome screens in the app match this: HA-Droid adds itself, so the step for that is gone.
+
 ## 0.1.134
 
 - **Useful services with one tap.** After the first setup, HA-Droid asks once which ones you want: asking about the weather, public holidays, news, a calendar and a task list, and, if you need them, electricity prices (Portugal and Spain), workday and disaster alerts. All free and without an account. Already set up? You find them under “Android settings” → “Connections”.

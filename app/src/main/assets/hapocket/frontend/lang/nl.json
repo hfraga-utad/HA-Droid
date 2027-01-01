@@ -572,5 +572,20 @@
       "Rampen (GDACS)",
       "Zware aardbevingen, overstromingen en stormen binnen 500 km"
     ]
-  }
+  },
+  "add": "Apparaten toevoegen",
+  "addHint": "Tik op het merk, Home Assistant vraagt de rest. Veel apparaten moeten eerst in de app van de fabrikant op de wifi.",
+  "addGo": "Apparaat toevoegen",
+  "addFound": "Gevonden in je netwerk",
+  "addFoundSee": "Bekijken",
+  "addSearch": "Merk of apparaat zoeken",
+  "addPop": "Populair",
+  "addAll": "Alle",
+  "addNone": "Niets gevonden. Staat er een Zigbee- of Matter-logo op het apparaat? Dan werkt het ook zonder het merk: zoek op ‘Matter’ of gebruik de Zigbee-radio.",
+  "addLocal": "in je eigen netwerk",
+  "addCloud": "via internet",
+  "addZigbee": "Zigbee: via de Zigbee-radio",
+  "addBack": "Terug",
+  "addDone": "Klaar",
+  "addZbHint": "Dit apparaat gebruikt Zigbee: verbind hier de radio en koppel het in Zigbee2MQTT"
 }
