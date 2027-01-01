@@ -794,7 +794,7 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   preference names, firmware. Changing them would lose data or entities. Always credit HA-Pocket (NOTICE, About, READMEs).
 - CI also publishes the same APK as `HA-Pocket.apk`: apps up to 0.1.118 download that name. Do not remove.
 - The voice pipeline is found under both names and renamed to “HA-Droid” the next time it is saved (`PIPELINE_OLD`).
-- Logo `design/logo.svg` (house as a robot), colours `#7566f2` / `#4a3cc4`. `website/` still belongs to the original project.
+- Logo `design/logo.svg` (phone with a house on its screen, 0.1.121), flat style without outlines – deliberately unlike the original's comic style. Colours `#7566f2` / `#4a3cc4`. `website/` still belongs to the original project.
 - Rule for the page: show only what Home Assistant lacks or what is much easier here; otherwise link to it. Tabs: overview, display, voice, clock,
   devices, system; old tab names are mapped in `_show()`. `_use(id, text)` sets the state in a folded heading, `_notices()` the warnings.
 - Repository is `hfraga-utad/HA-Droid`; `README.md` is English only (user's wish, no German README).

@@ -6,8 +6,9 @@
 HA-Droid runs the real Home Assistant server as a normal Android app – no root, no extra computer,
 no command line. Add an ESP32-C6 for a few euros and you get Zigbee as well.
 
-> **Based on [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid is an independent version with its own
-> name and look. [What it changes](docs/NEUIGKEITEN.md)
+> **Based on [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid started as a few additions meant to be merged
+> back into HA-Pocket. It then grew so far and so quickly that a merge no longer made sense, so it continues as its own project
+> with its own name and look. Many thanks to DrSilv for the foundation! [What HA-Droid changes](docs/NEUIGKEITEN.md)
 
 > **Unofficial community project.** HA-Droid is not affiliated with, endorsed by or sponsored by
 > Home Assistant, Nabu Casa or the Open Home Foundation.

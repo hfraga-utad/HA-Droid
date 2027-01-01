@@ -339,9 +339,8 @@ const TEXT = {
   },
 };
 
-const LOGO = `<svg viewBox="0 0 128 128" aria-hidden="true"><path d="M64 36V22" stroke="#fff" stroke-width="5"/><circle cx="64" cy="18" r="7" fill="#fbbf24"/>
-<path d="M64 36 106 66V96Q106 106 96 106H32Q22 106 22 96V66Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M64 36 106 66H22Z" fill="#c9c2ff" stroke="#c9c2ff" stroke-width="4" stroke-linejoin="round"/>
-<rect x="34" y="70" width="60" height="26" rx="13" fill="#1e1b4b"/><circle cx="50" cy="83" r="5.5" fill="#5eead4"/><circle cx="78" cy="83" r="5.5" fill="#5eead4"/></svg>`;
+const LOGO = `<svg viewBox="26 8 76 112" aria-hidden="true"><rect x="36" y="13" width="56" height="102" rx="14" fill="#ffffff"/><rect x="41.5" y="18.5" width="45" height="91" rx="9.5" fill="#1e1b4b"/>
+<g transform="translate(64 39) scale(0.78)"><rect x="9" y="4" width="6" height="12" rx="1.5" fill="#5eead4"/><path d="M-17 20 H17 V44 Q17 48 13 48 H-13 Q-17 48 -17 44 Z" fill="#ffffff"/><path d="M0 1 L23 21 H-23 Z" fill="#5eead4" stroke="#5eead4" stroke-width="5" stroke-linejoin="round"/><path d="M-5.5 48 V36 Q-5.5 31 0 31 Q5.5 31 5.5 36 V48 Z" fill="#fbbf24"/></g><rect x="55" y="99" width="18" height="3" rx="1.5" fill="#8b86c9"/></svg>`;
 
 const CSS = `
   :host { --hp:#7566f2; --hp-dark:#4a3cc4; display:block; height:100%; overflow:auto; background:var(--primary-background-color);
