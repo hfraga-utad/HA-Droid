@@ -42,6 +42,7 @@ android {
         // bereitgestellt. Ohne ihn (lokaler Bau, Forks) signiert Gradle mit dem üblichen
         // Debug-Schlüssel des Rechners – solche Bauten lassen sich nicht über eine
         // offizielle Version installieren.
+        // Ein Fork kann eigene Secrets mit denselben Namen anlegen, dann passen seine Updates aufeinander.
         val ksPath = System.getenv("HAPOCKET_KEYSTORE")
         val ksPass = System.getenv("HAPOCKET_KEYSTORE_PASSWORD")
         if (!ksPath.isNullOrEmpty() && !ksPass.isNullOrEmpty()) {
