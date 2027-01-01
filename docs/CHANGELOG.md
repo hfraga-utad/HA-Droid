@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.139
+
+- **Voice works again after an update or a restart of the phone.** Android 11 and newer mute the microphone when an app starts in the background, which is what happens then. Opening HA-Droid once now turns it back on, also for when the app is in the background later.
+- If Android mutes the microphone, a notification says so and the “Voice” tab shows the reason. Before, the phone just stayed silent.
+
 ## 0.1.138
 
 - **Questions about weather, holidays and news may be worded freely:** “What are the top news stories?” works as well as “What’s the news?”, in all seven languages.

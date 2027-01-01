@@ -173,5 +173,9 @@
   "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "O HA-Droid antigo ainda está a funcionar. Para-o lá em “Avançado” ou desinstala-o – depois este continua sozinho.",
   "No browser found for the download": "Nenhum navegador encontrado para o download",
   "Restoring the backup…": "A restaurar o backup…",
-  "Not enough storage to keep the previous version as a safety net.": "Não há espaço para guardar a versão anterior por segurança."
+  "Not enough storage to keep the previous version as a safety net.": "Não há espaço para guardar a versão anterior por segurança.",
+  "Android is muting the microphone. Open HA-Droid once on the device.": "O Android está a silenciar o microfone. Abre o HA-Droid uma vez no dispositivo.",
+  "Microphone": "Microfone",
+  "HA-Droid is not listening right now": "O HA-Droid não está a ouvir",
+  "Tap to turn the microphone back on.": "Toca para voltar a ligar o microfone."
 }

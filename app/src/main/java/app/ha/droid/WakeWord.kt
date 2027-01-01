@@ -143,6 +143,42 @@ object WakeWord {
         thread = null
     }
 
+    @Volatile private var muted = false
+    private const val MUTED_AFTER_MS = 20_000L
+    private const val MUTED_CHANNEL = "microphone"
+    private const val MUTED_NOTIF_ID = 43
+
+    private fun silenced(rec: AudioRecord): Boolean = try {
+        android.os.Build.VERSION.SDK_INT >= 29 && rec.activeRecordingConfiguration?.isClientSilenced == true
+    } catch (_: Exception) { false }
+
+    /** Sagen, was los ist: auf der Seite „Sprache“ und, wenn die App nicht zu sehen ist, als Benachrichtigung. */
+    private fun muted(ctx: Context) {
+        muted = true
+        lastError = tr("Android schaltet das Mikrofon stumm. Öffne HA-Droid einmal auf dem Gerät.", "Android is muting the microphone. Open HA-Droid once on the device.")
+        AppLog.i(tr("Weckwort: Android liefert nur Stille vom Mikrofon", "Wake word: Android only delivers silence from the microphone"))
+        val mode = ctx.getSystemService(AudioManager::class.java).mode
+        if (Screen.visible || mode != AudioManager.MODE_NORMAL) return   // beim Telefonieren ist das richtig so
+        try {
+            val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel(MUTED_CHANNEL, tr("Mikrofon", "Microphone"), android.app.NotificationManager.IMPORTANCE_DEFAULT))
+            val open = android.app.PendingIntent.getActivity(ctx, 43, android.content.Intent(ctx, MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK), android.app.PendingIntent.FLAG_IMMUTABLE)
+            nm.notify(MUTED_NOTIF_ID, android.app.Notification.Builder(ctx, MUTED_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat_hapocket)
+                .setContentTitle(tr("HA-Droid hört gerade nicht zu", "HA-Droid is not listening right now"))
+                .setContentText(tr("Tippen, damit das Mikrofon wieder an ist.", "Tap to turn the microphone back on."))
+                .setContentIntent(open).setAutoCancel(true).build())
+        } catch (e: Exception) { AppLog.e(tr("Weckwort: Benachrichtigung nicht möglich", "Wake word: notification not possible"), e) }
+    }
+
+    private fun unmuted(ctx: Context) {
+        if (muted) AppLog.i(tr("Weckwort: das Mikrofon liefert wieder Ton", "Wake word: the microphone delivers sound again"))
+        muted = false
+        lastError = null
+        try { ctx.getSystemService(android.app.NotificationManager::class.java).cancel(MUTED_NOTIF_ID) } catch (_: Exception) {}
+    }
+
     private fun listen(ctx: Context) {
         val name = model(ctx)
         val meta = meta(ctx, name)
@@ -193,7 +229,16 @@ object WakeWord {
             var statsAt = System.currentTimeMillis() + 15_000   // erster Bericht früh, danach jede Minute
             var busy = false                                    // Sprachassistent nimmt gerade auf oder antwortet
 
+            var muteCheck = 0
+            var mutedSince = 0L
             while (!stopping) {
+                // Liefert Android nur Stille? (Dienst im Hintergrund gestartet, oder eine andere App hat Vorrang)
+                if (++muteCheck >= 200) {                       // alle 2 s
+                    muteCheck = 0
+                    if (!silenced(rec)) { if (mutedSince != 0L) { mutedSince = 0L; unmuted(ctx) } }
+                    else if (mutedSince == 0L) mutedSince = System.currentTimeMillis()
+                    else if (!muted && System.currentTimeMillis() - mutedSince > MUTED_AFTER_MS) muted(ctx)
+                }
                 var got = 0
                 while (got < STEP && !stopping) {
                     val n = rec.read(pcm, got, STEP - got)
@@ -261,6 +306,7 @@ object WakeWord {
         } finally {
             try { rec.stop() } catch (_: Exception) {}
             rec.release()
+            if (muted) unmuted(ctx)
             if (frontend != 0L) MicroFrontend.nativeDestroy(frontend)
             level = 0f
             if (oww != null) oww.close() else interp.close()

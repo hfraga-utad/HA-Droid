@@ -68,6 +68,8 @@
 - `tests/ha_smoke.py` starts a real Home Assistant with the integration and a simulated app. GitHub runs it every week with the newest
   stable and beta version (`.github/workflows/ha-latest.yml`) and sends an e-mail if something breaks. It does not build a release.
 - The automatic update (`autoupdate.py`) only calls `/update?safe=1`, so the app skips it when the previous version cannot be kept.
+- A service started in the background (`BOOT_COMPLETED`, `MY_PACKAGE_REPLACED`) gets only silence from the microphone on Android 11+.
+  `HaService.touch()` starts it again while the app is visible. Do not remove it.
 - The integration type stays `hardware`, like the boxes made by Home Assistant. With `service` or `device` it shows up as a found
   device during the first setup.
 - The screen must never be registered as a light again: “turn off all lights” would switch the phone off.

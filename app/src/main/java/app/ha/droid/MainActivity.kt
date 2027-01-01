@@ -1054,6 +1054,7 @@ class MainActivity : Activity() {
         super.onStart()
         armIdle()
         Screen.visible = true
+        window.decorView.post { if (Screen.visible) HaService.touch(this) }   // Mikrofon und Kamera auch im Hintergrund
         checking = true; web.removeCallbacks(haCheck); web.post(haCheck)
         if (siteIsDown) { ui.removeCallbacks(siteRetry); ui.post(siteRetry) }
         AppLog.listen(logListener); AppLog.listenStatus(statusListener)

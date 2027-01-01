@@ -21,6 +21,7 @@ class HaService : Service() {
         const val ACTION_START = "start"
         const val ACTION_STOP = "stop"
         const val ACTION_ZIGBEE = "zigbee"
+        const val ACTION_TOUCH = "touch"
         private const val CHANNEL = "ha"
         private const val NOTIF_ID = 1
 
@@ -54,6 +55,14 @@ class HaService : Service() {
 
         fun start(ctx: Context) {
             ctx.startForegroundService(Intent(ctx, HaService::class.java).setAction(ACTION_START))
+        }
+
+        /**
+         * Bei sichtbarer App noch einmal anstoßen. Startet der Dienst im Hintergrund (nach einem Update oder Neustart des Geräts),
+         * gibt Android 11+ ihm nur Stille vom Mikrofon und kein Kamerabild. Erst ein Start aus der sichtbaren App hebt das auf.
+         */
+        fun touch(ctx: Context) {
+            if (running) try { ctx.startForegroundService(Intent(ctx, HaService::class.java).setAction(ACTION_TOUCH)) } catch (e: Exception) { AppLog.i("touch: $e") }
         }
 
         /** Zigbee-Teil (Mosquitto + Zigbee2MQTT) dazuschalten, z. B. direkt nach dem Flashen. */
@@ -339,6 +348,10 @@ class HaService : Service() {
             return START_NOT_STICKY
         }
         startForeground(NOTIF_ID, notification(AppLog.status))
+        if (intent?.action == ACTION_TOUCH) {      // nur der Start selbst zählt, siehe touch()
+            if (worker?.isAlive != true) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
+            return START_STICKY
+        }
         if (worker?.isAlive != true) {
             stopping = false
             running = true

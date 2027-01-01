@@ -327,6 +327,7 @@ itself. Devices that are found appear under Settings → Devices & services.
 | Problem | What helps |
 |---|---|
 | “One moment …” stays for a long time | Home Assistant is still starting. “Advanced” → “Show log” tells you what it is doing. |
+| The phone no longer listens after an update or restart | Open HA-Droid once on the device. Android mutes the microphone of apps that started in the background. |
 | The app stops after a while | Check battery setting and autostart (step 3). |
 | ESP not detected on USB | Try another cable (some only charge), allow USB access, phone without OTG? |
 | No “ESP connected via Bluetooth” in the log | Bluetooth on? “Nearby devices” permission granted? ESP powered? |
