@@ -65,6 +65,8 @@
 - Never run proot or apk inside `rootfs-new`. Delete Linux folders only with `SystemSwap.deleteTree`, because
   `deleteRecursively` follows links.
 - New update entities derive from `PocketUpdate`, otherwise Home Assistant ignores the progress.
+- The integration type stays `hardware`, like the boxes made by Home Assistant. With `service` or `device` it shows up as a found
+  device during the first setup.
 - The screen must never be registered as a light again: “turn off all lights” would switch the phone off.
 - Android closes listening sockets when Wi-Fi drops. `Zigbee.kt` checks the MQTT port every 2 minutes for this reason.
 - Kernels older than 4.8 need `PROOT_NO_SECCOMP=1` (set by `Proot.hostEnv()`).

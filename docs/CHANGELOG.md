@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.128
+
+- HA-Droid no longer appears in the list of devices found while you set up Home Assistant for the first time. It is already set up, so there is nothing to do there.
+
 ## 0.1.127
 
 - **The internal name is now `app.ha.droid`, for good.** Versions up to 0.1.126 do not update to this one: it installs as a new app. [How to move your data](https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md#moving-from-01126-or-older).
