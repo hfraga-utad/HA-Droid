@@ -5,7 +5,7 @@
 [Back to the overview](../README.md)
 
 From installation to your first Zigbee device. Allow about **20 minutes** in total.
-The app follows your phone's language: German on German devices, English everywhere else.
+The app follows your device's language: English, Portuguese, Spanish, French, Italian, Dutch or German.
 
 ---
 
@@ -138,6 +138,21 @@ A phone can be dropped or die. Set up a backup **off the device**:
 
 After moving to a new device: install HA-Droid, restore the backup in Home Assistant, flash the
 ESP again.
+
+### Moving from 0.1.125 or older
+
+From 0.1.126 on, HA-Droid has a different internal name. Android treats it as a new app, so it does not install over the old one.
+
+1. In the **old** app, open Home Assistant → Settings → System → Backups and make a backup of everything.
+2. Open `http://127.0.0.1:8123` in Chrome on the same device and **download** the backup there. Also save the **encryption key**.
+   Backups on the SD card are deleted together with the old app, so copy them elsewhere.
+3. In the old app, tap **“Advanced” → “Stop Home Assistant”**. Do not uninstall it yet.
+4. Install the new [HA-Droid.apk](../../../releases/tag/aktuell), open it and tap **“Start”**.
+5. On the first page of Home Assistant, choose **restore from backup** and upload the file.
+6. Check that everything is there. Then uninstall the old app.
+
+Set the permissions again (battery, autostart, microphone). If you use Zigbee, flash the ESP32-C6 again. Expect to pair your Zigbee devices again.
+Sign in to Tailscale again if you use it.
 
 ## 7. Wall panel
 

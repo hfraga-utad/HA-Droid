@@ -18,6 +18,8 @@ app. You can talk to it, hang it on the wall, and let it look after its own batt
 
 You need about 3 GB of free storage and 3 GB of memory. Keep the phone on a charger.
 
+**Coming from 0.1.125 or older?** The new version installs next to the old one. [This is how you move your data.](docs/GUIDE.md#moving-from-01125-or-older)
+
 ## What it looks like
 
 <p align="center"><img src="docs/img/app.jpg" alt="Four phone screens showing the “Android settings” page: Overview, Voice, Screen and System" width="100%"></p>

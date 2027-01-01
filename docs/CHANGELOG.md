@@ -4,6 +4,12 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.126
+
+- **New internal name: `app.hadroid`.** The old one belonged to the original project and is registered to its author, which could block installing later on. **Android treats this as a new app, so it does not update the old one.** Your data moves with a Home Assistant backup: [how to move](https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md#moving-from-01125-or-older).
+- The new app waits while the old one is still running and says so.
+- **Choosing files** now works inside the app: upload a backup, your own wake word or an animation. Downloads open in the browser.
+
 ## 0.1.125
 
 - **More languages:** Spanish, French, Italian and Dutch, next to Portuguese, English and German. The app follows the language of the device, the settings page and names follow Home Assistant.

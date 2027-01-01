@@ -169,5 +169,7 @@
   "Password: at least 8 characters": "Wachtwoord: minstens 8 tekens",
   "Mosquitto is not installed yet (set up Zigbee first)": "Mosquitto is nog niet geïnstalleerd (stel eerst Zigbee in)",
   "Failed: {0}": "Mislukt: {0}",
-  "Start": "Start"
+  "Start": "Start",
+  "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "De oude HA-Droid draait nog. Stop hem daar onder ‘Geavanceerd’ of verwijder hem; daarna gaat deze vanzelf verder.",
+  "No browser found for the download": "Geen browser gevonden voor de download"
 }

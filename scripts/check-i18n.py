@@ -61,7 +61,7 @@ def num(t):
     return re.sub('\x00',f,t)
 def kt():
     out={}
-    for f in sorted(glob.glob('app/src/main/java/de/drsilv/hapocket/*.kt')):
+    for f in sorted(glob.glob('app/src/main/java/app/hadroid/*.kt')):
         s=open(f).read()
         for p,a in calls(s,'kt'):
             line=s[s.rfind('\n',0,p)+1:p]

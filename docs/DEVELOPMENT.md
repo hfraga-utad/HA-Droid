@@ -28,11 +28,13 @@
 | `assets/hapocket/frontend/panel.js` | the “Android settings” page |
 | `localvoice/`, `firmware/` | helper program for local speech; firmware for the ESP32-C6 (ESP-IDF) |
 
-## Names that stay as they are
+## Names
 
-The package `de.drsilv.hapocket`, the integration domain `hapocket` and some file names come from the project HA-Droid is built on.
-Android treats a different package as a different app, and Home Assistant a different domain as a different integration. Renaming
-them would cost people their data and entities.
+- The app is `app.hadroid` since 0.1.126. Never change it again: Android treats another name as another app, and people lose their data.
+- Up to 0.1.125 it was `de.drsilv.hapocket`. `OldApp.kt` waits while that one is still running, because both use the same ports.
+  Those versions look for `version.json` in the release. The file is now `update.json`, so they do not offer an update they cannot install.
+- The integration domain `hapocket` and some file names stay. Home Assistant treats another domain as another integration, so people
+  would lose entities and automations, also when they restore a backup.
 
 ## Languages
 
@@ -76,8 +78,8 @@ them would cost people their data and entities.
 
 ```
 adb logcat -s HADroid                                               # live log
-adb shell run-as de.drsilv.hapocket cat files/logs/hapocket.log     # the app's log
-adb shell run-as de.drsilv.hapocket files/bin/ha-shell              # shell in the Linux
+adb shell run-as app.hadroid cat files/logs/hapocket.log     # the app's log
+adb shell run-as app.hadroid files/bin/ha-shell              # shell in the Linux
 ```
 
 Xiaomi blocks `adb install` unless “Install via USB” is on, and needs “Autostart” plus “No restrictions” for the battery.

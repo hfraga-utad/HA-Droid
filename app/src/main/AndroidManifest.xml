@@ -90,7 +90,7 @@
         <!-- „Diagnose teilen“: gibt nur die gerade erstellte Diagnose-Datei frei -->
         <provider
             android:name=".DiagnoseProvider"
-            android:authorities="de.drsilv.hapocket.diagnose"
+            android:authorities="app.hadroid.diagnose"
             android:exported="false"
             android:grantUriPermissions="true" />
 

@@ -169,5 +169,7 @@
   "Password: at least 8 characters": "Password: almeno 8 caratteri",
   "Mosquitto is not installed yet (set up Zigbee first)": "Mosquitto non è ancora installato (configura prima Zigbee)",
   "Failed: {0}": "Non riuscito: {0}",
-  "Start": "Avvia"
+  "Start": "Avvia",
+  "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "Il vecchio HA-Droid è ancora in esecuzione. Arrestalo lì in “Avanzate” o disinstallalo; poi questo continua da solo.",
+  "No browser found for the download": "Nessun browser trovato per il download"
 }
