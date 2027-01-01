@@ -72,9 +72,9 @@ Without these two switches the system stops the app after a while.
    could create it.
 2. **HA-Droid is added by itself** during onboarding, with battery, updates, Zigbee link and more. Only if it is missing later: Settings →
    Devices & services → **“Discovered: HA-Droid”** → **Add**.
-3. **Useful services:** HA-Droid asks once which free services you want. [More about them](#weather-holidays-and-news)
-4. **Your devices:** the wizard shows what was found on your network, popular brands and a search box. [More about it](#adding-devices)
-5. **From other devices:** open `http://<device-IP>:8123` in a browser. The address is shown on
+3. **The setup wizard** opens right after that: [services](#weather-holidays-and-news), [devices](#adding-devices), Zigbee, voice, battery, backup,
+   wall panel and remote access. Every step is optional. Start it again under “Android settings” → “Overview” → **“Setup wizard”**.
+4. **From other devices:** open `http://<device-IP>:8123` in a browser. The address is shown on
    the third page of the help screen.
 
 ## 5. Zigbee with the ESP32-C6
@@ -269,7 +269,7 @@ join the Wi-Fi in the manufacturer’s app. Zigbee devices are paired in Zigbee2
 
 ### Weather, holidays and news
 
-Turn them on under **“Android settings” → “Connections” → “Useful services”** (a new installation asks once after the first setup). Then ask:
+Turn them on under **“Android settings” → “Connections” → “Useful services”** (or in the setup wizard). Then ask:
 
 - “What’s the weather?”, “What’s the forecast for tomorrow?”, “Will it rain today?”, “Do I need an umbrella tomorrow?”
 - “Is tomorrow a holiday?”, “When is the next holiday?”

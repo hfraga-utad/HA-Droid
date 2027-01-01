@@ -26,6 +26,7 @@ from .lang import tr
 _LOGGER = logging.getLogger(__name__)
 
 CONF_ASK = "ask_services"     # entry.data: nach der ersten Einrichtung einmal fragen
+CONF_WIZARD = "wizard"        # entry.data: angefangener Schritt des Assistenten, fehlt = fertig oder nie begonnen
 CONF_TALK = "talk"            # entry.options: worauf die Fragen in talk.py antworten
 ASSISTANT = "conversation"
 
@@ -78,6 +79,7 @@ def async_services(hass: HomeAssistant, entry: ConfigEntry) -> dict:
     talk = entry.options.get(CONF_TALK, [])
     return {
         "ask": bool(entry.data.get(CONF_ASK)),
+        "wizard": entry.data.get(CONF_WIZARD),
         "services": [
             {"id": key, "suggested": s.suggested,
              "on": all(_there(hass, d) for d in s.domains) and (s.talk is None or s.talk in talk)}
@@ -167,3 +169,12 @@ def async_asked(hass: HomeAssistant, entry: ConfigEntry, options: dict | None = 
     """Nicht noch einmal fragen."""
     hass.config_entries.async_update_entry(
         entry, data={k: v for k, v in entry.data.items() if k != CONF_ASK}, options={**entry.options, **(options or {})})
+
+
+@callback
+def async_wizard_step(hass: HomeAssistant, entry: ConfigEntry, step: int) -> None:
+    """Merken, wie weit der Assistent ist; -1 = beendet."""
+    data = {k: v for k, v in entry.data.items() if k not in (CONF_ASK, CONF_WIZARD)}
+    if step >= 0:
+        data[CONF_WIZARD] = step
+    hass.config_entries.async_update_entry(entry, data=data)

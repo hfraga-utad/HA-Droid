@@ -260,6 +260,7 @@ class PocketSatellite(PocketEntity, AssistSatelliteEntity):
                 self._fire("/voice/state", {"s": "thinking"})
             if kind is PipelineEventType.STT_END and (text := (data.get("stt_output") or {}).get("text")):
                 self._fire("/voice/text", {"heard": text[:300]})
+                self.coordinator.voice_last = {"heard": text[:300]}
         elif kind is PipelineEventType.INTENT_PROGRESS:
             # Die Antwort wird schon gesprochen, während der Assistent noch schreibt
             if data.get("tts_start_streaming") and self._run_url:
@@ -270,12 +271,14 @@ class PocketSatellite(PocketEntity, AssistSatelliteEntity):
             speech = ((output.get("response") or {}).get("speech") or {}).get("plain", {}).get("speech")
             if speech:
                 self._fire("/voice/text", {"answer": speech[:600]})
+                self.coordinator.voice_last = {**self.coordinator.voice_last, "answer": speech[:600]}
         elif kind is PipelineEventType.TTS_END:
             if url := (data.get("tts_output") or {}).get("url"):
                 self._start_play(url)
         elif kind is PipelineEventType.ERROR:
             code = str(data.get("code") or "error")
             _LOGGER.warning("Sprachassistent: %s (%s)", data.get("message"), code)
+            self.coordinator.voice_last = {**self.coordinator.voice_last, "error": code}
             if self._play_task is None:  # sonst spricht der Assistent die Fehlermeldung schon selbst
                 self._failed = True
                 german = self.hass.config.language.startswith("de")

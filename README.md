@@ -25,12 +25,17 @@ You need about 3 GB of free storage and 3 GB of memory. Keep the phone on a char
 You do not start with an empty system. After you create your user and choose your home:
 
 - **Already set up:** the connection between Home Assistant and the phone, the weather, internet radio and a shopping list.
-- **One tap more:** HA-Droid asks which free services you want, such as weather and news by voice, public holidays, a calendar and a task list.
-  None of them needs an account.
-- **A wizard for your devices:** it shows what was found on your network, popular brands such as Xiaomi, Shelly, Tuya and TP-Link, and a search box for
-  everything else Home Assistant supports. Tap a brand and follow the questions.
+- **A setup wizard for the rest,** in eight short steps:
 
-You can skip both steps and find them later under **“Android settings” → “Connections”**.
+| Step | What you get |
+|---|---|
+| **Services** | weather and news by voice, public holidays, calendar and tasks, all free and without an account |
+| **Devices** | what was found on your network, popular brands such as Xiaomi, Shelly, Tuya and TP-Link, and a search box |
+| **Zigbee** | your own Zigbee radio from a cheap ESP32-C6 |
+| **Voice** | local or over the internet, with a test that shows what was understood |
+| **Battery, backup, wall panel, remote access** | the settings that matter for a phone that is always on |
+
+Every step is optional. Finish whenever you like, and start the wizard again under **“Android settings” → “Overview”**.
 
 ## What it looks like
 
@@ -69,7 +74,7 @@ plus up to three values from your home. A tap wakes it. The camera can wake it t
 
 ### 📡 Sensors and devices
 
-- **Wizard:** adds devices step by step, with popular brands on top and a search box.
+- **Wi-Fi devices:** hundreds of brands, with popular ones on top and a search box.
 - **Bluetooth:** the phone itself picks up thermometers, door sensors and motion sensors that broadcast their values.
 - **Zigbee:** add an ESP32-C6 board for a few euros. [See how](#add-zigbee-for-a-few-euros)
 - **ESPHome:** build firmware for your own ESP32 devices right on the phone.
@@ -103,7 +108,7 @@ HA-Droid is a **beta**. Please set up backups before you rely on it.
 |---|---|
 | ✅ **Tested on devices by the original project** | Home Assistant on Android, Zigbee with the ESP32-C6, updates, backups, alarms, standby |
 | 🟡 **Tried on a phone for the first time** | receiving Bluetooth sensors, the new start screen and settings page |
-| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, weather and news by voice, the device wizard |
+| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, weather and news by voice, the setup wizard |
 
 The original project tested on a Motorola moto g05 (Android 15), a Redmi Pad 2 (Android 16) and a ZTE Blade A7 (Android 8.1).
 

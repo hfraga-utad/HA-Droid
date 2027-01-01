@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.137
+
+- **Setup wizard with eight short steps:** services, devices, Zigbee, voice, battery, backup, wall panel and remote access. It starts by itself after the first setup. You can skip every step, finish at any time and pick it up again where you left off. To start it yourself: “Android settings” → “Overview” → “Setup wizard”.
+- **Voice test:** after “Try it”, the page shows what was understood and the answer, or what went wrong.
+
 ## 0.1.136
 
 - Welcome screens: the picture makes room for the text, and the buttons for battery and autostart are always visible. Before, they could be hidden below the edge on smaller phones or with larger text.

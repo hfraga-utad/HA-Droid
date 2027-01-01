@@ -36,7 +36,7 @@ from .heat import HeatWatch
 from .heat_alarm import ALARM_DOMAINS, alarm_entities, phone_entities, phones
 from .health import HealthCheck, async_backup_list, async_backup_now, async_last_backup, async_restore, backup_info
 from .lang import tr
-from .services import SERVICES, async_apply, async_asked, async_services
+from .services import SERVICES, async_apply, async_asked, async_services, async_wizard_step
 from .talk import Talk
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
 from .link import async_local_session
@@ -53,7 +53,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.37.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.38.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -115,6 +115,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.wear = WearControl(hass)
         self.auto_update = AutoUpdate(hass, self)
         self.talk = Talk(hass)
+        self.voice_last: dict = {}   # heard, answer, error der letzten Frage
         self.local_voice = LocalVoice(hass, self)
         self.bluetooth = PhoneBluetooth(hass, self)
 
@@ -777,6 +778,19 @@ async def _ws_services(hass: HomeAssistant, connection: websocket_api.ActiveConn
     connection.send_result(msg["id"], {**async_services(hass, entry), "failed": failed})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/wizard", vol.Required("step"): vol.All(int, vol.Range(min=-1, max=20))})
+@websocket_api.require_admin
+@callback
+def _ws_wizard(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Assistent nach der ersten Einrichtung: Schritt merken, -1 = beendet."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
+        return
+    async_wizard_step(hass, entry, msg["step"])
+    connection.send_result(msg["id"], {"ok": True})
+
+
 # --- Home Assistant von selbst aktualisieren (Übersicht → „Updates“) ----------------------------------------
 
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/autoupdate", vol.Optional("enabled"): bool})
@@ -1190,7 +1204,18 @@ async def _ws_wake_test(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @websocket_api.async_response
 async def _ws_voice_listen(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     """Zuhören ohne Weckwort (Knopf „Jetzt zuhören“)."""
+    if (entry := _entry(hass)) and getattr(entry, "runtime_data", None):
+        entry.runtime_data.voice_last = {}
     await _mqtt_call(hass, connection, msg, "POST", "/voice/listen", view=lambda body: {"ok": True})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/voice/last"})
+@websocket_api.require_admin
+@callback
+def _ws_voice_last(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Was bei der letzten Frage verstanden und geantwortet wurde (nur im Arbeitsspeicher)."""
+    entry = _entry(hass)
+    connection.send_result(msg["id"], getattr(getattr(entry, "runtime_data", None), "voice_last", {}))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/ai/list"})
@@ -1260,6 +1285,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_backup_now)
         websocket_api.async_register_command(hass, _ws_autoupdate)
         websocket_api.async_register_command(hass, _ws_services)
+        websocket_api.async_register_command(hass, _ws_wizard)
+        websocket_api.async_register_command(hass, _ws_voice_last)
         websocket_api.async_register_command(hass, _ws_backup_list)
         websocket_api.async_register_command(hass, _ws_backup_restore)
         websocket_api.async_register_command(hass, _ws_remote_get)

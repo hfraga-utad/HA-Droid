@@ -42,8 +42,9 @@ const TEXT = {
     written: "Heute geschrieben", stick: "Zigbee-Funkstick", connected: "Verbunden", disconnected: "Getrennt",
     screenTile: "Bildschirm", on: "An", offS: "Aus", standbyS: "Standby",
     updCore: "Der Motor: Automationen, Geräte, Verlauf", updApp: "Unsere App drumherum: Bildschirm, Sprache, Akku", updZ2m: "Verbindet deine Zigbee-Geräte", autoUpd: "Home Assistant nachts selbst aktualisieren", autoUpdHint: "Nur Home Assistant, nicht die App. Einmal pro Nacht um {t}, immer mit Backup vorher. Es steht dann einige Minuten still.", autoUpdStates: {"ok": "Nichts zu tun", "tonight": "{v} kommt heute Nacht", "wait": "{v} wartet auf die erste Korrektur", "battery": "{v} wartet: Gerät ans Ladegerät", "heat": "{v} wartet: Akku zu warm", "space": "{v} wartet: 4 GB freier Speicher nötig", "failed": "{v} hat nicht geklappt, weiter mit der nächsten Version"},
-    svc: "Nützliche Dienste", svcHint: "Kostenlos und ohne Konto. Entfernen: Einstellungen → Geräte & Dienste.", svcAsk: "Diese Dienste gleich einrichten?", svcAskHint: "Ort, Land und Sprache sind schon bekannt. Ein Tipp genügt, alles ist kostenlos und ohne Konto.", svcAdd: "Einrichten", svcLater: "Jetzt nicht", svcLaterHint: "Später findest du das unter „Android-Einstellungen“ → „Verbindungen“.", svcWait: "Wird eingerichtet …", svcFailed: "Nicht geklappt: {s}. Ist das Gerät im Internet?", svcNet: "Braucht Internet. Der Wetterdienst bekommt den ungefähren Standort, die Nachrichten nur Land und Sprache.", svcList: {"weather": ["Wetter fragen", "„Wie ist das Wetter?“, „Regnet es morgen?“ (Met.no, weltweit)"], "holiday": ["Feiertage", "Kalender deines Landes. „Ist morgen Feiertag?“"], "news": ["Nachrichten", "„Was sind die Nachrichten?“ liest fünf Schlagzeilen vor (Google News)"], "planner": ["Kalender und Aufgaben", "Liegen auf diesem Gerät"], "omie": ["Strompreis (OMIE)", "Börsenpreis je Viertelstunde, nur bei dynamischem Tarif sinnvoll"], "workday": ["Arbeitstag", "Für Automationen nur an Werktagen"], "gdacs": ["Katastrophen (GDACS)", "Schwere Erdbeben, Fluten und Stürme im Umkreis von 500 km"]},
+    svc: "Nützliche Dienste", svcHint: "Kostenlos und ohne Konto. Entfernen: Einstellungen → Geräte & Dienste.", svcAsk: "Diese Dienste gleich einrichten?", svcAskHint: "Ort, Land und Sprache sind schon bekannt. Ein Tipp genügt, alles ist kostenlos und ohne Konto.", svcAdd: "Einrichten", svcWait: "Wird eingerichtet …", svcFailed: "Nicht geklappt: {s}. Ist das Gerät im Internet?", svcNet: "Braucht Internet. Der Wetterdienst bekommt den ungefähren Standort, die Nachrichten nur Land und Sprache.", svcList: {"weather": ["Wetter fragen", "„Wie ist das Wetter?“, „Regnet es morgen?“ (Met.no, weltweit)"], "holiday": ["Feiertage", "Kalender deines Landes. „Ist morgen Feiertag?“"], "news": ["Nachrichten", "„Was sind die Nachrichten?“ liest fünf Schlagzeilen vor (Google News)"], "planner": ["Kalender und Aufgaben", "Liegen auf diesem Gerät"], "omie": ["Strompreis (OMIE)", "Börsenpreis je Viertelstunde, nur bei dynamischem Tarif sinnvoll"], "workday": ["Arbeitstag", "Für Automationen nur an Werktagen"], "gdacs": ["Katastrophen (GDACS)", "Schwere Erdbeben, Fluten und Stürme im Umkreis von 500 km"]},
     add: "Geräte hinzufügen", addHint: "Marke antippen, den Rest fragt Home Assistant ab. Viele Geräte müssen vorher in der App des Herstellers im WLAN sein.", addGo: "Gerät hinzufügen", addFound: "In deinem Netz gefunden", addFoundSee: "Ansehen", addSearch: "Marke oder Gerät suchen", addPop: "Beliebt", addAll: "Alle", addNone: "Nichts gefunden. Steht ein Zigbee- oder Matter-Zeichen auf dem Gerät? Dann geht es auch ohne die Marke: nach „Matter“ suchen oder über den Zigbee-Funkstick.", addLocal: "im eigenen Netz", addCloud: "über das Internet", addZigbee: "Zigbee: über den Zigbee-Funkstick", addBack: "Zurück", addDone: "Fertig", addZbHint: "Dieses Gerät funkt mit Zigbee: hier den Funkstick verbinden und in Zigbee2MQTT anlernen",
+    wz: "Einrichtungs-Assistent", wzHint: "Dienste, Geräte, Zigbee, Sprache, Akku, Backup, Wandpanel und Fernzugriff, Schritt für Schritt.", wzResume: "Weiter bei Schritt {i} von {n}", wzStep: "Schritt {i} von {n}", wzStart: "Starten", wzOpt: "Alles ist freiwillig.", wzNext: "Weiter", wzEnd: "Beenden", wzEndTip: "Den Assistenten findest du unter „Übersicht“ wieder", vtListen: "Ich höre zu … frag zum Beispiel „Wie spät ist es?“", vtHeard: "Verstanden: „{x}“", vtAnswer: "Antwort: {x}", vtNoText: "Nichts verstanden. Sprich näher am Gerät und etwas langsamer.", vtNothing: "Nichts gehört. Darf HA-Droid das Mikrofon benutzen, und ist die App auf dem Gerät offen?", vtError: "Das ging schief ({x}).",
     updates: "Updates", installed: "installiert", current: "aktuell", running: "läuft …",
     appNote: "Das App-Update muss am Gerät einmal bestätigt werden.",
     check: "Nach Updates suchen",
@@ -211,8 +212,9 @@ const TEXT = {
     written: "Written today", stick: "Zigbee radio", connected: "Connected", disconnected: "Disconnected",
     screenTile: "Screen", on: "On", offS: "Off", standbyS: "Standby",
     updCore: "The engine: automations, devices, history", updApp: "Our app around it: screen, voice, battery", updZ2m: "Connects your Zigbee devices", autoUpd: "Update Home Assistant by itself at night", autoUpdHint: "Only Home Assistant, not the app. Once a night at {t}, always with a backup first. It is down for a few minutes.", autoUpdStates: {"ok": "Nothing to do", "tonight": "{v} comes tonight", "wait": "{v} waits for its first fix", "battery": "{v} waits: plug in the device", "heat": "{v} waits: battery too warm", "space": "{v} waits: needs 4 GB of free storage", "failed": "{v} did not work, trying again with the next version"},
-    svc: "Useful services", svcHint: "Free and without an account. To remove one: Settings → Devices & services.", svcAsk: "Set up these services now?", svcAskHint: "Location, country and language are already known. One tap is enough, everything is free and needs no account.", svcAdd: "Set up", svcLater: "Not now", svcLaterHint: "You can find this later under “Android settings” → “Connections”.", svcWait: "Setting up …", svcFailed: "Did not work: {s}. Is the device online?", svcNet: "Needs internet. The weather service gets the approximate location, the news only country and language.", svcList: {"weather": ["Ask about the weather", "“What’s the weather?”, “Will it rain tomorrow?” (Met.no, worldwide)"], "holiday": ["Public holidays", "Calendar for your country. “Is tomorrow a holiday?”"], "news": ["News", "“What’s the news?” reads five headlines aloud (Google News)"], "planner": ["Calendar and tasks", "Stored on this device"], "omie": ["Electricity price (OMIE)", "Market price per quarter hour, only useful with a dynamic tariff"], "workday": ["Workday", "For automations on working days only"], "gdacs": ["Disasters (GDACS)", "Severe earthquakes, floods and storms within 500 km"]},
+    svc: "Useful services", svcHint: "Free and without an account. To remove one: Settings → Devices & services.", svcAsk: "Set up these services now?", svcAskHint: "Location, country and language are already known. One tap is enough, everything is free and needs no account.", svcAdd: "Set up", svcWait: "Setting up …", svcFailed: "Did not work: {s}. Is the device online?", svcNet: "Needs internet. The weather service gets the approximate location, the news only country and language.", svcList: {"weather": ["Ask about the weather", "“What’s the weather?”, “Will it rain tomorrow?” (Met.no, worldwide)"], "holiday": ["Public holidays", "Calendar for your country. “Is tomorrow a holiday?”"], "news": ["News", "“What’s the news?” reads five headlines aloud (Google News)"], "planner": ["Calendar and tasks", "Stored on this device"], "omie": ["Electricity price (OMIE)", "Market price per quarter hour, only useful with a dynamic tariff"], "workday": ["Workday", "For automations on working days only"], "gdacs": ["Disasters (GDACS)", "Severe earthquakes, floods and storms within 500 km"]},
     add: "Add devices", addHint: "Tap the brand, and Home Assistant asks for the rest. Many devices first have to join the Wi-Fi in the manufacturer’s app.", addGo: "Add a device", addFound: "Found on your network", addFoundSee: "View", addSearch: "Search brand or device", addPop: "Popular", addAll: "All", addNone: "Nothing found. Is there a Zigbee or Matter logo on the device? Then it works without the brand: search for “Matter” or use the Zigbee radio.", addLocal: "on your own network", addCloud: "over the internet", addZigbee: "Zigbee: through the Zigbee radio", addBack: "Back", addDone: "Done", addZbHint: "This device uses Zigbee: connect the radio here and pair it in Zigbee2MQTT",
+    wz: "Setup wizard", wzHint: "Services, devices, Zigbee, voice, battery, backup, wall panel and remote access, step by step.", wzResume: "Continue at step {i} of {n}", wzStep: "Step {i} of {n}", wzStart: "Start", wzOpt: "Everything is optional.", wzNext: "Next", wzEnd: "Finish", wzEndTip: "You find the wizard again under “Overview”", vtListen: "Listening … ask, for example, “What time is it?”", vtHeard: "Understood: “{x}”", vtAnswer: "Answer: {x}", vtNoText: "Nothing understood. Speak closer to the device and a little slower.", vtNothing: "Nothing heard. Is HA-Droid allowed to use the microphone, and is the app open on the device?", vtError: "That went wrong ({x}).",
     updates: "Updates", installed: "installed", current: "up to date", running: "running …",
     appNote: "The app update has to be confirmed once on the device.",
     check: "Check for updates",
@@ -440,6 +442,9 @@ const CSS = `
   .brands button { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:6px 2px; border:none; border-top:1px solid var(--divider-color); background:none; font:inherit; color:inherit; text-align:start; cursor:pointer; }
   .brands img, .brands i { flex:none; width:32px; height:32px; object-fit:contain; } .brands span { min-width:0; } .brands small { display:block; color:var(--secondary-text-color); font-size:13px; }
   .brands i { display:grid; place-items:center; border-radius:8px; background:var(--secondary-background-color); font-style:normal; font-weight:600; }
+  /* Assistent: von jeder Seite nur das Wichtigste */
+  main.wiz .page > :not([data-w]), main.wiz [data-w0], main.wiz #sec-net.idle { display:none !important; }
+  #wz-nav { position:sticky; bottom:0; z-index:2; display:flex; justify-content:space-between; gap:10px; padding:10px 0 calc(10px + env(safe-area-inset-bottom)); background:var(--primary-background-color); }
   .part { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:12px; }
   h3 { margin:0 0 4px; font-size:16px; font-weight:500; display:flex; align-items:center; gap:8px; } h3 ha-icon { color:var(--hp); }
   .use { text-align:right; } .use.bad { color:var(--error-color); }
@@ -488,6 +493,7 @@ const CSS = `
 `;
 
 // „Geräte hinzufügen“: beliebte Marken (Kennungen von Home Assistant) und Namen, unter denen man sie auch sucht
+const WIZARD = ["welcome", "add", "devices", "voice", "battery", "backup", "display", "remote"];   // Schritte des Assistenten = Seiten
 const POPULAR = ["xiaomi", "shelly", "tuya", "tplink", "philips", "ikea", "aqara", "samsung", "lg", "google", "sonos", "roborock", "switchbot", "broadlink", "reolink", "ring", "daikin", "tado", "netatmo", "matter"];
 const ALIAS = { xiaomi: "mi home mijia redmi", tuya: "smart life smartlife", tplink: "kasa tapo", google: "chromecast nest home", amazon: "alexa echo", lg: "thinq webos", samsung: "smartthings tizen", ikea: "tradfri dirigera", roomba: "irobot", broadlink: "rm4 rm mini", androidtv: "android tv google tv" };
 const fold = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -538,10 +544,15 @@ class HaPocketPanel extends HTMLElement {
       <header><span id="menu"></span><span>${this._title || "HA-Droid"}</span></header>
       <main>
         <div class="hero">${LOGO}<div class="grow"><h1>HA-Droid</h1><p id="sub">${t.sub}</p></div><span class="pill" id="pill">…</span></div>
+        <section id="wz-top" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><span><b id="wz-n" style="font-weight:500"></b> <small style="color:var(--secondary-text-color);font-size:13px">${t.wzOpt}</small></span><button class="plain" id="wz-end">${t.wzEnd}</button></div>
+          <div style="height:6px;border-radius:3px;background:var(--secondary-background-color);margin-top:8px;overflow:hidden"><div id="wz-bar" style="height:100%;border-radius:3px;background:var(--primary-color);transition:width .25s"></div></div>
+        </section>
         <nav role="tablist">${Object.entries(t.tabs).map(([k, v]) => `<button role="tab" data-tab="${k}">${v}</button>`).join("")}</nav>
 
         <div class="page" data-page="overview">
           <section id="notices" hidden></section>
+          <section><div class="row first" style="padding-top:0"><span>${t.wz}<small>${t.wzHint}</small></span><button class="act" id="wz-go"></button></div></section>
           <section><p class="hint" style="margin-bottom:10px">${t.where}</p><button class="act ghost" id="where-go">${t.whereGo}</button></section>
           <div class="tiles">
             ${tile("t-bat", "mdi:battery", t.battery)}${tile("t-free", "mdi:harddisk", t.free)}${tile("t-stick", "mdi:zigbee", t.stick)}${tile("t-scr", "mdi:tablet", t.screenTile)}
@@ -556,14 +567,14 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="display">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:brightness-6"></ha-icon>${t.screen}</h2>
-            <div class="row first"><span>${t.screenOn}</span>${sw("scr")}</div>
+            <div class="row first" data-w0><span>${t.screenOn}</span>${sw("scr")}</div>
             <div class="row"><span>${t.full}<small>${t.fullHint}</small></span>${sw("full")}</div>
-            <div class="row"><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="100" step="1"></div>
-            <div class="row"><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
+            <div class="row" data-w0><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="100" step="1"></div>
+            <div class="row" data-w0><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
           </section>
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:sleep"></ha-icon>${t.standby}</h2><p class="hint">${t.standbyHint}</p>
             <div class="frame"><div class="screen"><div class="t" id="pt"></div><div class="d" id="pd"></div><div class="l" id="pl"></div></div></div>
             <p class="hint" style="text-align:center;margin:10px 0 6px">${t.previewHint}</p>
@@ -573,10 +584,10 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span>${t.style}</span><div class="choice">
               <label><input type="radio" name="style" value="black"><span>${t.black}</span></label>
               <label><input type="radio" name="style" value="clock"><span>${t.clock}</span></label></div></div>
-            <div class="row"><span>${t.date}</span>${sw("date")}</div>
-            <div class="row"><label for="dim">${t.dim} <b id="dim-v" style="font-weight:500">1 %</b><br><small>${t.dimHint}</small></label><input type="range" id="dim" min="1" max="100" step="1" value="1"></div>
-            <div class="row"><label for="font">${t.font}<br><small>${t.fontHint}</small></label><select id="font" style="max-width:min(200px,45vw)" disabled></select></div>
-            <div class="row"><label for="size">${t.size} <b id="size-v" style="font-weight:500">100 %</b><br><small>${t.sizeHint}</small></label><input type="range" id="size" min="50" max="200" step="10" value="100"></div>
+            <div class="row" data-w0><span>${t.date}</span>${sw("date")}</div>
+            <div class="row" data-w0><label for="dim">${t.dim} <b id="dim-v" style="font-weight:500">1 %</b><br><small>${t.dimHint}</small></label><input type="range" id="dim" min="1" max="100" step="1" value="1"></div>
+            <div class="row" data-w0><label for="font">${t.font}<br><small>${t.fontHint}</small></label><select id="font" style="max-width:min(200px,45vw)" disabled></select></div>
+            <div class="row" data-w0><label for="size">${t.size} <b id="size-v" style="font-weight:500">100 %</b><br><small>${t.sizeHint}</small></label><input type="range" id="size" min="50" max="200" step="10" value="100"></div>
             <div class="row"><span></span><button class="act" id="now">${t.now}</button></div>
           </section>
           <section class="fold">
@@ -595,18 +606,19 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="voice">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:account-voice"></ha-icon>${t.vm}</h2>
             <div class="mode"><b id="vm-l">${t.vmLocal}</b>${sw("vm-net")}<b id="vm-n">${t.vmNet}</b></div>
             <p class="hint" id="vm-hint" style="text-align:center"></p>
             <p class="bad" id="vm-warn" hidden></p>
             ${["speech", "mic", "wake"].map((k, i) => `<div class="row${i ? "" : " first"}" style="flex-wrap:nowrap"><span class="step" style="flex:1 1 0"><i id="vm-d-${k}"></i>${t.vmStep[k]}</span><b id="vm-s-${k}" style="font-weight:500;text-align:right;min-width:0;max-width:60%"></b></div>`).join("")}
-            <div class="row"><span>${t.voiceVol}<small>${t.voiceVolHint}</small></span><div class="choice" id="v-vol">
+            <div class="row" data-w0><span>${t.voiceVol}<small>${t.voiceVolHint}</small></span><div class="choice" id="v-vol">
               ${[-1, 20, 40, 60, 80, 100].map((v) =>
                 `<label><input type="radio" name="v-vol" value="${v}"><span>${v < 0 ? t.voiceVolDevice : v + " %"}</span></label>`).join("")}</div></div>
             <div class="vm-btns"><button class="act" id="vm-setup" hidden></button><button class="act" id="vm-try" hidden>${t.vmTry}</button></div>
+            <p class="hint" id="vm-heard" role="status" hidden style="text-align:center;white-space:pre-line;color:var(--primary-text-color)"></p>
           </section>
-          <section class="fold">
+          <section class="fold" data-w>
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("w-state", "mdi:microphone", t.wakeState)}${tile("w-last", "mdi:clock-outline", t.wakeLast)}${tile("v-state", "mdi:account-voice", t.voiceState)}
@@ -644,7 +656,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row" id="lv-voice-row" hidden><span>${t.lvVoice}<small>${t.lvVoiceHint}</small></span><select id="lv-voice" style="max-width:260px"></select></div>
             <p class="bad" id="lv-err" hidden></p>
           </section>
-          <section class="fold" id="sec-net">
+          <section class="fold" id="sec-net" data-w>
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:cloud-outline"></ha-icon>${t.ai}<span class="use" id="use-net"></span></h2><p class="hint">${t.aiHint}</p>
             <div class="row first"><span>${t.aiProvider}</span><select id="ai-prov">
               ${Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></div>
@@ -715,21 +727,20 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="welcome">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:creation"></ha-icon>${t.svcAsk}</h2><p class="hint">${t.svcAskHint}</p>
             <div class="svc"></div>
-            <p class="hint" style="margin:10px 0 0">${t.svcLaterHint}</p>
           </section>
         </div>
 
         <div class="page" data-page="add">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:plus-circle-outline"></ha-icon>${t.add}</h2><p class="hint">${t.addHint}</p>
             <div id="ad-found" hidden><h3 style="margin:12px 0 2px;font-size:15px">${t.addFound}</h3>
               <div class="row first"><span id="ad-names"></span><button class="act" id="ad-see">${t.addFoundSee}</button></div></div>
             <input type="search" id="ad-q" placeholder="${t.addSearch}" aria-label="${t.addSearch}" style="width:100%;box-sizing:border-box;margin-top:10px">
             <div id="ad-list" class="brands"></div>
-            <div class="row" style="border-top:none"><span></span><button class="act ghost" id="ad-back"></button></div>
+            <div class="row" data-w0 style="border-top:none"><span></span><button class="act ghost" id="ad-back">${t.addBack}</button></div>
           </section>
         </div>
 
@@ -738,7 +749,7 @@ class HaPocketPanel extends HTMLElement {
             <h2><ha-icon icon="mdi:plus-circle-outline"></ha-icon>${t.add}</h2>
             <div class="row first"><span><small style="margin:0">Xiaomi, Shelly, Tuya, TP-Link, Philips Hue …</small></span><button class="act" id="ad-go">${t.addGo}</button></div>
           </section>
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
             <div class="row first"><span id="z-state">–</span><button class="act" data-open="zigbee">${t.z2mOpen}</button></div>
             <div class="row"><button class="act ghost" data-open="flash">${t.flash}</button><button class="act ghost" id="restart">${t.restart}</button></div>
@@ -782,7 +793,7 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="battery">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${t.guard}<span class="use" id="use-guard"></span></h2><p class="hint">${t.guardHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("g-level", "mdi:battery", t.guardNow)}${tile("g-sw", "mdi:power-socket-de", t.guardSwitch)}
@@ -823,13 +834,13 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="backup">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:backup-restore"></ha-icon>${t.bak}<span class="use" id="use-bak"></span></h2><p class="hint">${t.bakHint}</p>
             <div class="row first"><span>${t.bakLast}</span><b id="b-last" style="font-weight:500">–</b></div>
             <p class="bad" id="b-warn" hidden>${t.bakWarn}</p>
             <p class="hint" id="b-ok" hidden>${t.bakOk}</p>
             <div class="row"><span></span><button class="act" id="b-now">${t.bakNow}</button></div>
-            <div class="part">
+            <div class="part" data-w0>
             <h3><ha-icon icon="mdi:history"></ha-icon>${t.resGo}</h3><p class="hint">${t.resHint}</p>
             <div id="b-list"></div>
             <div class="row"><span></span><button class="act ghost" id="b-file">${t.resFile}</button><input type="file" id="b-pick" accept=".tar,application/x-tar" hidden></div>
@@ -838,7 +849,7 @@ class HaPocketPanel extends HTMLElement {
             <h3><ha-icon icon="mdi:cloud-upload"></ha-icon>${t.bakCloud}</h3><p class="hint">${t.bakCloudHint}</p>
             <div class="row first"><span></span><span><button class="act" id="b-od">${t.bakOneDrive}</button> <button class="act ghost" id="b-set">${t.bakSettings}</button></span></div>
             </div>
-            <div class="part">
+            <div class="part" data-w0>
             <h3><ha-icon icon="mdi:sd"></ha-icon>${t.bakSd}</h3><p class="hint">${t.bakSdHint}</p>
             <div class="row first"><span>${t.bakSdApp}</span><b id="b-sd-app" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.bakSdHa}</span><b id="b-sd-ha" style="font-weight:500">–</b></div>
@@ -849,7 +860,7 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="remote">
-          <section>
+          <section data-w>
             <h2><ha-icon icon="mdi:earth"></ha-icon>${t.rem}<span class="use" id="use-rem"></span></h2><p class="hint">${t.remHint}</p>
             <div class="row first"><span>${t.remOn}</span>${sw("r-on")}</div>
             <div class="row"><span>${t.remState}<small id="r-detail"></small></span><b id="r-state" style="font-weight:500">–</b></div>
@@ -862,7 +873,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row" id="r-link-row" hidden><span><small id="r-link-text"></small></span><a class="act" id="r-link" target="_blank" rel="noopener" href="#">${t.remLinkOpen}</a></div>
             <p class="bad" id="r-err" hidden></p>
             </div>
-            <div class="part">
+            <div class="part" data-w0>
             <h3><ha-icon icon="mdi:cog"></ha-icon>${t.remAdv}</h3>            <div class="row first"><span>${t.remName}</span><input type="text" id="r-host" maxlength="63" autocomplete="off" aria-label="${t.remName}"></div>
             <div class="row"><span>${t.remServer}</span><input type="text" id="r-server" maxlength="200" autocomplete="off" placeholder="${t.remServerPh}" aria-label="${t.remServer}"></div>
             <div class="row"><span></span><span><button class="act ghost" id="r-save">${t.remSave}</button> <button class="act ghost" id="r-logout">${t.remLogout}</button></span></div>
@@ -887,6 +898,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span><small>${t.stopHint}</small></span><button class="act ghost" id="ha-off">${t.stopHa}</button></div>
           </section>
         </div>
+        <div id="wz-nav" hidden><button class="act ghost" id="wz-back">${t.addBack}</button><button class="act" id="wz-next"></button></div>
       </main>
       <div id="msg" role="status"></div>`;
 
@@ -962,11 +974,11 @@ class HaPocketPanel extends HTMLElement {
     this._$("#ad-go").addEventListener("click", () => this._show("add"));
     this._$("#ad-see").addEventListener("click", () => this._go("/config/integrations/dashboard"));
     this._$("#ad-q").addEventListener("input", () => this._addFill());
-    this._$("#ad-back").addEventListener("click", () => {
-      const first = this._first; this._first = false;
-      this._show(first ? "overview" : "devices");
-      if (first) this._go("/");
-    });
+    this._$("#ad-back").addEventListener("click", () => this._show("devices"));
+    this._$("#wz-go").addEventListener("click", () => this._wizGo(this._svc?.wizard ?? 0));
+    this._$("#wz-back").addEventListener("click", () => this._wizGo(this._wiz - 1));
+    this._$("#wz-next").addEventListener("click", () => this._wizNext());
+    this._$("#wz-end").addEventListener("click", () => this._wizEnd(true));
     this._$("#u-auto").addEventListener("change", (e) => this._autoUpd(e.target.checked));
     this._$("#wr-quiet").addEventListener("change", (e) => this._wearCall({ type: "hapocket/wear/set", quiet: e.target.checked }));
     this._$("#b-file").addEventListener("click", () => this._$("#b-pick").click());
@@ -998,7 +1010,7 @@ class HaPocketPanel extends HTMLElement {
     this._all("input[name=v-vol]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ volume: parseInt(r.value, 10) })));
     this._all("input[name=v-vad]").forEach((r) => r.addEventListener("change", () => this._voiceSelect("vad_sensitivity", r.value)));
     this._$("#vm-try").addEventListener("click", async () => {
-      try { await this._hass.callWS({ type: "hapocket/voice/listen" }); this._toast(this._t.voiceListening); this._wakeCall(null, true); }
+      try { await this._hass.callWS({ type: "hapocket/voice/listen" }); this._vmHeard(); this._wakeCall(null, true); }
       catch (err) { this._toast(err?.message || this._t.failed); }
     });
     this._all("input[name=w-anim]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ anim: r.value })));
@@ -1075,10 +1087,12 @@ class HaPocketPanel extends HTMLElement {
 
   _show(tab) {
     tab = { zigbee: "devices", esphome: "devices" }[tab] || tab;   // gemerkt von früher
-    const extra = tab === "welcome" || tab === "add";   // Seiten ohne eigenen Reiter
-    if (!TEXT.de.tabs[tab] && !extra) tab = "overview";
+    const extra = tab === "welcome" || tab === "add" || this._wiz != null;   // Seiten ohne eigenen Reiter, Assistent
+    if (!TEXT.de.tabs[tab] && tab !== "welcome" && tab !== "add") tab = "overview";
     this._$("nav").hidden = extra;
     this._tab = tab;
+    this._$("main").classList.toggle("wiz", this._wiz != null);
+    this._$("#wz-top").hidden = this._$("#wz-nav").hidden = this._wiz == null;
     if (tab !== "welcome") try { sessionStorage.setItem("hapocket-tab", tab === "add" ? "devices" : tab); } catch (e) { /* egal */ }
     this._all("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     const nav = this._$("nav"), cur = this._$(`nav [data-tab="${tab}"]`);   // schmal: Reiter in einer Zeile, den gewählten zeigen
@@ -1647,6 +1661,7 @@ class HaPocketPanel extends HTMLElement {
       if (off) this._fold(sec, false);
       this._$(`#use-${id}`).textContent = off ? t.vmIdle : ready ? t.vmUse : "";
     }
+    if (this._wiz != null && net && !ready && this._aiEng && !this._netShown) { this._netShown = true; this._fold(this._$("#sec-net"), true); }
     const mic = !!w?.mic, wake = !!(w?.enabled && w?.voice);
     const step = (k, ok, text) => { this._$(`#vm-d-${k}`).className = ok ? "ok" : ""; this._$(`#vm-s-${k}`).textContent = text; };
     step("speech", ready, ready ? t.vmOk : busy ? (v.percent == null ? t.vmBusy : t.lvLoad.replace("{p}", v.percent)) : t.vmTodo);
@@ -2250,7 +2265,6 @@ class HaPocketPanel extends HTMLElement {
   // --- Geräte hinzufügen: Gefundenes, beliebte Marken und Suche. Einrichten macht der Dialog von Home Assistant ---
   async _addLoad() {
     const t = this._t;
-    this._$("#ad-back").textContent = this._first ? t.addDone : t.addBack;
     if (!this._brands) {
       let d;
       try { d = await this._hass.callWS({ type: "integration/descriptions" }); }
@@ -2294,7 +2308,7 @@ class HaPocketPanel extends HTMLElement {
       if (note) text.append(Object.assign(document.createElement("small"), { textContent: note }));
       el.append(img, text);
       el.addEventListener("click", () => {
-        if (b.zigbee) { this._first = false; this._show("devices"); this._toast(t.addZbHint); return; }
+        if (b.zigbee) { if (this._wiz != null) this._wizGo(WIZARD.indexOf("devices")); else this._show("devices"); this._toast(t.addZbHint); return; }
         this._go(`/config/integrations/dashboard/add?${b.brand && !b.matter ? "brand" : "domain"}=${b.matter ? "matter" : b.id}`);
       });
       return el;
@@ -2313,10 +2327,88 @@ class HaPocketPanel extends HTMLElement {
     box.scrollTop = 0;
   }
 
+  // --- Assistent: zeigt nacheinander die Seiten, von jeder nur das mit data-w -------------------------------
+  _wizGo(step) {
+    const t = this._t;
+    if (step >= WIZARD.length) { this._wizEnd(false); return; }
+    this._wiz = step = Math.max(0, step);
+    try { sessionStorage.setItem("hapocket-wiz", "1"); } catch (e) { /* egal */ }
+    this._hass.callWS({ type: "hapocket/wizard", step }).catch(() => { /* dann beginnt er beim nächsten Mal von vorn */ });
+    if (this._svc) { this._svc.wizard = step; this._svc.ask = false; }
+    const fill = (x) => x.replace("{i}", step + 1).replace("{n}", WIZARD.length);
+    this._$("#wz-n").textContent = fill(t.wzStep);
+    this._$("#wz-bar").style.width = `${((step + 1) / WIZARD.length) * 100}%`;
+    this._$("#wz-back").style.visibility = step ? "" : "hidden";
+    this._$("#wz-next").textContent = step === WIZARD.length - 1 ? t.addDone : t.wzNext;
+    this._show(WIZARD[step]);
+    if (WIZARD[step] === "welcome") { if (this._svc) this._svcFill(); else this._svcLoad(); }
+    this._$(".hero").scrollIntoView({ block: "start" });
+  }
+
+  /** Weiter: Angehaktes und Eingetipptes gilt, ohne dass man vorher noch auf „Einrichten“ oder „Speichern“ tippen muss */
+  async _wizNext() {
+    const next = this._$("#wz-next"), page = WIZARD[this._wiz];
+    if (page === "welcome") {
+      const ids = [...this._all('[data-page="welcome"] .svc input:checked')].map((c) => c.value);
+      if (ids.length) { await this._svcAdd(ids, next); next.disabled = false; if (WIZARD[this._wiz] === page) next.textContent = this._t.wzNext; return; }
+    }
+    if (page === "battery" && this._guard) {
+      const g = this._guard, val = (id) => this._$(id).value.trim();
+      if (val("#g-entity") !== (g.entity || "") || val("#g-low") !== String(g.low) || val("#g-high") !== String(g.high)) {
+        next.disabled = true; await this._guardSave(); next.disabled = false;
+        if (val("#g-entity") !== (this._guard.entity || "") || val("#g-low") !== String(this._guard.low)) return;   // Fehler steht unten
+      }
+    }
+    this._wizGo(this._wiz + 1);
+  }
+
+  _wizEnd(early) {
+    const first = this._wizFirst;
+    this._wiz = null; this._wizFirst = false;
+    try { sessionStorage.removeItem("hapocket-wiz"); } catch (e) { /* egal */ }
+    this._hass.callWS({ type: "hapocket/wizard", step: -1 }).catch(() => { /* egal */ });
+    if (this._svc) this._svc.wizard = null;
+    this._wizButton();
+    this._show("overview");
+    if (early) this._toast(this._t.wzEndTip);
+    if (first) this._go("/");
+  }
+
+  _wizButton() {
+    const t = this._t, at = this._svc?.wizard;
+    this._$("#wz-go").textContent = at ? t.wzResume.replace("{i}", at + 1).replace("{n}", WIZARD.length) : t.wzStart;
+  }
+
+  /** Nach „Ausprobieren“: zeigen, was verstanden und geantwortet wurde */
+  async _vmHeard() {
+    const t = this._t, el = this._$("#vm-heard"), run = (this._heardRun = (this._heardRun || 0) + 1);
+    el.hidden = false; el.textContent = t.vtListen;
+    for (let i = 0; i < 40 && run === this._heardRun && this.isConnected; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      let v;
+      try { v = await this._hass.callWS({ type: "hapocket/voice/last" }); } catch (e) { continue; }
+      if (run !== this._heardRun) return;
+      const lines = [];
+      if (v.heard) lines.push(t.vtHeard.replace("{x}", v.heard));
+      if (v.answer) lines.push(t.vtAnswer.replace("{x}", v.answer));
+      if (v.error) lines.push(v.error === "stt-no-text-recognized" ? t.vtNoText : t.vtError.replace("{x}", v.error));
+      if (lines.length) el.textContent = lines.join("\n");
+      if (v.answer || v.error) return;
+      if (i === 24 && !v.heard) { el.textContent = t.vtNothing; return; }
+    }
+  }
+
   // --- Nützliche Dienste: einmal nach der ersten Einrichtung (Seite „welcome“), sonst unter „Verbindungen“ ----
   async _svcLoad() {
     try { this._svc = await this._hass.callWS({ type: "hapocket/services" }); } catch (e) { return; }
-    if (this._svc.ask && this._tab !== "welcome") this._show("welcome");
+    this._wizButton();
+    if (this._wiz == null && !this._wizSeen) {
+      this._wizSeen = true;
+      let here = false;   // in dieser Sitzung begonnen und nur kurz weg (z. B. zum Hinzufügen eines Geräts)
+      try { here = sessionStorage.getItem("hapocket-wiz") === "1"; } catch (e) { /* egal */ }
+      if (this._svc.ask) { this._wizFirst = true; this._wizGo(0); return; }
+      if (here && this._svc.wizard != null) { this._wizGo(this._svc.wizard); return; }
+    }
     this._svcFill();
   }
 
@@ -2336,23 +2428,19 @@ class HaPocketPanel extends HTMLElement {
       } else {
         const c = Object.assign(document.createElement("input"), { type: "checkbox", value: x.id, checked: ask && x.suggested });
         c.style.cssText = "flex:none;width:22px;height:22px;accent-color:var(--primary-color)";
-        c.addEventListener("change", () => { add.disabled = !box.querySelector("input:checked"); });
+        if (!ask) c.addEventListener("change", () => { add.disabled = !box.querySelector("input:checked"); });
         row.append(text, c);
       }
       return row;
     }));
-    if (!open.length && !ask) return;
+    if (!open.length) return;
     box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: t.svcNet }));
+    if (ask) return;   // im Assistenten richtet „Weiter“ ein
     const bar = Object.assign(document.createElement("div"), { className: "row" });
     const acts = document.createElement("span"); acts.style.cssText = "flex:none;display:flex;gap:8px;margin-inline-start:auto";
     const add = Object.assign(document.createElement("button"), { className: "act", textContent: t.svcAdd });
     add.disabled = !box.querySelector("input:checked");
     add.addEventListener("click", () => this._svcAdd([...box.querySelectorAll("input:checked")].map((c) => c.value), add));
-    if (ask) {
-      const later = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.svcLater });
-      later.addEventListener("click", () => this._svcAdd([], later));
-      acts.append(later);
-    }
     acts.append(add); bar.append(document.createElement("span"), acts); box.append(bar);
   }
 
@@ -2364,9 +2452,7 @@ class HaPocketPanel extends HTMLElement {
     catch (err) { this._toast(err?.message || t.failed); this._svcFill(); return; }
     const failed = this._svc.failed.map((id) => t.svcList[id][0]).join(", ");
     if (failed) this._toast(t.svcFailed.replace("{s}", failed)); else if (ids.length) this._toast(t.saved);
-    if (!ask) this._svcFill();
-    else if (failed) this._show("devices");   // dort steht, was noch fehlt
-    else { this._first = true; this._show("add"); }   // weiter: Geräte hinzufügen
+    if (ask && !failed) this._wizGo(1); else { this._svcFill(); if (ask) this._all('[data-page="welcome"] .svc input').forEach((c) => (c.checked = false)); }   // noch einmal „Weiter“ geht dann weiter
   }
 
   /** Home Assistant nachts selbst aktualisieren: lesen (ohne Wert) oder schalten */
