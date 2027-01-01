@@ -5,7 +5,7 @@
 #include "esp_timer.h"
 #include "app.h"
 #include "boot_guard.h"
-#include "ble_link.h"   // HA-Pocket: hap_restart()
+#include "ble_link.h"   // HA-Droid: hap_restart()
 #include "sdkconfig.h"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"

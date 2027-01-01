@@ -1,0 +1,7 @@
+name: "💡 Idea"
+description: "Something HA-Droid should be able to do"
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: "Your idea, and what you would use it for" }
+    validations: { required: true }

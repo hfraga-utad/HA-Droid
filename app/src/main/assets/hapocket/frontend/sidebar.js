@@ -1,7 +1,7 @@
 // Seitenleiste von Home Assistant: nennt „Einstellungen“ beim vollen Namen („Allgemeine HA-Einstellungen“), damit
 // der Eintrag nicht mit der Seite für dieses Handy verwechselt wird. Home Assistant bietet dafür keine Einstellung.
 // Nur per CSS: Der Text der Seitenleiste gehört Lit und darf nicht ausgetauscht werden. Fehlt etwas, bleibt alles, wie es war.
-const NAMES = { de: "Allgemeine HA-Einstellungen", en: "General HA settings", pt: "Configurações gerais HA" };
+const NAMES = { de: "Allgemeine HA-Einstellungen", en: "General HA settings", pt: "Configurações gerais HA", es: "Configuración general de HA", fr: "Paramètres généraux HA", it: "Impostazioni generali HA", nl: "Algemene HA-instellingen" };
 const ID = "hapocket-config-name";
 
 function apply(el) {

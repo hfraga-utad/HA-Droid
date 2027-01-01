@@ -1,5 +1,5 @@
 #pragma once
-// HA-Pocket: Bluetooth-LE-Verbindung zum Handy als zusätzlicher NCP-Weg neben USB/UART.
+// HA-Droid: Bluetooth-LE-Verbindung zum Handy als zusätzlicher NCP-Weg neben USB/UART.
 //
 // Der ESP ist "Peripheral" und bietet einen seriellen Dienst an (Nordic UART Service):
 //   RX-Merkmal (Handy schreibt)  -> Bytes gehen in den gemeinsamen NCP-Empfangsstrom

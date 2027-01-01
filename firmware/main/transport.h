@@ -47,7 +47,7 @@ private:
 	}
 
 	bool m_usb_pending_de = false;        /*!< USB RX signature-matcher state (chunk ended in 0xDE) */
-	bool m_ble_pending_de = false;        /*!< BLE RX signature-matcher state (HA-Pocket) */
+	bool m_ble_pending_de = false;        /*!< BLE RX signature-matcher state (HA-Droid) */
 
 #if CONFIG_NCP_UART_TRANSPORT
 	bool m_uart_ok = false;               /*!< UART driver installed; gate for the UART RX task */
@@ -74,7 +74,7 @@ public:
 	static esp_err_t process_input(void* buffer,size_t size) { return instance().process_input_int(buffer,size); }
 	static size_t output_receive(void* buffer,size_t size);
 
-	/*!< HA-Pocket: Bytes vom Handy ueber Bluetooth LE (aufgerufen vom NimBLE-Host-Task) */
+	/*!< HA-Droid: Bytes vom Handy ueber Bluetooth LE (aufgerufen vom NimBLE-Host-Task) */
 	static void ble_rx(const uint8_t* data, int size) {
 		instance().rx_qualified_pump(IFACE_BLE, instance().m_ble_pending_de, data, size);
 	}

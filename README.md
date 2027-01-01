@@ -2,8 +2,8 @@
 
 <p align="center">
   <a href="../../releases/download/aktuell/HA-Droid.apk"><b>⬇️ Download the app</b></a> &nbsp;·&nbsp;
-  <a href="docs/GUIDE.en.md">Guide</a> &nbsp;·&nbsp;
-  <a href="docs/NEUIGKEITEN.md">What's new</a> &nbsp;·&nbsp;
+  <a href="docs/GUIDE.md">Guide</a> &nbsp;·&nbsp;
+  <a href="docs/CHANGELOG.md">What's new</a> &nbsp;·&nbsp;
   <a href="#questions">Questions</a>
 </p>
 
@@ -138,7 +138,7 @@ Sensors that simply broadcast their values. Devices that need a permanent connec
 No. It sends nothing to us. If you switch voice to “Internet”, your questions go to the provider you picked.
 </details>
 
-More answers are in the [guide](docs/GUIDE.en.md#9-troubleshooting).
+More answers are in the [guide](docs/GUIDE.md#9-troubleshooting).
 
 ## Where it comes from
 
@@ -154,7 +154,7 @@ It also stands on [Home Assistant](https://www.home-assistant.io), [Zigbee2MQTT]
 ## License
 
 [Apache 2.0](LICENSE) for the app, MIT for the [firmware](firmware). Everything else that is included or downloaded is listed in
-[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md). Notes for developers are in [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md) (in German).
+[THIRD-PARTY-NOTICES](THIRD-PARTY-NOTICES.md). Notes for developers are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ---
 

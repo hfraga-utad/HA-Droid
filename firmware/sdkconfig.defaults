@@ -35,7 +35,7 @@ CONFIG_ESP_CONSOLE_UART_NUM=0
 CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
 CONFIG_BOOTLOADER_CONSOLE_UART_DEFAULT=y
 
-# HA-Pocket: Bluetooth LE (NimBLE) als zusaetzlicher Weg zum Handy.
+# HA-Droid: Bluetooth LE (NimBLE) als zusaetzlicher Weg zum Handy.
 # Ein Funkteil fuer BLE und 802.15.4 -> Software-Koexistenz einschalten.
 CONFIG_NCP_BLE_TRANSPORT=y
 CONFIG_BT_ENABLED=y

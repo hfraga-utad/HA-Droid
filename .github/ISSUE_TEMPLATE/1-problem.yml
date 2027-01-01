@@ -1,0 +1,21 @@
+name: "🐞 Something does not work"
+description: "Report a problem"
+body:
+  - type: input
+    id: device
+    attributes: { label: "Phone and Android version", placeholder: "e.g. Pixel 7, Android 15" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "HA-Droid version", description: "Advanced → Help → About HA-Droid", placeholder: "e.g. 0.1.124" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: "What happened, and what did you expect?" }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: "Diagnostics"
+      description: "In the app: Advanced → Share diagnostics, then paste it here. Private addresses are masked, but please have a quick look."
+      render: text

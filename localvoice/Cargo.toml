@@ -3,7 +3,7 @@ name = "tinyasr-cli"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Ein gesprochener Satz rein, eine Zeile Text raus (für HA-Pocket)"
+description = "Ein gesprochener Satz rein, eine Zeile Text raus (für HA-Droid)"
 
 [dependencies]
 # Derselbe Stand wie die Modelle in app/src/main/assets/hapocket/localvoice_models.json

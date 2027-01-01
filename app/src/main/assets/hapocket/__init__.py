@@ -50,7 +50,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.27.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.28.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def panel_title(language: str, tablet: bool) -> str:
@@ -58,6 +58,10 @@ def panel_title(language: str, tablet: bool) -> str:
     return {
         "de": ("Handy-Einstellungen", "Tablet-Einstellungen"),
         "pt": ("Configurações do telemóvel", "Configurações do tablet"),
+        "es": ("Configuración del teléfono", "Configuración de la tableta"),
+        "fr": ("Paramètres du téléphone", "Paramètres de la tablette"),
+        "it": ("Impostazioni del telefono", "Impostazioni del tablet"),
+        "nl": ("Telefooninstellingen", "Tabletinstellingen"),
         "pt-BR": ("Configurações do celular", "Configurações do tablet"),
     }.get(language if language == "pt-BR" else language.split("-")[0], ("Phone settings", "Tablet settings"))[tablet]
 

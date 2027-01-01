@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Guide
-    url: https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.en.md
+    url: https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md
     about: Step by step, from installation to Zigbee

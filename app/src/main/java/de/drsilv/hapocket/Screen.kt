@@ -45,7 +45,7 @@ object Screen {
         val pm = ctx.getSystemService(PowerManager::class.java)
         val wl = pm.newWakeLock(
             PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP or PowerManager.ON_AFTER_RELEASE,
-            "HAPocket::screen",
+            "HADroid::screen",
         )
         wl.acquire(3000)
         main.post { activity?.setStandby(false); activity?.applyScreenSettings() }

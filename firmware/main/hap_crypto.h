@@ -1,4 +1,4 @@
-// HA-Pocket: reines Rechnen der Bluetooth-Anmeldung (ohne ESP-Teile), damit es auch auf dem PC
+// HA-Droid: reines Rechnen der Bluetooth-Anmeldung (ohne ESP-Teile), damit es auch auf dem PC
 // getestet werden kann (firmware/test/crypto_test.cpp, gleiche Prüfwerte wie LinkCryptoTest in der App).
 // Darf sich nicht ändern: die App und alle schon geflashten ESPs rechnen genauso.
 #pragma once

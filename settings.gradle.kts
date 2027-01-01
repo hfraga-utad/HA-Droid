@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "HA-Pocket"
+rootProject.name = "HA-Droid"
 include(":app")

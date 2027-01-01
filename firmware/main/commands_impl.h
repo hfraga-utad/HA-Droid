@@ -2,7 +2,7 @@
 #include "nvs_flash.h"
 #include "app.h"
 #include "boot_guard.h"
-#include "ble_link.h"   // HA-Pocket: hap_restart()
+#include "ble_link.h"   // HA-Droid: hap_restart()
 #include "version.h"
 
 #include "commands_helpers.h"
@@ -1956,7 +1956,7 @@ struct zb_ncp::cmd_handle<APSDE_DATA_REQ> : request_cmd_resolver<APSDE_DATA_REQ,
     static void aps_user_payload_callback(uint8_t param) {
         if (param) {
             zb_apsde_data_resp_t *ind = ZB_BUF_GET_PARAM(param, zb_apsde_data_resp_t);
-            hap_stat_end(param, (uint8_t)ind->status);   // HA-Pocket: Messung
+            hap_stat_end(param, (uint8_t)ind->status);   // HA-Droid: Messung
             uint8_t len = 0;
             auto data_ptr = static_cast<const uint8_t*>(zb_aps_get_aps_payload(param,&len));
 
@@ -2035,7 +2035,7 @@ struct zb_ncp::cmd_handle<APSDE_DATA_REQ> : request_cmd_resolver<APSDE_DATA_REQ,
         r->base.dst_endpoint = get_dst_endpoint(arg.hdr.base);
         r->base.src_endpoint = arg.hdr.base.src_endpoint;
         r->base.addr_mode = arg.hdr.base.addr_mode;
-        // HA-Pocket (27.11.): APS-ACK nur, wenn der Host es verlangt (siehe start_request)
+        // HA-Droid (27.11.): APS-ACK nur, wenn der Host es verlangt (siehe start_request)
         r->base.tx_options = APSDE_TX_OPT_SECURITY | (arg.hdr.base.tx_options & APSDE_TX_OPT_ACK);
         zb_buf_flags_or(buf, ZB_BUF_HAS_APS_USER_PAYLOAD);
         // Only queues the request: zb_schedule_callback returns RET_OK or asserts on a
@@ -2064,7 +2064,7 @@ struct zb_ncp::cmd_handle<APSDE_DATA_REQ> : request_cmd_resolver<APSDE_DATA_REQ,
                 get_dst_endpoint(arg.hdr.base),
                 arg.hdr.base.src_endpoint,
                 arg.hdr.base.addr_mode,
-                // HA-Pocket (27.11.): APS-ACK nur, wenn der Host es verlangt. Vorher immer: ein
+                // HA-Droid (27.11.): APS-ACK nur, wenn der Host es verlangt. Vorher immer: ein
                 // Gerät, das seine APS-Quittung nicht schnell liefert, hielt den Auftrag 10–60 s
                 // offen und blockierte über die Host-Warteschlange alle anderen Geräte (gemessen
                 // mit Tuya-Schalter + Tuya-Präsenzmelder). zigbee-herdsman fordert kein APS-ACK an.
@@ -2077,7 +2077,7 @@ struct zb_ncp::cmd_handle<APSDE_DATA_REQ> : request_cmd_resolver<APSDE_DATA_REQ,
             // see DISP-2 in do_request), so recording after the call races nothing.
             // The slot is S_ALLOCATION here, so `old` cannot change under us.
             s_apsde_sent[buf] = { req.old, uint8_t(ResolveStrategy::get_req_idx(&req)), true };
-            { uint16_t k; memcpy(&k, &dst_addr, 2); hap_stat_begin(buf, k); }   // HA-Pocket: Messung
+            { uint16_t k; memcpy(&k, &dst_addr, 2); hap_stat_begin(buf, k); }   // HA-Droid: Messung
         }
         return ret;
     }

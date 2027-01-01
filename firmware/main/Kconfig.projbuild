@@ -73,7 +73,7 @@ menu "Zigbee Network Co-processor"
     endif
 
     config NCP_BLE_TRANSPORT
-        bool "Additional NCP host link over Bluetooth LE (HA-Pocket)"
+        bool "Additional NCP host link over Bluetooth LE (HA-Droid)"
         default y
         help
             Expose the ZBOSS NCP frame stream over a BLE serial service

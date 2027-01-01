@@ -14,6 +14,20 @@ const AI_PROVIDERS = {
 };
 const PIPELINE_NAME = "HA-Droid", PIPELINE_OLD = "HA-Pocket";   // Name vor 0.1.119
 
+const LANGS = ["pt", "es", "fr", "it", "nl"];   // dazu Deutsch und Englisch hier im Code
+const lang = (hass) => { const l = (hass?.language || "en").split("-")[0]; return l === "de" || LANGS.includes(l) ? l : "en"; };
+async function loadLang(l) {
+  let own = {};
+  try { const r = await fetch(new URL(`./lang/${l}.json${new URL(import.meta.url).search}`, import.meta.url)); if (r.ok) own = await r.json(); } catch (e) { /* dann englisch */ }
+  const merge = (en, x) => {
+    if (typeof en === "function") return typeof x === "string" ? (n) => x.replace("{n}", () => n) : en;
+    if (Array.isArray(en)) return Array.isArray(x) && x.length === en.length ? x : en;
+    if (typeof en === "object") return Object.fromEntries(Object.entries(en).map(([k, v]) => [k, merge(v, x?.[k])]));
+    return typeof x === "string" ? x : en;
+  };
+  TEXT[l] = merge(TEXT.en, own);
+}
+
 const TEXT = {
   de: {
     tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", system: "System" },
@@ -347,7 +361,7 @@ const LOGO = `<svg viewBox="26 8 76 112" aria-hidden="true"><rect x="36" y="13" 
 const CSS = `
   :host { --hp:#7566f2; --hp-dark:#4a3cc4; display:block; height:100%; overflow:auto; background:var(--primary-background-color);
           color:var(--primary-text-color); font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
-  header { display:flex; align-items:center; gap:4px; height:56px; padding:0 8px; position:sticky; top:0; z-index:3;
+  header { display:flex; align-items:center; gap:4px; min-height:56px; padding:0 8px; line-height:1.2; position:sticky; top:0; z-index:3;
            background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color, #fff); font-size:20px; }
   main { max-width:900px; margin:0 auto; padding:16px 16px 48px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
   .hero { display:flex; align-items:center; gap:16px; padding:20px; border-radius:20px; color:#fff;
@@ -369,7 +383,7 @@ const CSS = `
     .hero .grow { flex:1 0 auto; } .hero h1 { font-size:17px; } .hero p { display:none; } .pill { padding:5px 10px; font-size:13px; min-width:0; flex:0 1 auto; white-space:normal; }
     [data-page=overview] .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } [data-page=overview] .tile { padding:12px 10px; gap:10px; align-items:flex-start; }
     [data-page=overview] .tile .ic { width:34px; height:34px; } [data-page=overview] .tile b { font-size:17px; }
-    header { height:48px; }
+    header { min-height:48px; font-size:17px; }
   }
   .page { display:none; gap:16px; grid-template-columns:minmax(0,1fr); } .page.on { display:grid; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; }
@@ -409,7 +423,7 @@ const CSS = `
   .sub { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:6px; } .sub > h2 { font-size:16px; font-weight:500; }
   .part { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:12px; }
   h3 { margin:0 0 4px; font-size:16px; font-weight:500; display:flex; align-items:center; gap:8px; } h3 ha-icon { color:var(--hp); }
-  .use { white-space:nowrap; } .use.bad { color:var(--error-color); }
+  .use { text-align:right; } .use.bad { color:var(--error-color); }
   .vm-btns { display:flex; gap:8px; margin-top:12px; } .vm-btns button { flex:1 1 0; min-width:0; }
   .use { margin-left:auto; font-size:13px; font-weight:400; color:var(--secondary-text-color); }
   .switch { position:relative; width:46px; height:26px; flex:none; }
@@ -468,6 +482,11 @@ class HaPocketPanel extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    // Weitere Sprachen liegen in lang/<sprache>.json; erst laden, dann bauen
+    if (!TEXT[lang(hass)]) {
+      if (!this._langLoading) { this._langLoading = true; loadLang(lang(hass)).then(() => { this._langLoading = false; this.hass = this._hass; }); }
+      return;
+    }
     if (!this._built) this._build();
     if (this._menu) this._menu.hass = hass;
     if (!this._loading) { this._loading = true; this._load(); }
@@ -481,7 +500,7 @@ class HaPocketPanel extends HTMLElement {
     if (el && this._title) el.textContent = this._title;
   }
 
-  get _t() { return TEXT[(this._hass?.language || "en").startsWith("de") ? "de" : "en"]; }
+  get _t() { return TEXT[lang(this._hass)] || TEXT.en; }
   _$(sel) { return this.shadowRoot.querySelector(sel); }
   _all(sel) { return this.shadowRoot.querySelectorAll(sel); }
 

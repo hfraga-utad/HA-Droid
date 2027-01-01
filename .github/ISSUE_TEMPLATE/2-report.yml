@@ -1,0 +1,11 @@
+name: "📱 It runs on my phone"
+description: "Tell us how HA-Droid does on your device, good or bad"
+body:
+  - type: input
+    id: device
+    attributes: { label: "Phone and Android version" }
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes: { label: "What works, and what does not?" }
+    validations: { required: true }

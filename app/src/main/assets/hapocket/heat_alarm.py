@@ -32,9 +32,9 @@ SOUND = f"/{DOMAIN}_static/alarm.mp3"
 TAG = f"{DOMAIN}_heat_alarm"
 # Ansage auf Android-Handys. Dort spricht die Stimme des Handys, deshalb kurz und in der Sprache von Home Assistant.
 SPOKEN = {
-    "de": ("Alarm! Der Akku von HA Pocket ist zu heiß! Sofort nachsehen!", "Das ist ein Probealarm. Alles in Ordnung."),
-    "en": ("Alarm! The HA Pocket battery is too hot! Check on it now!", "This is a test alarm. Everything is fine."),
-    "pt": ("Alarme! A bateria do HA Pocket está demasiado quente! Vá ver já!", "Isto é um teste do alarme. Está tudo bem."),
+    "de": ("Alarm! Der Akku von HA Droid ist zu heiß! Sofort nachsehen!", "Das ist ein Probealarm. Alles in Ordnung."),
+    "en": ("Alarm! The HA Droid battery is too hot! Check on it now!", "This is a test alarm. Everything is fine."),
+    "pt": ("Alarme! A bateria do HA Droid está demasiado quente! Vá ver já!", "Isto é um teste do alarme. Está tudo bem."),
 }
 STOP_ACTION = "HAPOCKET_HEAT_STOP"            # Knopf „Stopp“ in der Mitteilung auf dem Handy
 

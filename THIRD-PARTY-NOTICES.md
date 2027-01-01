@@ -1,76 +1,60 @@
-# Fremde Bestandteile / Third-party components
+# Third-party components
 
-HA-Droid selbst steht unter der Apache-Lizenz 2.0 (siehe `LICENSE`). Die folgenden Teile stammen
-von anderen und behalten ihre eigene Lizenz.
+HA-Droid itself is licensed under the Apache License 2.0 (see `LICENSE`). The components below come from others and keep
+their own licences.
 
-HA-Droid itself is licensed under the Apache License 2.0 (see `LICENSE`). The components below
-come from others and keep their own licenses.
+## Shipped inside the APK
 
-## In der App enthalten / Shipped inside the APK
-
-| Bestandteil | Lizenz | Quelle |
+| Component | Licence | Source |
 |---|---|---|
-| **proot** (Termux-Variante), als eigenständiges Programm `libproot.so` + `libproot-loader.so` | GPL-2.0-or-later | https://github.com/termux/proot – Bauanleitung: https://github.com/termux/termux-packages/tree/master/packages/proot |
-| **talloc** (`libtalloc.so`) | LGPL-3.0-or-later | https://talloc.samba.org – Bauanleitung: https://github.com/termux/termux-packages/tree/master/packages/libtalloc |
+| **proot** (Termux variant), as a separate program `libproot.so` + `libproot-loader.so` | GPL-2.0-or-later | https://github.com/termux/proot – build recipe: https://github.com/termux/termux-packages/tree/master/packages/proot |
+| **talloc** (`libtalloc.so`) | LGPL-3.0-or-later | https://talloc.samba.org – build recipe: https://github.com/termux/termux-packages/tree/master/packages/libtalloc |
 | **libandroid-shmem** | BSD-3-Clause | https://github.com/termux/libandroid-shmem |
 | **Apache Commons Compress** | Apache-2.0 | https://commons.apache.org/proper/commons-compress/ |
-| **zstd-jni** (enthält Zstandard) | BSD-2-Clause | https://github.com/luben/zstd-jni |
-| **TensorFlow Lite** (führt die Weckwort-Modelle aus) | Apache-2.0 | https://github.com/tensorflow/tensorflow |
-| **Ton-Aufbereitung „micro frontend“** aus TensorFlow Lite Micro, gebündelt von pymicro-features (`libmicrofrontend.so`) | Apache-2.0 | https://github.com/rhasspy/pymicro-features |
-| ↳ darin: **KISS FFT** | BSD-3-Clause | https://github.com/mborgerding/kissfft |
-| **Weckwort-Modelle** (microWakeWord: „Hey Jarvis“, „Okay Nabu“, „Hey Mycroft“) | Apache-2.0 | https://github.com/esphome/micro-wake-word-models |
-| **TinyASR** (Spracherkennung, in `tinyasr-cli`), Quelltext des Programms in `localvoice/` | Apache-2.0 | https://github.com/dkaraush/tinyasr |
-| **GNU C Library** (`assets/localvoice/lib`), unverändert aus conda-forge | LGPL-2.1-or-later | https://www.gnu.org/software/libc/ – Bauanleitung: https://github.com/conda-forge/linux-sysroot-feedstock |
-| **GCC-Laufzeit** (`libstdc++`, `libgcc_s`), aus conda-forge, ohne Fehlersuch-Angaben | GPL-3.0-or-later mit GCC Runtime Library Exception | https://gcc.gnu.org – Bauanleitung: https://github.com/conda-forge/ctng-compilers-feedstock |
-| **Zigbee-Firmware für den ESP32-C6** (`zigbee-c6-factory.bin`), Quelltext in `firmware/` | MIT (Grundlage: esp-coordinator) | https://github.com/tostmann/esp-coordinator – siehe `firmware/LICENSE`, `firmware/HERKUNFT.md` |
-| ↳ darin: ESP-IDF, NimBLE, Mbed TLS | Apache-2.0 | https://github.com/espressif/esp-idf |
-| ↳ darin: esp-zigbee-lib, esp-zboss-lib (nur als Binärbibliothek) | Espressif-Lizenz für ZBOSS/Zigbee-SDK | https://github.com/espressif/esp-zigbee-sdk, https://github.com/espressif/esp-zboss-lib |
+| **zstd-jni** (contains Zstandard) | BSD-2-Clause | https://github.com/luben/zstd-jni |
+| **TensorFlow Lite** (runs the wake word models) | Apache-2.0 | https://github.com/tensorflow/tensorflow |
+| **Audio preparation “micro frontend”** from TensorFlow Lite Micro, bundled by pymicro-features (`libmicrofrontend.so`) | Apache-2.0 | https://github.com/rhasspy/pymicro-features |
+| ↳ contains: **KISS FFT** | BSD-3-Clause | https://github.com/mborgerding/kissfft |
+| **Wake word models** (microWakeWord: “Hey Jarvis”, “Okay Nabu”, “Hey Mycroft”) | Apache-2.0 | https://github.com/esphome/micro-wake-word-models |
+| **TinyASR** (speech recognition, in `tinyasr-cli`), source of the program in `localvoice/` | Apache-2.0 | https://github.com/dkaraush/tinyasr |
+| **GNU C Library** (`assets/localvoice/lib`), unmodified from conda-forge | LGPL-2.1-or-later | https://www.gnu.org/software/libc/ – build recipe: https://github.com/conda-forge/linux-sysroot-feedstock |
+| **GCC runtime** (`libstdc++`, `libgcc_s`), from conda-forge, debug information removed | GPL-3.0-or-later with GCC Runtime Library Exception | https://gcc.gnu.org – build recipe: https://github.com/conda-forge/ctng-compilers-feedstock |
+| **Zigbee firmware for the ESP32-C6** (`zigbee-c6-factory.bin`), source in `firmware/` | MIT (based on: esp-coordinator) | https://github.com/tostmann/esp-coordinator – see `firmware/LICENSE`, `firmware/ORIGIN.md` |
+| ↳ contains: ESP-IDF, NimBLE, Mbed TLS | Apache-2.0 | https://github.com/espressif/esp-idf |
+| ↳ contains: esp-zigbee-lib, esp-zboss-lib (binary library only) | Espressif licence for the ZBOSS/Zigbee SDK | https://github.com/espressif/esp-zigbee-sdk, https://github.com/espressif/esp-zboss-lib |
 
-### Hinweis zu proot und talloc (GPL / LGPL) – Source code offer
-
-proot, talloc und libandroid-shmem werden **unverändert** als fertige Pakete aus dem Termux-Paketarchiv
-(https://packages.termux.dev) übernommen; `scripts/fetch-proot.sh` zeigt genau, welche Pakete geladen
-und wie sie eingepackt werden (nur Umbenennen und Anpassen der Bibliotheks-Verweise mit `patchelf`).
-Die genauen Paketversionen eines Baus stehen in der App unter `assets/licenses/proot-versions.txt`.
-Der vollständige Quelltext samt Bauanleitung liegt unter den oben genannten Adressen. Wer ihn dort
-nicht bekommt, kann ihn über ein Issue in https://github.com/hfraga-utad/HA-Droid anfordern.
+### proot and talloc (GPL / LGPL): source code offer
 
 proot is executed as a separate program; HA-Droid's own code is not linked against it.
-proot, talloc and libandroid-shmem are shipped **unmodified** as built by the Termux project. The
-exact package versions of a build are recorded in `assets/licenses/proot-versions.txt` inside the
-APK. Complete corresponding source code and build recipes are available at the URLs above; if you
-cannot obtain them there, open an issue at https://github.com/hfraga-utad/HA-Droid and we will provide
-them.
+proot, talloc and libandroid-shmem are shipped **unmodified** as built by the Termux project (https://packages.termux.dev).
+`scripts/fetch-proot.sh` shows which packages are downloaded and how they are packed (only renaming, and adjusting the library
+references with `patchelf`). The exact package versions of a build are recorded in `assets/licenses/proot-versions.txt` inside the
+APK. Complete corresponding source code and build recipes are available at the URLs above; if you cannot obtain them there, open an
+issue at https://github.com/hfraga-utad/HA-Droid and we will provide them.
 
-Lizenztexte / license texts: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt ,
-https://www.gnu.org/licenses/lgpl-3.0.txt
+Licence texts: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt , https://www.gnu.org/licenses/lgpl-3.0.txt
 
-## Wird erst auf dem Gerät heruntergeladen / Downloaded on the device, not part of the APK
+## Downloaded on the device, not part of the APK
 
-| Bestandteil | Lizenz | Quelle |
+| Component | Licence | Source |
 |---|---|---|
-| **Home Assistant Core** (offizielles Container-Image, enthält Alpine Linux und viele weitere Pakete mit eigenen Lizenzen) | Apache-2.0 | https://github.com/home-assistant/core – Image: `ghcr.io/home-assistant/home-assistant` |
-| **TinyASR-Modelle** (lokale Sprache, nur wenn eingeschaltet) | Apache-2.0 | https://github.com/dkaraush/tinyasr |
-| **Silero VAD** (lokale Sprache) | MIT | https://github.com/snakers4/silero-vad |
-| **sherpa-onnx** mit ONNX Runtime (lokale Sprache), eigenständige Programme; enthält **espeak-ng** | Apache-2.0 / MIT; espeak-ng: GPL-3.0-or-later | https://github.com/k2-fsa/sherpa-onnx, https://github.com/espeak-ng/espeak-ng |
-| **FastConformer-Modelle** von NVIDIA NeMo (lokale Sprache) | siehe Modellkarte (meist CC-BY-4.0) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models |
-| **Weitere Weckwörter** (nur wenn ausgewählt): ESPHome micro-wake-word-models, JohnnyPrimus Custom_V2_MicroWakeWords | Apache-2.0 | https://github.com/esphome/micro-wake-word-models, https://github.com/JohnnyPrimus/Custom_V2_MicroWakeWords |
-| **Weitere Weckwörter**: Tater-Wake-Words, home-assistant-wakewords-collection | Repo: MIT; für einzelne Modelle nicht immer angegeben | https://github.com/TaterTotterson/Tater-Wake-Words, https://github.com/fwartner/home-assistant-wakewords-collection |
-| **Weckwort „Hey Dicio“** | GPL-3.0 (Dicio) | https://github.com/Stypox/dicio-android |
-| **openWakeWord**, gemeinsame Modelle (Mel-Spektrum, Merkmale; nur für Weckwörter in diesem Format) | Code Apache-2.0, mitgelieferte Modelle laut Projekt CC-BY-NC-SA-4.0 | https://github.com/dscripka/openWakeWord |
-| **Piper-Stimmen** (lokale Sprache) | je Stimme verschieden, liegt der Stimme bei (`MODEL_CARD`); manche nur nicht-kommerziell | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
-| **Zigbee2MQTT** (Alpine-Paket) | GPL-3.0 | https://github.com/Koenkk/zigbee2mqtt |
-| **Eclipse Mosquitto** (Alpine-Paket) | EPL-2.0 / EDL-1.0 | https://github.com/eclipse-mosquitto/mosquitto |
+| **Home Assistant Core** (official container image, contains Alpine Linux and many other packages with their own licences) | Apache-2.0 | https://github.com/home-assistant/core – Image: `ghcr.io/home-assistant/home-assistant` |
+| **TinyASR models** (local voice, only if switched on) | Apache-2.0 | https://github.com/dkaraush/tinyasr |
+| **Silero VAD** (local voice) | MIT | https://github.com/snakers4/silero-vad |
+| **sherpa-onnx** with ONNX Runtime (local voice), separate programs; contains **espeak-ng** | Apache-2.0 / MIT; espeak-ng: GPL-3.0-or-later | https://github.com/k2-fsa/sherpa-onnx, https://github.com/espeak-ng/espeak-ng |
+| **FastConformer models** by NVIDIA NeMo (local voice) | see model card (mostly CC-BY-4.0) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models |
+| **More wake words** (only if selected): ESPHome micro-wake-word-models, JohnnyPrimus Custom_V2_MicroWakeWords | Apache-2.0 | https://github.com/esphome/micro-wake-word-models, https://github.com/JohnnyPrimus/Custom_V2_MicroWakeWords |
+| **More wake words**: Tater-Wake-Words, home-assistant-wakewords-collection | repository: MIT; not always stated for single models | https://github.com/TaterTotterson/Tater-Wake-Words, https://github.com/fwartner/home-assistant-wakewords-collection |
+| **Wake word “Hey Dicio”** | GPL-3.0 (Dicio) | https://github.com/Stypox/dicio-android |
+| **openWakeWord**, shared models (mel spectrum, features; only for wake words in this format) | Code Apache-2.0, included models according to the project CC-BY-NC-SA-4.0 | https://github.com/dscripka/openWakeWord |
+| **Piper voices** (local voice) | differs per voice, included with the voice (`MODEL_CARD`); some are non-commercial only | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
+| **Zigbee2MQTT** (Alpine package) | GPL-3.0 | https://github.com/Koenkk/zigbee2mqtt |
+| **Eclipse Mosquitto** (Alpine package) | EPL-2.0 / EDL-1.0 | https://github.com/eclipse-mosquitto/mosquitto |
 
-Diese Programme lädt die App direkt von ihren Herausgebern (GitHub Container Registry bzw.
-Alpine-Paketquellen) auf das Gerät. HA-Droid verteilt sie nicht selbst.
+The app downloads these directly from their publishers. HA-Droid does not distribute them itself.
 
-## Marken / Trademarks
+## Trademarks
 
-HA-Droid ist ein unabhängiges Community-Projekt und steht in keiner Verbindung zu Home Assistant,
-Nabu Casa oder der Open Home Foundation und wird von ihnen weder unterstützt noch geprüft.
-„Home Assistant“ ist eine Marke ihres jeweiligen Inhabers; der Name wird hier nur verwendet, um zu
-beschreiben, womit HA-Droid zusammenarbeitet.
-
-HA-Droid is an independent community project, not affiliated with, endorsed by or sponsored by
-Home Assistant, Nabu Casa or the Open Home Foundation.
+HA-Droid is an independent community project, not affiliated with, endorsed by or sponsored by Home Assistant, Nabu Casa or the
+Open Home Foundation. “Home Assistant” is a trademark of its respective owner; the name is used only to describe what HA-Droid
+works with.

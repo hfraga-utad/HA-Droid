@@ -21,7 +21,7 @@ android {
         versionCode = buildNo
         versionName = "0.1.$buildNo"
         // Updates der App kommen aus dem Repo, in dem sie gebaut wurde – ein Fork bekommt seine eigenen
-        buildConfigField("String", "UPDATE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "DrSilv/HA-Pocket"}\"")
+        buildConfigField("String", "UPDATE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "hfraga-utad/HA-Droid"}\"")
         ndk { abiFilters += listOf("arm64-v8a") }
         // Weckwort: kleine native Bibliothek für die Ton-Aufbereitung (Quellen: scripts/fetch-wakeword.sh)
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_static") } }

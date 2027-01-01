@@ -227,7 +227,7 @@ object Clock {
         Screen.timersChanged()
         if (kind == "timer" && !timerSound(app)) return
         wake = app.getSystemService(PowerManager::class.java)
-            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HAPocket::ring").apply { acquire(RING_MAX_MS + 5000) }
+            .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HADroid::ring").apply { acquire(RING_MAX_MS + 5000) }
         val am = app.getSystemService(AudioManager::class.java)
         try {
             if (savedVolume < 0) savedVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)

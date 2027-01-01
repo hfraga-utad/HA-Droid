@@ -11,10 +11,10 @@ import java.util.Locale
 
 /**
  * Ein gemeinsames Protokoll für alles: Einrichtung, proot, Home Assistant.
- * Landet in files/logs/hapocket.log (per adb lesbar mit `run-as`) und im Logcat (Tag HAPocket).
+ * Landet in files/logs/hapocket.log (per adb lesbar mit `run-as`) und im Logcat (Tag HADroid).
  */
 object AppLog {
-    private const val TAG = "HAPocket"
+    private const val TAG = "HADroid"
     private const val MAX_LINES = 400
     private val lines = ArrayDeque<String>()
     private val listeners = mutableListOf<(String) -> Unit>()

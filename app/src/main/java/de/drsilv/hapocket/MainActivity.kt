@@ -681,13 +681,13 @@ class MainActivity : Activity() {
                 startTitle.text = tr("Willkommen bei HA-Droid", "Welcome to HA-Droid")
                 startText.text = tr("„Start“ lädt Home Assistant (etwa 660 MB) und richtet es ein. Am besten im WLAN und am Ladegerät.",
                     "“Start” downloads Home Assistant (about 660 MB) and sets it up. Best on Wi-Fi and on the charger.")
-                button = "Start" to { startWithCheck() }
+                button = tr("Start", "Start") to { startWithCheck() }
             }
             else -> {
                 startTitle.text = tr("Home Assistant ist aus", "Home Assistant is off")
                 // Ein Grund (z. B. kein Speicherplatz) gehört dazu, die üblichen Zustände nicht
                 startText.text = if (status == St.STOPPED || status == St.RUNNING) tr("Automationen laufen nicht, solange es aus ist.", "Automations do not run while it is off.") else status
-                button = "Start" to { startWithCheck() }
+                button = tr("Start", "Start") to { startWithCheck() }
             }
         }
         startSpin.visibility = if (button == null) View.VISIBLE else View.GONE

@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://ha-pocket.de/sitemap.xml

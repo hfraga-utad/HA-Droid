@@ -91,7 +91,7 @@ esp_err_t transport::write_int(const void *buffer, size_t size)
 #endif
 
 #if NCP_BLE
-    // HA-Pocket: Bluetooth LE. Der Sendepuffer nimmt auch ohne verbundenes Handy an, damit die
+    // HA-Droid: Bluetooth LE. Der Sendepuffer nimmt auch ohne verbundenes Handy an, damit die
     // Start-Meldungen nach einem Neustart beim Wiederverbinden noch ankommen.
     if (active == IFACE_NONE || active == IFACE_BLE) {
         if (ble_link_write(buffer, size)) {
@@ -338,7 +338,7 @@ esp_err_t transport::init_int() {
 #endif
 
 #if NCP_BLE
-    // HA-Pocket: Bluetooth ist ein Zusatzweg – scheitert der Start, bleibt USB voll nutzbar.
+    // HA-Droid: Bluetooth ist ein Zusatzweg – scheitert der Start, bleibt USB voll nutzbar.
     if (ble_link_init() != ESP_OK) {
         ESP_LOGE(TAG, "BLE transport init failed -- continuing without");
     }

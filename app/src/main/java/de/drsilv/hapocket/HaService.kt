@@ -557,11 +557,11 @@ class HaService : Service() {
 
     private fun acquireLocks() {
         val pm = getSystemService(PowerManager::class.java)
-        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HAPocket::ha").apply { setReferenceCounted(false); acquire() }
+        wake = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "HADroid::ha").apply { setReferenceCounted(false); acquire() }
         val wm = applicationContext.getSystemService(WifiManager::class.java)
         @Suppress("DEPRECATION")
-        wifi = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "HAPocket::wifi").apply { setReferenceCounted(false); acquire() }
-        multicast = wm.createMulticastLock("HAPocket::mdns").apply { setReferenceCounted(false); acquire() } // für Geräte-Erkennung
+        wifi = wm.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "HADroid::wifi").apply { setReferenceCounted(false); acquire() }
+        multicast = wm.createMulticastLock("HADroid::mdns").apply { setReferenceCounted(false); acquire() } // für Geräte-Erkennung
     }
 
     private fun releaseLocks() {

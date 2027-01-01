@@ -63,7 +63,7 @@ class Proot(
         env["TMPDIR"] = "/tmp"
         // Pakete, die HA für Zusatz-Integrationen nachlädt, als echte Kopien ablegen: uv legt sonst
         // harte Links auf seinen Zwischenordner an, proot (--link2symlink) macht daraus Verknüpfungen,
-        // und nach dem Aufräumen des Zwischenordners sind sie tot (gefunden beim Leffi-Umzug 02.12.).
+        // und nach dem Aufräumen des Zwischenordners sind sie tot.
         env["UV_LINK_MODE"] = "copy"
         return env.map { "${it.key}=${it.value}" }
     }
@@ -76,7 +76,7 @@ class Proot(
             "--link2symlink",
             "--sysvipc",
             "-L",
-            "--kernel-release=\\Linux\\localhost\\6.2.1-HAPocket\\#1 SMP PREEMPT_DYNAMIC\\aarch64\\localdomain\\-1\\",
+            "--kernel-release=\\Linux\\localhost\\6.2.1-HADroid\\#1 SMP PREEMPT_DYNAMIC\\aarch64\\localdomain\\-1\\",
             "-0",
             "--rootfs=${rootfs.path}",
             "--cwd=$cwd",
@@ -137,7 +137,7 @@ class Proot(
     private fun fakeProcFiles(): Map<String, String> = mapOf(
         "loadavg" to "0.12 0.07 0.02 2/165 765\n",
         "uptime" to "124.08 932.80\n",
-        "version" to "Linux version 6.2.1-HAPocket (proot@hapocket) #1 SMP PREEMPT_DYNAMIC\n",
+        "version" to "Linux version 6.2.1-HADroid (proot@hadroid) #1 SMP PREEMPT_DYNAMIC\n",
         "stat" to buildString {
             val n = Runtime.getRuntime().availableProcessors()
             append("cpu  ${31 * n} 0 ${226 * n} ${12027 * n} 82 10 4 9 0 0\n")

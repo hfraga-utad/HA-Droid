@@ -102,7 +102,7 @@ esp_err_t app::process_event(const ctx_t& ctx) {
             }
             vTaskDelay(pdMS_TO_TICKS(100));
 #if NCP_BLE
-            ble_link_prepare_restart();   // HA-Pocket: sauber trennen, Handy verbindet sofort neu
+            ble_link_prepare_restart();   // HA-Droid: sauber trennen, Handy verbindet sofort neu
 #endif
             hap_restart();
         } break;

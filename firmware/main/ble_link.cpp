@@ -1,4 +1,4 @@
-// HA-Pocket: Bluetooth-LE-Verbindung zum Handy (siehe ble_link.h).
+// HA-Droid: Bluetooth-LE-Verbindung zum Handy (siehe ble_link.h).
 //
 // Sicherheit ("nur dieses Handy"):
 //   Beim Flashen schreibt die App einen 32-Byte-Schlüssel K in die Partition "hap_key".
@@ -86,7 +86,7 @@ static constexpr size_t MAX_PLAIN = MAX_PKT - OVERHEAD;
 static constexpr uint8_t T_HELLO = 0x01, T_DATA = 0x02, T_AUTH = 0x03, T_OK = 0x04, T_CTRL = 0x05;
 static constexpr uint8_t T_STATS = 0x06, T_VERSION = 0x07;
 
-// Stand der HA-Pocket-Bluetooth-Firmware. 1 = alles bis 12/2026 (kennt "VER" noch nicht, antwortet nicht),
+// Stand der HA-Droid-Bluetooth-Firmware. 1 = alles bis 12/2026 (kennt "VER" noch nicht, antwortet nicht),
 // 2 = meldet die Version. Bei Änderungen am Verhalten hochzählen – nie etwas wegnehmen, was die App
 // von älteren Ständen erwartet (fest verbaute ESPs werden nicht neu geflasht).
 static constexpr uint8_t HAP_FW_REV = 2;
@@ -98,7 +98,7 @@ static struct ble_gatt_svc_def s_svcs[2];
 
 static uint16_t s_tx_handle = 0;
 static uint8_t s_addr_type = 0;
-static char s_name[24] = "HA-Pocket-Zigbee";
+static char s_name[24] = "HA-Droid-Zigbee";
 
 static std::atomic<uint16_t> s_conn{BLE_HS_CONN_HANDLE_NONE};
 static std::atomic<bool> s_subscribed{false};
@@ -531,7 +531,7 @@ esp_err_t ble_link_init() {
     s_reset_reason = (uint8_t)esp_reset_reason();
 
     if (!load_key()) {
-        // Kein Schlüssel hinterlegt (nicht über HA-Pocket geflasht): Bluetooth bleibt aus.
+        // Kein Schlüssel hinterlegt (nicht über HA-Droid geflasht): Bluetooth bleibt aus.
         ESP_LOGW(TAG, "no key provisioned -- BLE disabled");
         return ESP_OK;
     }
@@ -552,7 +552,7 @@ esp_err_t ble_link_init() {
 
     uint8_t mac[6] = {0};
     if (esp_read_mac(mac, ESP_MAC_BT) == ESP_OK) {
-        snprintf(s_name, sizeof(s_name), "HA-Pocket-%02X%02X", mac[4], mac[5]);
+        snprintf(s_name, sizeof(s_name), "HA-Droid-%02X%02X", mac[4], mac[5]);
     }
 
     make_uuid(s_uuid_svc, 0x01);
