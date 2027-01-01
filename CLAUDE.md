@@ -797,5 +797,6 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - Logo `design/logo.svg` (phone with a house on its screen, 0.1.121), flat style without outlines – deliberately unlike the original's comic style. Colours `#7566f2` / `#4a3cc4`. `website/` still belongs to the original project.
 - Rule for the page: show only what Home Assistant lacks or what is much easier here; otherwise link to it. Tabs: overview, display, voice, clock,
   devices, system; old tab names are mapped in `_show()`. `_use(id, text)` sets the state in a folded heading, `_notices()` the warnings.
-- Repository is `hfraga-utad/HA-Droid`; `README.md` is English only (user's wish, no German README).
+- Repository is `hfraga-utad/HA-Droid`; `README.md` is English only (user's wish, no German README). Rewritten from scratch on
+  2027-01-01 so it no longer resembles the original's; keep the table “How finished is it?” up to date. `docs/img/app.jpg` shows sample data.
 - Check on a device: update from 0.1.118, “More” menu, icon, `hass-more-info` window from “View”, link to Voice assistants.
