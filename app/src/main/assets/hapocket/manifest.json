@@ -8,6 +8,7 @@
     "assist_satellite",
     "frontend",
     "http",
+    "onboarding",
     "panel_custom",
     "websocket_api"
   ],
@@ -16,7 +17,7 @@
   "iot_class": "local_polling",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.27.0",
+  "version": "0.28.0",
   "zeroconf": [
     "_hapocket._tcp.local."
   ],

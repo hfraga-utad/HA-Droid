@@ -57,18 +57,18 @@ const TEXT = {
     animShown: "Läuft jetzt am Gerät",
     ownWake: "Eigenes Weckwort", ownWakeHint: "Ein microWakeWord-Modell: die .tflite-Datei und die .json dazu zusammen auswählen – fertige gibt es zum Beispiel bei ESPHome, eigene lassen sich trainieren.",
     ownWakePick: "Hochladen …", ownWakeNone: "noch keins hochgeladen", ownWakeUploaded: "Weckwort hochgeladen und ausgewählt",
-    lv: "Lokale Sprache (ohne Internet)", lvHint: "Hören und Sprechen direkt auf dem Gerät. Was du einschaltest, wird einmal geladen und steht danach unter „KI-Assistent“ bei „Hört“ und „Spricht“ zur Wahl, neben den Online-Anbietern. Antworten kann „Home Assistant“ selbst, ganz ohne KI.",
+    lv: "Lokal", lvHint: "Hören und Sprechen direkt auf dem Gerät. Was du einschaltest, wird einmal geladen und steht danach zur Wahl. Antworten kann „Home Assistant“ selbst, ganz ohne KI.",
     lvLang: "Sprache", lvLangHint: "Wie in Home Assistant eingestellt", lvPart: { tinyasr: "Hören: TinyASR", fastconformer: "Hören: FastConformer", piper: "Sprechen: Piper-Stimme", phone: "Sprechen: Stimme des Geräts" },
     lvVoice: "Piper-Stimme", lvVoiceHint: "Jede Stimme hat ihre eigene Lizenz, manche nur für private Nutzung", lvNot: "Gibt es für diese Sprache nicht", lvReady: "Bereit", lvLoad: "Lädt … {p} %", lvLoad0: "Lädt …", lvWait: "Wartet …", lvSize: "Download etwa {n} MB", lvNoSize: "Kein Download",
     lvWarn: { both: "Für deine Sprache gibt es weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert auf diesem Gerät nur mit einem Online-Anbieter.", stt: "Für deine Sprache gibt es keine lokale Spracherkennung. Zum Hören brauchst du einen Online-Anbieter.", tts: "Für deine Sprache gibt es keine lokale Stimme. Zum Sprechen brauchst du einen Online-Anbieter." },
-    ai: "KI-Assistent", aiHint: "Wohin deine Frage geht. Anbieter wählen, API-Schlüssel einfügen, Modell aussuchen – HA-Pocket richtet den Rest in Home Assistant ein und nutzt ihn als Assistenten „HA-Pocket“. Der Schlüssel bleibt in deinem Home Assistant.",
+    ai: "Internet", aiHint: "Wohin deine Frage geht. Anbieter wählen, API-Schlüssel einfügen, Modell aussuchen – HA-Pocket richtet den Rest in Home Assistant ein und nutzt ihn als Assistenten „HA-Pocket“. Der Schlüssel bleibt in deinem Home Assistant.",
     aiProvider: "Anbieter", aiKey: "API-Schlüssel", aiKeyKeep: "eingerichtet – leer lassen, um den vorhandenen zu nutzen",
     aiKeyWhere: "Schlüssel gibt es bei", aiModel: "Modell", aiLoad: "Modelle laden", aiLoading: "Frage Modelle ab …",
     aiSetup: "Einrichten", aiWorking: "Richte ein … beim ersten Mal kann das ein paar Minuten dauern", aiDone: "Fertig – der Assistent „HA-Pocket“ ist eingestellt",
     aiRecommended: "empfohlen", aiCurrent: "aktuell",
     aiNoSpeech: "Dieser Anbieter kann nicht hören und sprechen. Dafür zusätzlich Google Gemini oder OpenAI einrichten (unten auswählen).",
     aiUses: "Assistent „HA-Pocket“", aiAnswer: "Antwortet", aiStt: "Hört", aiTts: "Spricht", aiNone: "– nichts –",
-    aiNeedStt: "Zum Hören fehlt noch etwas: schalte oben „Lokale Sprache“ ein oder richte Google Gemini oder OpenAI ein.",
+    aiNeedStt: "Zum Hören fehlt noch etwas: richte oben „Lokal“ ein oder richte Google Gemini oder OpenAI ein.",
     aiNoPipe: "Noch nicht eingerichtet.", aiCount: "{n} Modelle gefunden",
     cAlarms: "Wecker", cAlarmsHint: "Klingelt auf diesem Gerät – auch ohne Internet und wenn Home Assistant gerade neu startet. Ohne Wochentage klingelt ein Wecker einmal und schaltet sich dann aus.",
     cAdd: "Wecker hinzufügen", cNone: "Noch kein Wecker.", cLabel: "Name (optional)", cNext: "Nächster Wecker", cNoNext: "keiner geplant",
@@ -80,6 +80,13 @@ const TEXT = {
     cTimers: "Timer", cTimersHint: "Per Sprache: „Stell einen Timer auf 5 Minuten“, „Wie lange läuft der Timer noch?“, „Brich den Timer ab“. Braucht den Sprachassistenten.",
     cShow: "Laufende Timer oben im Bild zeigen", cTimerSound: "Ton, wenn ein Timer abläuft", cNoTimers: "Gerade läuft kein Timer.",
     cTestTimer: "Timer-Ton probieren",
+    vm: "Sprachassistent", vmLocal: "Lokal", vmNet: "Internet",
+    vmHintLocal: "Hören, Verstehen und Sprechen laufen auf diesem Gerät. Nichts verlässt dein Zuhause.", vmHintNet: "Ein Online-Anbieter hört zu und antwortet. Er versteht freie Fragen, braucht aber Internet und einen Schlüssel.",
+    vmStep: { speech: "Hören und Sprechen", mic: "Mikrofon", wake: "Weckwort" }, vmOk: "Bereit", vmTodo: "Noch nicht eingerichtet", vmMic: "Erlaubt", vmNoMic: "Noch nicht erlaubt – Android fragt am Gerät", vmSay: "Sag „{w}“", vmOff: "Aus",
+    vmSetup: "Jetzt einrichten", vmSetupMb: "Jetzt einrichten ({n} MB laden)", vmTry: "Ausprobieren", vmBusy: "Wird eingerichtet …", vmDone: "Fertig – probier es aus", vmUse: "in Benutzung", vmIdle: "nicht in Benutzung", vmNeedNet: "Trag unten bei „Internet“ einen Anbieter ein.",
+    vmFine: "Einzeln zuordnen", vmFineHint: "Für Fortgeschrittene: Hören, Antworten und Sprechen getrennt wählen, zum Beispiel lokal hören und online antworten.",
+    ww: "Mehr Weckwörter", wwHint: "Aus offenen Sammlungen auf GitHub, auch im Format von Dicio (openWakeWord). Fast alle sind auf Englisch trainiert.", wwAll: "Alle Sammlungen", wwSearch: "Suchen, z. B. computer", wwMore: "{n} Weckwörter – tippe, um zu suchen", wwNone: "Nichts gefunden", wwAdd: "Nehmen", wwLoad: "Wird geladen …", wwNoLic: "Lizenz nicht angegeben",
+    wwRepo: "Eigene Quelle", wwRepoHint: "GitHub-Repo mit .tflite-Weckwörtern", wwRepoAdd: "Hinzufügen", wwRepoOk: "{n} Weckwörter gefunden",
     ble: "Bluetooth-Sensoren", bleHint: "Das Handy hört Bluetooth-Sensoren in seiner Nähe zu (Thermometer, Tür- und Bewegungsmelder) und reicht sie an Home Assistant weiter. Neue Geräte erscheinen unter Einstellungen → Geräte & Dienste. Geräte, die eine feste Verbindung brauchen, gehen nicht.",
     bleOn: "Sensoren empfangen", bleState: "Zustand", bleRun: "{n} Geräte in den letzten 5 Minuten", bleWait: "startet …", bleOff: "aus",
     bleErr: { no_bluetooth: "Dieses Gerät hat kein Bluetooth LE.", no_permission: "Android muss die Suche erst erlauben (zählt als Standort). HA-Pocket am Gerät öffnen und „Immer zulassen“ wählen.", bluetooth_off: "Bluetooth ist am Gerät ausgeschaltet.", location_off: "Der Standort ist am Gerät ausgeschaltet. Android liefert sonst keine Bluetooth-Sensoren.", other: "Die Suche startet nicht: {e}", background: "Für den Betrieb im Hintergrund in den Android-Einstellungen unter HA-Pocket → Berechtigungen → Standort „Immer zulassen“ wählen." },
@@ -197,18 +204,18 @@ const TEXT = {
     animShown: "Playing on the device now",
     ownWake: "Own wake word", ownWakeHint: "A microWakeWord model: select the .tflite file and its .json together – ready-made ones come from ESPHome, for example, or train your own.",
     ownWakePick: "Upload …", ownWakeNone: "none uploaded yet", ownWakeUploaded: "Wake word uploaded and selected",
-    lv: "Local voice (no internet)", lvHint: "Listening and speaking right on the device. Whatever you turn on is downloaded once and can then be chosen under “AI assistant” for “Listens” and “Speaks”, next to the online providers. “Home Assistant” itself can answer, without any AI.",
+    lv: "Local", lvHint: "Listening and speaking right on the device. Whatever you turn on is downloaded once and can then be used. “Home Assistant” itself can answer, without any AI.",
     lvLang: "Language", lvLangHint: "As set in Home Assistant", lvPart: { tinyasr: "Listening: TinyASR", fastconformer: "Listening: FastConformer", piper: "Speaking: Piper voice", phone: "Speaking: device voice" },
     lvVoice: "Piper voice", lvVoiceHint: "Each voice has its own licence, some for private use only", lvNot: "Not available for this language", lvReady: "Ready", lvLoad: "Downloading … {p} %", lvLoad0: "Downloading …", lvWait: "Waiting …", lvSize: "Download about {n} MB", lvNoSize: "No download",
     lvWarn: { both: "There is neither local speech recognition nor a local voice for your language. On this device the voice assistant only works with an online provider.", stt: "There is no local speech recognition for your language. Listening needs an online provider.", tts: "There is no local voice for your language. Speaking needs an online provider." },
-    ai: "AI assistant", aiHint: "Where your question goes. Pick a provider, paste your API key, choose a model – HA-Pocket sets up the rest in Home Assistant and uses it as the “HA-Pocket” assistant. The key stays in your Home Assistant.",
+    ai: "Internet", aiHint: "Where your question goes. Pick a provider, paste your API key, choose a model – HA-Pocket sets up the rest in Home Assistant and uses it as the “HA-Pocket” assistant. The key stays in your Home Assistant.",
     aiProvider: "Provider", aiKey: "API key", aiKeyKeep: "set up – leave empty to keep the existing one",
     aiKeyWhere: "Get a key at", aiModel: "Model", aiLoad: "Load models", aiLoading: "Fetching models …",
     aiSetup: "Set up", aiWorking: "Setting up … the first time this can take a few minutes", aiDone: "Done – the “HA-Pocket” assistant is set",
     aiRecommended: "recommended", aiCurrent: "current",
     aiNoSpeech: "This provider cannot listen or speak. For that, also set up Google Gemini or OpenAI (choose below).",
     aiUses: "“HA-Pocket” assistant", aiAnswer: "Answers", aiStt: "Listens", aiTts: "Speaks", aiNone: "– none –",
-    aiNeedStt: "Listening still needs a provider: turn on “Local voice” above or set up Google Gemini or OpenAI.",
+    aiNeedStt: "Listening still needs a provider: set up “Local” above or set up Google Gemini or OpenAI.",
     aiNoPipe: "Not set up yet.", aiCount: "{n} models found",
     cAlarms: "Alarms", cAlarmsHint: "Rings on this device – even without internet and while Home Assistant restarts. An alarm without weekdays rings once and then switches itself off.",
     cAdd: "Add alarm", cNone: "No alarm yet.", cLabel: "Name (optional)", cNext: "Next alarm", cNoNext: "none planned",
@@ -220,6 +227,13 @@ const TEXT = {
     cTimers: "Timers", cTimersHint: "By voice: “Set a timer for 5 minutes”, “How much time is left?”, “Cancel the timer”. Needs the voice assistant.",
     cShow: "Show running timers on screen", cTimerSound: "Sound when a timer ends", cNoTimers: "No timer running.",
     cTestTimer: "Try timer sound",
+    vm: "Voice assistant", vmLocal: "Local", vmNet: "Internet",
+    vmHintLocal: "Listening, understanding and speaking run on this device. Nothing leaves your home.", vmHintNet: "An online provider listens and answers. It understands free questions, but needs internet and a key.",
+    vmStep: { speech: "Listening and speaking", mic: "Microphone", wake: "Wake word" }, vmOk: "Ready", vmTodo: "Not set up yet", vmMic: "Allowed", vmNoMic: "Not allowed yet – Android asks on the device", vmSay: "Say “{w}”", vmOff: "Off",
+    vmSetup: "Set up now", vmSetupMb: "Set up now (downloads {n} MB)", vmTry: "Try it", vmBusy: "Setting up …", vmDone: "Done – try it out", vmUse: "in use", vmIdle: "not in use", vmNeedNet: "Enter a provider under “Internet” below.",
+    vmFine: "Choose each part yourself", vmFineHint: "Advanced: pick listening, answering and speaking separately, for example listen locally and answer online.",
+    ww: "More wake words", wwHint: "From open collections on GitHub, including the format Dicio uses (openWakeWord). Almost all were trained in English.", wwAll: "All collections", wwSearch: "Search, e.g. computer", wwMore: "{n} wake words – type to search", wwNone: "Nothing found", wwAdd: "Use", wwLoad: "Downloading …", wwNoLic: "licence not stated",
+    wwRepo: "Your own source", wwRepoHint: "GitHub repository with .tflite wake words", wwRepoAdd: "Add", wwRepoOk: "Found {n} wake words",
     ble: "Bluetooth sensors", bleHint: "The phone listens to Bluetooth sensors near it (thermometers, door and motion sensors) and passes them on to Home Assistant. New devices appear under Settings → Devices & services. Devices that need a permanent connection do not work.",
     bleOn: "Receive sensors", bleState: "State", bleRun: "{n} devices in the last 5 minutes", bleWait: "starting …", bleOff: "off",
     bleErr: { no_bluetooth: "This device has no Bluetooth LE.", no_permission: "Android has to allow scanning first (it counts as location). Open HA-Pocket on the device and choose “Allow all the time”.", bluetooth_off: "Bluetooth is turned off on the device.", location_off: "Location is turned off on the device. Without it Android delivers no Bluetooth sensors.", other: "Scanning does not start: {e}", background: "To work in the background, choose “Allow all the time” in the Android settings under HA-Pocket → Permissions → Location." },
@@ -344,6 +358,13 @@ const CSS = `
       border-radius:10px; padding:10px 12px; max-width:60%; min-width:0; }
   input:focus-visible { outline:2px solid var(--hp); outline-offset:0; }
   input[type=range] { flex:1 1 220px; accent-color:var(--hp); }
+  .mode { display:flex; align-items:center; justify-content:center; gap:16px; margin:6px 0 10px; font-size:17px; }
+  .mode b { font-weight:500; color:var(--secondary-text-color); opacity:.6; min-width:84px; } .mode b:first-child { text-align:right; }
+  .mode b.on { color:var(--primary-text-color); opacity:1; } .mode .switch i { background:var(--hp); }
+  .step { display:flex; align-items:center; gap:10px; }
+  .step i { width:10px; height:10px; border-radius:50%; flex:none; background:var(--disabled-text-color, #9e9e9e); } .step i.ok { background:#43a047; }
+  section.idle { opacity:.45; filter:grayscale(1); }
+  .use { margin-left:auto; font-size:13px; font-weight:400; color:var(--secondary-text-color); }
   .switch { position:relative; width:46px; height:26px; flex:none; }
   .switch input { opacity:0; width:100%; height:100%; margin:0; cursor:pointer; position:absolute; z-index:1; }
   .switch i { position:absolute; inset:0; border-radius:13px; background:var(--disabled-text-color, #9e9e9e); transition:background .15s; }
@@ -483,6 +504,36 @@ class HaPocketPanel extends HTMLElement {
 
         <div class="page" data-page="voice">
           <section>
+            <h2><ha-icon icon="mdi:account-voice"></ha-icon>${t.vm}</h2>
+            <div class="mode"><b id="vm-l">${t.vmLocal}</b>${sw("vm-net")}<b id="vm-n">${t.vmNet}</b></div>
+            <p class="hint" id="vm-hint" style="text-align:center"></p>
+            <p class="bad" id="vm-warn" hidden></p>
+            ${["speech", "mic", "wake"].map((k, i) => `<div class="row${i ? "" : " first"}"><span class="step"><i id="vm-d-${k}"></i>${t.vmStep[k]}</span><b id="vm-s-${k}" style="font-weight:500;text-align:right"></b></div>`).join("")}
+            <div class="row"><span></span><span style="display:flex;gap:8px;flex:none"><button class="act" id="vm-setup" hidden></button><button class="act" id="vm-try" hidden>${t.vmTry}</button></span></div>
+          </section>
+          <section id="sec-local">
+            <h2><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}<span class="use" id="use-local"></span></h2><p class="hint">${t.lvHint}</p>
+            <p class="bad" id="lv-warn" hidden></p>
+            <div class="row first"><span>${t.lvLang}<small>${t.lvLangHint}</small></span><b style="font-weight:500" id="lv-lang"></b></div>
+            ${["tinyasr", "fastconformer", "piper", "phone"].map((k) =>
+              `<div class="row"><span>${t.lvPart[k]}<small id="lv-s-${k}"></small></span>${sw(`lv-${k}`)}</div>`).join("")}
+            <div class="row" id="lv-voice-row" hidden><span>${t.lvVoice}<small>${t.lvVoiceHint}</small></span><select id="lv-voice" style="max-width:260px"></select></div>
+            <p class="bad" id="lv-err" hidden></p>
+          </section>
+          <section id="sec-net">
+            <h2><ha-icon icon="mdi:cloud-outline"></ha-icon>${t.ai}<span class="use" id="use-net"></span></h2><p class="hint">${t.aiHint}</p>
+            <div class="row first"><span>${t.aiProvider}</span><select id="ai-prov">
+              ${Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></div>
+            <div class="row"><span>${t.aiKey}<small id="ai-where"></small></span>
+              <input type="password" id="ai-key" autocomplete="off" spellcheck="false" style="flex:0 1 260px"></div>
+            <div class="row"><span>${t.aiModel}</span>
+              <span style="flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+                <select id="ai-model" style="max-width:260px" disabled></select>
+                <button class="act ghost" id="ai-load">${t.aiLoad}</button></span></div>
+            <p class="hint" id="ai-nospeech" hidden style="margin:8px 0 0">${t.aiNoSpeech}</p>
+            <div class="row"><span></span><button class="act" id="ai-setup" disabled>${t.aiSetup}</button></div>
+          </section>
+          <section>
             <h2><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("w-state", "mdi:microphone", t.wakeState)}${tile("w-last", "mdi:clock-outline", t.wakeLast)}${tile("v-state", "mdi:account-voice", t.voiceState)}
@@ -491,6 +542,11 @@ class HaPocketPanel extends HTMLElement {
             <p class="bad" id="w-err" hidden></p>
             <div class="row first"><span>${t.wakeOn}</span>${sw("w-on")}</div>
             <div class="row"><span>${t.wakeModel}</span><div class="choice" id="w-models"></div></div>
+            <div class="row"><span>${t.ww}<small>${t.wwHint}</small></span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ww-src" style="flex:1 1 150px;min-width:0"></select><input type="search" id="ww-q" placeholder="${t.wwSearch}" autocomplete="off" spellcheck="false" style="flex:1 1 150px;min-width:0"></div>
+            <div id="ww-list"></div>
+            <div class="row"><span>${t.wwRepo}<small>${t.wwRepoHint}</small></span><span style="display:flex;gap:8px;flex:0 1 300px;min-width:0"><input type="text" id="ww-repo" placeholder="name/repo" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="act ghost" id="ww-repo-add">${t.wwRepoAdd}</button></span></div>
+            <div id="ww-repos"></div>
             <div class="row"><span>${t.ownWake}<small>${t.ownWakeHint}</small><span id="w-own" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></span></span>
               <span style="flex:none;display:flex;gap:8px;align-items:center">
                 <button class="act ghost" id="w-pick">${t.ownWakePick}</button>
@@ -518,26 +574,7 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" style="margin:12px 0 0">${t.voiceTap}</p>
           </section>
           <section>
-            <h2><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}</h2><p class="hint">${t.lvHint}</p>
-            <p class="bad" id="lv-warn" hidden></p>
-            <div class="row first"><span>${t.lvLang}<small>${t.lvLangHint}</small></span><b style="font-weight:500" id="lv-lang"></b></div>
-            ${["tinyasr", "fastconformer", "piper", "phone"].map((k) =>
-              `<div class="row"><span>${t.lvPart[k]}<small id="lv-s-${k}"></small></span>${sw(`lv-${k}`)}</div>`).join("")}
-            <div class="row" id="lv-voice-row" hidden><span>${t.lvVoice}<small>${t.lvVoiceHint}</small></span><select id="lv-voice" style="max-width:260px"></select></div>
-            <p class="bad" id="lv-err" hidden></p>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:robot-outline"></ha-icon>${t.ai}</h2><p class="hint">${t.aiHint}</p>
-            <div class="row first"><span>${t.aiProvider}</span><select id="ai-prov">
-              ${Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></div>
-            <div class="row"><span>${t.aiKey}<small id="ai-where"></small></span>
-              <input type="password" id="ai-key" autocomplete="off" spellcheck="false" style="flex:0 1 260px"></div>
-            <div class="row"><span>${t.aiModel}</span>
-              <span style="flex:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-                <select id="ai-model" style="max-width:260px" disabled></select>
-                <button class="act ghost" id="ai-load">${t.aiLoad}</button></span></div>
-            <p class="hint" id="ai-nospeech" hidden style="margin:8px 0 0">${t.aiNoSpeech}</p>
-            <div class="row"><span></span><button class="act" id="ai-setup" disabled>${t.aiSetup}</button></div>
+            <h2><ha-icon icon="mdi:tune-variant"></ha-icon>${t.vmFine}</h2><p class="hint">${t.vmFineHint}</p>
             <div class="row"><span><b style="font-weight:500">${t.aiUses}</b><small id="ai-pipe-state"></small></span></div>
             <div class="row first"><span>${t.aiAnswer}</span><select id="ai-conv" style="max-width:260px"></select></div>
             <div class="row"><span>${t.aiStt}</span><select id="ai-stt" style="max-width:260px"></select></div>
@@ -782,6 +819,12 @@ class HaPocketPanel extends HTMLElement {
     this._$("#ai-load").addEventListener("click", () => this._aiModels());
     this._$("#ai-setup").addEventListener("click", () => this._aiSetup());
     for (const k of ["tinyasr", "fastconformer", "piper", "phone"]) this._$(`#lv-${k}`).addEventListener("change", (e) => this._lvSet({ part: k, on: e.target.checked }));
+    this._$("#vm-net").addEventListener("change", (e) => this._vmSwitch(e.target.checked));
+    this._$("#vm-setup").addEventListener("click", () => this._vmSetup());
+    this._$("#vm-try").addEventListener("click", () => this._$("#v-listen").click());
+    this._$("#ww-q").addEventListener("input", () => this._wwRender());
+    this._$("#ww-src").addEventListener("change", () => this._wwPick());
+    this._$("#ww-repo-add").addEventListener("click", () => this._wwRepo());
     this._$("#lv-voice").addEventListener("change", (e) => this._lvSet({ voice: e.target.value }));
     for (const k of ["conv", "stt", "tts"]) this._$(`#ai-${k}`).addEventListener("change", () => this._aiPipeline({}));
     this._$("#w-input").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) this._ownWakeUpload(files); });
@@ -1165,8 +1208,9 @@ class HaPocketPanel extends HTMLElement {
   async _wakeLoad() {
     await this._wakeCall(null, true);
     this._animLoad();
-    this._aiLoad();
-    this._lvLoad();
+    await this._aiLoad();
+    await this._lvLoad();
+    this._wwLoad();
     clearInterval(this._wakeTimer);
     this._wakeTimer = setInterval(() => {
       if (this._tab !== "voice" || !this.isConnected) { clearInterval(this._wakeTimer); return; }
@@ -1291,9 +1335,189 @@ class HaPocketPanel extends HTMLElement {
     try { this._lv = res || await this._hass.callWS({ type: "hapocket/local_voice/get" }); }
     catch (err) { this._$("#lv-err").hidden = false; this._$("#lv-err").textContent = err?.message || this._t.failed; return; }
     this._lvRender();
-    if (this._lv.busy && this.isConnected) this._lvTimer = setTimeout(() => this._lvLoad(), 2000);
-    else if (this._lvWas) this._aiEngines(); // neu Geladenes in den Listen zeigen
-    this._lvWas = !!this._lv.busy;
+    const busy = !!(this._lv.busy || this._lv.syncing);
+    if (busy && this.isConnected) this._lvTimer = setTimeout(() => this._lvLoad(), 2000);
+    else if (this._lvWas || this._vmPending) {
+      this._lvWas = false;
+      await this._aiEngines();   // neu Geladenes in den Listen zeigen
+      if (this._vmPending) await this._vmFinish();
+    }
+    this._lvWas = busy;
+    this._vmRender();
+  }
+
+  // ---- Schalter Lokal ⇄ Internet: der Teil, der nicht in Benutzung ist, wird grau -------------------
+  _vmLocalId(id) { return !!id && Object.values(this._lv?.parts || {}).some((p) => p.entity === id); }
+
+  /** Was gerade gilt: aus dem Assistenten abgelesen; ohne Assistent lokal, wenn es das für die Sprache gibt. */
+  _vmNet() {
+    if (this._vmChoice != null) return this._vmChoice;
+    const stt = this._aiPipe?.stt_engine;
+    return stt ? !this._vmLocalId(stt) : !!this._lv?.missing?.length;
+  }
+
+  /** Die lokalen Teile, die der Knopf einrichtet: schon Eingeschaltetes zuerst, sonst das Beste für die Sprache. */
+  _vmParts() {
+    const p = this._lv?.parts || {};
+    const pick = (keys) => keys.find((k) => p[k]?.on && p[k].offered) || keys.find((k) => p[k]?.offered) || null;
+    return { stt: pick(["fastconformer", "tinyasr"]), tts: pick(["piper", "phone"]) };
+  }
+
+  _vmReady() {
+    const p = this._aiPipe;
+    if (!p?.stt_engine || !p.tts_engine) return false;
+    const local = this._vmLocalId(p.stt_engine);
+    if (this._vmNet() === local) return false;
+    const has = (list, id) => (list || []).some((e) => e.engine_id === id);
+    return has(this._aiEng?.stt, p.stt_engine) && has(this._aiEng?.tts, p.tts_engine);
+  }
+
+  _vmRender() {
+    const t = this._t, v = this._lv, w = this._wake;
+    if (!v || !this._$("#vm-net")) return;
+    const net = this._vmNet(), ready = this._vmReady(), busy = !!(v.busy || v.syncing) && !!this._vmPending;
+    this._$("#vm-net").checked = net;
+    this._$("#vm-l").classList.toggle("on", !net); this._$("#vm-n").classList.toggle("on", net);
+    this._$("#vm-hint").textContent = net ? t.vmHintNet : t.vmHintLocal;
+    const warn = !net && v.missing.length ? t.lvWarn[v.missing.length > 1 ? "both" : v.missing[0]] : "";
+    this._$("#vm-warn").hidden = !warn; this._$("#vm-warn").textContent = warn;
+    for (const [id, off] of [["local", net], ["net", !net]]) {
+      const sec = this._$(`#sec-${id}`);
+      sec.classList.toggle("idle", off); sec.inert = off;
+      this._$(`#use-${id}`).textContent = off ? t.vmIdle : ready ? t.vmUse : "";
+    }
+    const mic = !!w?.mic, wake = !!(w?.enabled && w?.voice);
+    const step = (k, ok, text) => { this._$(`#vm-d-${k}`).className = ok ? "ok" : ""; this._$(`#vm-s-${k}`).textContent = text; };
+    step("speech", ready, ready ? t.vmOk : busy ? (v.percent == null ? t.vmBusy : t.lvLoad.replace("{p}", v.percent)) : t.vmTodo);
+    step("mic", mic, mic ? t.vmMic : t.vmNoMic);
+    step("wake", wake, wake ? t.vmSay.replace("{w}", w.models?.[w.model] || w.model) : t.vmOff);
+    const p = this._vmParts(), todo = [p.stt, p.tts].filter((k) => k && !v.parts[k].ready);
+    const mb = todo.reduce((n, k) => n + v.parts[k].mb, 0), done = ready && wake && mic;
+    const btn = this._$("#vm-setup");
+    btn.hidden = done || (!net && !!warn) || (net && !ready); btn.disabled = busy;
+    btn.textContent = busy ? t.vmBusy : !net && mb ? t.vmSetupMb.replace("{n}", mb) : t.vmSetup;
+    this._$("#vm-try").hidden = !done;
+  }
+
+  async _vmSwitch(net) {
+    const t = this._t;
+    this._vmChoice = net;
+    this._vmRender();
+    const list = this._aiEng?.stt || [], voices = this._aiEng?.tts || [];
+    if (net) {
+      const stt = list.find((e) => !this._vmLocalId(e.engine_id)), tts = voices.find((e) => !this._vmLocalId(e.engine_id));
+      if (!stt || !tts) { this._toast(t.vmNeedNet); return; }
+      const agent = (this._aiEng.conv || []).find((a) => a.id !== "conversation.home_assistant");
+      await this._aiPipeline({ conversation: agent?.id, stt: stt.engine_id, tts: tts.engine_id });
+    } else if (this._vmPartsReady()) await this._vmUseLocal();
+    this._vmRender();
+  }
+
+  _vmPartsReady() {
+    const { stt, tts } = this._vmParts(), p = this._lv?.parts;
+    return !!(stt && tts && p[stt].ready && p[tts].ready);
+  }
+
+  async _vmUseLocal() {
+    const { stt, tts } = this._vmParts(), p = this._lv.parts;
+    await this._aiPipeline({ conversation: "conversation.home_assistant", stt: p[stt].entity, tts: p[tts].entity });
+  }
+
+  /** Ein Knopf für alles: laden, Assistent anlegen, Weckwort und Antworten einschalten. */
+  async _vmSetup() {
+    if (this._vmNet()) { await this._wakeCall({ enabled: true, voice: true }, true); this._vmRender(); return; }
+    const { stt, tts } = this._vmParts(), p = this._lv.parts;
+    if (!stt || !tts) return;
+    this._vmPending = true;
+    try {
+      for (const k of [stt, tts]) if (!p[k].on) await this._hass.callWS({ type: "hapocket/local_voice/set", part: k, on: true });
+    } catch (err) { this._vmPending = false; this._toast(err?.message || this._t.failed); }
+    await this._lvLoad();
+  }
+
+  async _vmFinish() {
+    this._vmPending = false;
+    if (!this._vmPartsReady()) { this._toast(this._lv.error || this._t.failed); return; }
+    await this._vmUseLocal();
+    await this._wakeCall({ enabled: true, voice: true }, true);
+    this._vmChoice = null;
+    this._toast(this._t.vmDone);
+  }
+
+  // ---- Mehr Weckwörter: offene Sammlungen und eigene GitHub-Repos --------------------------------------
+  async _wwLoad() {
+    if (this._ww) return;
+    try { this._ww = await this._hass.callWS({ type: "hapocket/wakeword/catalog" }); this._ww.extra = {}; } catch (e) { return; }
+    this._wwSources();
+  }
+
+  _wwSources(current = "") {
+    const sel = this._$("#ww-src"), opt = (value, textContent) => Object.assign(document.createElement("option"), { value, textContent });
+    sel.innerHTML = "";
+    sel.append(opt("", this._t.wwAll), ...this._ww.sources.map((s) => opt(s.id, `${s.name} (${s.words.length})`)), ...this._ww.repos.map((r) => opt(r, r)));
+    sel.value = current;
+    const box = this._$("#ww-repos");
+    box.innerHTML = "";
+    for (const repo of this._ww.repos) {
+      const row = document.createElement("div"); row.className = "row";
+      const del = Object.assign(document.createElement("button"), { className: "act ghost", textContent: this._t.animRemove });
+      del.addEventListener("click", async () => {
+        try { this._ww.repos = (await this._hass.callWS({ type: "hapocket/wakeword/repo", repo, remove: true })).repos; delete this._ww.extra[repo]; this._wwSources(); }
+        catch (err) { this._toast(err?.message || this._t.failed); }
+      });
+      row.append(Object.assign(document.createElement("span"), { textContent: repo }), del); box.append(row);
+    }
+    this._wwRender();
+  }
+
+  async _wwPick() {
+    const id = this._$("#ww-src").value;
+    if (this._ww.repos.includes(id) && !this._ww.extra[id]) await this._wwRepo(id);
+    else this._wwRender();
+  }
+
+  async _wwRepo(known) {
+    const t = this._t, repo = known || this._$("#ww-repo").value.trim();
+    if (!repo) return;
+    this._toast(t.wwLoad);
+    try {
+      const res = await this._hass.callWS({ type: "hapocket/wakeword/repo", repo });
+      this._ww.extra[res.source.id] = res.source; this._ww.repos = res.repos;
+      if (!known) this._$("#ww-repo").value = "";
+      this._wwSources(res.source.id);
+      this._toast(t.wwRepoOk.replace("{n}", res.source.words.length));
+    } catch (err) { this._toast(err?.message || t.failed); }
+  }
+
+  _wwRender() {
+    const t = this._t, id = this._$("#ww-src").value, q = this._$("#ww-q").value.trim().toLowerCase(), box = this._$("#ww-list");
+    const all = [...this._ww.sources, ...Object.values(this._ww.extra)].filter((s) => !id || s.id === id);
+    const hits = all.flatMap((s) => s.words.filter((w) => w[0].toLowerCase().includes(q)).map((w) => ({ s, w })));
+    // genau Passendes zuerst, dann was so anfängt
+    const rank = (h) => { const n = h.w[0].toLowerCase(); return n === q ? 0 : n.startsWith(q) ? 1 : 2; };
+    hits.sort((a, b) => rank(a) - rank(b));
+    box.innerHTML = "";
+    for (const { s, w } of q || id ? hits.slice(0, 8) : []) {
+      const row = document.createElement("div"); row.className = "row";
+      const text = Object.assign(document.createElement("span"), { textContent: w[0] });
+      text.append(Object.assign(document.createElement("small"), { textContent: `${s.name} · ${s.license || t.wwNoLic}` }));
+      const btn = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.wwAdd });
+      btn.addEventListener("click", () => this._wwAdd(s, w, btn));
+      row.append(text, btn); box.append(row);
+    }
+    const note = !hits.length ? t.wwNone : hits.length > box.children.length ? t.wwMore.replace("{n}", hits.length) : "";
+    if (note) box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: note, style: "margin:8px 0 0" }));
+  }
+
+  async _wwAdd(s, w, btn) {
+    const t = this._t;
+    btn.disabled = true; btn.textContent = t.wwLoad;
+    try {
+      const res = await this._hass.callWS({ type: "hapocket/wakeword/add", source: s.id, path: w[1] });
+      await this._wakeCall({ model: res.id }, true);
+      this._toast(t.ownWakeUploaded);
+    } catch (err) { this._toast(err?.message || t.failed); }
+    btn.disabled = false; btn.textContent = t.wwAdd;
   }
 
   async _lvSet(change) {
@@ -1347,7 +1571,7 @@ class HaPocketPanel extends HTMLElement {
   }
 
   _aiLang() {
-    const lang = this._hass?.language || "en", country = this._hass?.config?.country;
+    const lang = this._hass?.config?.language || this._hass?.language || "en", country = this._hass?.config?.country;
     return { lang, pick: (list) => {
       const l = list || [];
       return l.find((x) => x.toLowerCase() === `${lang}-${country}`.toLowerCase()) || l.find((x) => x === lang)
@@ -1385,6 +1609,7 @@ class HaPocketPanel extends HTMLElement {
     fill(this._$("#ai-tts"), this._aiEng.tts.map((e) => ({ id: e.engine_id, label: name(e.engine_id) })), p?.tts_engine);
     this._$("#ai-pipe-state").textContent = p ? "" : t.aiNoPipe;
     this._$("#ai-need-stt").hidden = this._aiEng.stt.length > 0;
+    this._vmRender();
   }
 
   // Assistent „HA-Pocket“ anlegen oder ändern und am Gerät auswählen. want: {conversation, stt, tts} überschreibt die Listen.
@@ -1489,6 +1714,7 @@ class HaPocketPanel extends HTMLElement {
   _wakeRender() {
     const t = this._t, w = this._wake;
     if (!w) return;
+    this._vmRender();
     const active = this.shadowRoot.activeElement;
     const state = !w.enabled ? "off" : !w.mic ? "nomic" : w.error ? "error" : w.running ? "listening" : "starting";
     this._$("#w-state").textContent = t.ws[state];

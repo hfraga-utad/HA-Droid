@@ -28,7 +28,7 @@ import uuid
 
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import entity_registry as er, issue_registry as ir
 
 from .const import DOMAIN
 from .lang import tr
@@ -178,6 +178,10 @@ class LocalVoice:
             *([] if offers["piper"] or offers["phone"] else ["tts"]),
         ]
 
+    def _entity(self, part: str) -> str | None:
+        kind = "stt" if part in STT_PARTS else "tts"
+        return er.async_get(self.hass).async_get_entity_id(kind, DOMAIN, f"{DOMAIN}_{kind}_{part}")
+
     def info(self) -> dict:
         offers, data, lang = self.offers(), self.catalog.data, self.language
         sizes = {"phone": 0, "piper": 20}
@@ -191,8 +195,10 @@ class LocalVoice:
                     sizes[part] += data["sherpa"]["mb"]
         voices = self.catalog.voices(lang)
         return {
-            "language": lang, "missing": self.missing(), "busy": self.busy, "percent": self.percent, "error": self.error,
-            "parts": {p: {"offered": offers[p], "on": self.enabled(p), "ready": self.ready(p), "mb": sizes.get(p, 0)}
+            "language": lang, "missing": self.missing(), "busy": self.busy,
+            "syncing": bool(self._task and not self._task.done()), "percent": self.percent, "error": self.error,
+            "parts": {p: {"offered": offers[p], "on": self.enabled(p), "ready": self.ready(p), "mb": sizes.get(p, 0),
+                          "entity": self._entity(p)}
                       for p in PARTS},
             "voices": list(voices[1]) if voices else [], "voice": self.voice(),
         }

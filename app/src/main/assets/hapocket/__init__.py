@@ -34,6 +34,7 @@ from .health import HealthCheck, async_backup_now, async_last_backup, backup_inf
 from .lang import tr
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
 from .link import async_local_session
+from .wakewords import WakeWordError, async_fetch, async_repo_words, async_shared_models, load_catalog
 from .wear import COMMIT_CHOICES, DEFAULT_COMMIT, DEFAULT_QUIET, WearControl
 from .const import (
     API_URL, CONF_BATTERY_GUARD, CONF_STANDBY_DATE, CONF_STANDBY_INFO, CONF_STANDBY_ITEMS, DOMAIN, TOKEN_FILE,
@@ -46,7 +47,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.22.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.23.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -378,6 +379,12 @@ class WakeWordView(HomeAssistantView):
             return self.json_message(tr(request.app[KEY_HASS], "Die .tflite-Datei fehlt – bitte beide Dateien zusammen auswählen.", "The .tflite file is missing – please select both files together."), 400)
         await hass.async_add_executor_job(
             _wakeword_save, hass, wid, model[1] if model else None, meta[1] if meta else None)
+        if meta is None:
+            # ohne Beschreibung könnte es openWakeWord sein; das braucht zwei gemeinsame Modelle
+            try:
+                await async_shared_models(hass)
+            except WakeWordError as err:
+                _LOGGER.debug("Gemeinsame Modelle nicht geladen: %s", err)
         label = str((meta[1] if meta else {}).get("wake_word") or wid)
         return self.json({"id": wid, "name": label})
 
@@ -873,6 +880,65 @@ async def _ws_wake_set(hass: HomeAssistant, connection: websocket_api.ActiveConn
     await _mqtt_call(hass, connection, msg, "POST", "/wakeword", params, view=_wake_view)
 
 
+# Weitere Weckwörter: offene Sammlungen und selbst hinzugefügte GitHub-Repos (wakewords.py)
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/catalog"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_wake_catalog(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    catalog = await hass.async_add_executor_job(load_catalog)
+    entry = _entry(hass)
+    connection.send_result(msg["id"], {"sources": catalog["sources"],
+                                       "repos": list(entry.options.get("wake_repos", [])) if entry else []})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/wakeword/repo",
+    vol.Required("repo"): vol.All(str, vol.Length(max=200)),
+    vol.Optional("remove", default=False): bool,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_wake_repo(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Ein GitHub-Repo als Quelle: auflisten und merken, oder wieder vergessen."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        return
+    repos = list(entry.options.get("wake_repos", []))
+    if msg["remove"]:
+        source, new = None, [r for r in repos if r != msg["repo"]]
+    else:
+        try:
+            source = await async_repo_words(hass, msg["repo"])
+        except WakeWordError as err:
+            connection.send_error(msg["id"], "failed", str(err))
+            return
+        new = repos if source["id"] in repos else [*repos, source["id"]]
+    if new != repos:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, "wake_repos": new})
+    connection.send_result(msg["id"], {"source": source, "repos": new})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/wakeword/add",
+    vol.Required("source"): vol.All(str, vol.Length(max=200)),
+    vol.Required("path"): vol.All(str, vol.Length(max=300)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_wake_add(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    try:
+        catalog = await hass.async_add_executor_job(load_catalog)
+        source = next((s for s in catalog["sources"] if s["id"] == msg["source"]), None) or await async_repo_words(hass, msg["source"])
+        wid, label, model, meta = await async_fetch(hass, source, msg["path"])
+    except WakeWordError as err:
+        connection.send_error(msg["id"], "failed", str(err))
+        return
+    await hass.async_add_executor_job(_wakeword_save, hass, wid, model, meta)
+    connection.send_result(msg["id"], {"id": wid, "name": label})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/test"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -973,6 +1039,9 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_clock_get)
         websocket_api.async_register_command(hass, _ws_clock_set)
         websocket_api.async_register_command(hass, _ws_clock_action)
+        websocket_api.async_register_command(hass, _ws_wake_catalog)
+        websocket_api.async_register_command(hass, _ws_wake_repo)
+        websocket_api.async_register_command(hass, _ws_wake_add)
         websocket_api.async_register_command(hass, _ws_ble_get)
         websocket_api.async_register_command(hass, _ws_ble_set)
         websocket_api.async_register_command(hass, _ws_motion_get)

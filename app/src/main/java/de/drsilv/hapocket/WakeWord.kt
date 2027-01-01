@@ -148,16 +148,24 @@ object WakeWord {
         val meta = meta(ctx, name)
         val label = meta.optString("wake_word", "").ifBlank { name }
         val micro = meta.optJSONObject("micro") ?: JSONObject()
-        val cutoff = cutoff(ctx).takeIf { it > 0f } ?: micro.optDouble("probability_cutoff", 0.97).toFloat()
-        val window = micro.optInt("sliding_window_size", micro.optInt("sliding_window_average_size", 5)).coerceAtLeast(1)
+        var cutoff = cutoff(ctx).takeIf { it > 0f } ?: micro.optDouble("probability_cutoff", 0.97).toFloat()
+        var window = micro.optInt("sliding_window_size", micro.optInt("sliding_window_average_size", 5)).coerceAtLeast(1)
         val step = micro.optInt("feature_step_size", 10)
         if (step != 10) throw IllegalStateException(tr("„$label“ ist für $step ms Schrittweite gebaut – hier geht nur 10 ms (microWakeWord 2)", "“$label” is built for a step size of $step ms – only 10 ms works here (microWakeWord 2)"))
 
         val bytes = modelFile(ctx, name, "tflite") ?: throw IllegalStateException(tr("Weckwort „$label“ nicht gefunden", "Wake word “$label” not found"))
         val modelBuf = ByteBuffer.allocateDirect(bytes.size).order(ByteOrder.nativeOrder()).apply { put(bytes); rewind() }
         val interp = Interpreter(modelBuf, Interpreter.Options().setNumThreads(1))
-        val frontend = MicroFrontend.nativeCreate()
-        if (frontend == 0L) throw IllegalStateException(tr("Ton-Aufbereitung ließ sich nicht starten", "Could not start audio processing"))
+        // Format openWakeWord (Dicio)? Dann rechnet OpenWakeWord, und die Ton-Aufbereitung für microWakeWord entfällt
+        val oww = if (OpenWakeWord.fits(interp.getInputTensor(0).shape())) {
+            interp.close()
+            fun shared(n: String) = File(customDir(ctx), "openwakeword/$n.tflite").takeIf { it.isFile }?.readBytes()
+                ?: throw IllegalStateException(tr("Für „$label“ fehlen Dateien – Weckwort noch einmal hinzufügen", "Files for “$label” are missing – add the wake word again"))
+            cutoff = OpenWakeWord.cutoff(cutoff(ctx)); window = 2
+            OpenWakeWord(shared("melspectrogram"), shared("embedding_model"), bytes)
+        } else null
+        val frontend = if (oww == null) MicroFrontend.nativeCreate() else 0L
+        if (oww == null && frontend == 0L) throw IllegalStateException(tr("Ton-Aufbereitung ließ sich nicht starten", "Could not start audio processing"))
 
         val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(
@@ -166,17 +174,8 @@ object WakeWord {
         )
         try {
             if (rec.state != AudioRecord.STATE_INITIALIZED) throw IllegalStateException(tr("Mikrofon ließ sich nicht öffnen", "Could not open the microphone"))
-            interp.allocateTensors()
-            val inT = interp.getInputTensor(0)
-            val outT = interp.getOutputTensor(0)
-            val shape = inT.shape()                               // [1, Schritte, 40]
-            val frames = if (shape.size == 3) shape[1] else 1
-            if (shape.last() != FEATURES) throw IllegalStateException(tr("Modell erwartet ${shape.last()} Merkmale statt $FEATURES", "Model expects ${shape.last()} features instead of $FEATURES"))
-            val inQ = inT.quantizationParams()
-            val outQ = outT.quantizationParams()
-            val inFloat = inT.dataType() == DataType.FLOAT32
-            val input = ByteBuffer.allocateDirect(inT.numBytes()).order(ByteOrder.nativeOrder())
-            val output = ByteBuffer.allocateDirect(outT.numBytes()).order(ByteOrder.nativeOrder())
+            val micro2 = if (oww == null) MicroNet(interp) else null
+            if (micro2 != null && micro2.features != FEATURES) throw IllegalStateException(tr("Modell erwartet ${micro2.features} Merkmale statt $FEATURES", "Model expects ${micro2.features} features instead of $FEATURES"))
 
             rec.startRecording()
             if (rec.recordingState != AudioRecord.RECORDSTATE_RECORDING) throw IllegalStateException(tr("Mikrofon ist belegt", "Microphone is in use"))
@@ -188,7 +187,7 @@ object WakeWord {
             val feat = FloatArray(FEATURES)
             val recent = FloatArray(window)
             var recentN = 0; var recentPos = 0
-            var have = 0; var runs = 0
+            var runs = 0
             var quietUntil = 0L
             var peak = 0; var best = 0f; var sum = 0L; var count = 0L
             var statsAt = System.currentTimeMillis() + 15_000   // erster Bericht früh, danach jede Minute
@@ -228,27 +227,19 @@ object WakeWord {
                 }
                 if (busy) {
                     busy = false
-                    have = 0; input.rewind(); recentN = 0
+                    micro2?.reset(); oww?.reset(); recentN = 0
                     runs = minOf(runs, WARMUP - 25)              // kurz neu einschwingen
                     quietUntil = System.currentTimeMillis() + 800
                 }
 
-                if (MicroFrontend.nativeProcess(frontend, pcm, STEP, feat) != FEATURES) continue
-                for (f in feat) {
-                    if (inFloat) input.putFloat(f)
-                    else input.put((f / inQ.scale + inQ.zeroPoint).roundToInt().coerceIn(-128, 127).toByte())
+                val p: Float
+                if (oww != null) {
+                    p = oww.feed(pcm) ?: continue
+                } else {
+                    if (MicroFrontend.nativeProcess(frontend, pcm, STEP, feat) != FEATURES) continue
+                    p = micro2!!.feed(feat) ?: continue
+                    if (++runs <= WARMUP) continue
                 }
-                if (++have < frames) continue
-                have = 0
-                input.rewind(); output.rewind()
-                interp.run(input, output)
-                input.rewind(); output.rewind()
-                val p = when (outT.dataType()) {
-                    DataType.FLOAT32 -> output.float
-                    DataType.UINT8 -> ((output.get().toInt() and 0xFF) - outQ.zeroPoint) * outQ.scale
-                    else -> (output.get().toInt() - outQ.zeroPoint) * outQ.scale
-                }
-                if (++runs <= WARMUP) continue
                 if (p > best) best = p
                 recent[recentPos] = p; recentPos = (recentPos + 1) % window; if (recentN < window) recentN++
 
@@ -270,10 +261,45 @@ object WakeWord {
         } finally {
             try { rec.stop() } catch (_: Exception) {}
             rec.release()
-            MicroFrontend.nativeDestroy(frontend)
+            if (frontend != 0L) MicroFrontend.nativeDestroy(frontend)
             level = 0f
-            interp.close()
+            if (oww != null) oww.close() else interp.close()
             AppLog.i(tr("Weckwort: hört nicht mehr zu", "Wake word: no longer listening"))
+        }
+    }
+
+    /** Ein Modell von microWakeWord: sammelt die Merkmale für einen Durchlauf und liefert dann die Übereinstimmung. */
+    private class MicroNet(private val interp: Interpreter) {
+        init { interp.allocateTensors() }
+        private val inT = interp.getInputTensor(0)
+        private val outT = interp.getOutputTensor(0)
+        private val shape = inT.shape()                               // [1, Schritte, 40]
+        private val frames = if (shape.size == 3) shape[1] else 1
+        val features = shape.last()
+        private val inQ = inT.quantizationParams()
+        private val outQ = outT.quantizationParams()
+        private val inFloat = inT.dataType() == DataType.FLOAT32
+        private val input = ByteBuffer.allocateDirect(inT.numBytes()).order(ByteOrder.nativeOrder())
+        private val output = ByteBuffer.allocateDirect(outT.numBytes()).order(ByteOrder.nativeOrder())
+        private var have = 0
+
+        fun reset() { have = 0; input.rewind() }
+
+        fun feed(feat: FloatArray): Float? {
+            for (f in feat) {
+                if (inFloat) input.putFloat(f)
+                else input.put((f / inQ.scale + inQ.zeroPoint).roundToInt().coerceIn(-128, 127).toByte())
+            }
+            if (++have < frames) return null
+            have = 0
+            input.rewind(); output.rewind()
+            interp.run(input, output)
+            input.rewind(); output.rewind()
+            return when (outT.dataType()) {
+                DataType.FLOAT32 -> output.float
+                DataType.UINT8 -> ((output.get().toInt() and 0xFF) - outQ.zeroPoint) * outQ.scale
+                else -> (output.get().toInt() - outQ.zeroPoint) * outQ.scale
+            }
         }
     }
 

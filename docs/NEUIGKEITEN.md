@@ -1,5 +1,9 @@
 ## What's new
 
+- **Voice tab redesigned:** one switch, Local or Internet; the part that is not in use is greyed out. One button sets up everything for local voice.
+- **HA-Pocket is active from the start:** new installations no longer need to add the integration by hand.
+- **More wake words:** about 900 from five open collections on GitHub, or from any GitHub repository you enter. The format used by the Dicio app (openWakeWord) works too.
+- **Fixed:** Home Assistant's own voice setup waited for a wake word although the device was not listening yet.
 - **New (beta, off by default): Bluetooth sensors through the phone** – the device receives thermometers, door and motion sensors near it and passes them on to Home Assistant. Turn it on under “HA-Pocket” → “Zigbee & MQTT”.
 - **New (beta, off by default): local voice without internet** – listening and speaking right on the device, selectable next to the online providers: TinyASR or FastConformer for listening, a Piper voice or the device's own voice for speaking. It follows the language of Home Assistant; if there is nothing for it, HA-Pocket tells you. Turn it on under “HA-Pocket” → “Voice”.
 - **New: “Reload page” button** in Home Assistant (device “HA-Pocket”): reloads the dashboard shown on the device, e.g. after changing it. Also works in panel mode and remotely.

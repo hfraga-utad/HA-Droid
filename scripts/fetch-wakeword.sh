@@ -25,7 +25,7 @@ test -f "$TP/pymicro-features/tensorflow/lite/experimental/microfrontend/lib/fro
 echo "Lade Weckwort-Modelle (micro-wake-word-models @ ${MODELS_SHA:0:7})"
 mkdir -p "$MODELS" "$LIC"
 BASE="https://raw.githubusercontent.com/esphome/micro-wake-word-models/$MODELS_SHA"
-for name in hey_jarvis okay_nabu hey_mycroft; do
+for name in hey_jarvis okay_nabu hey_mycroft alexa; do
   curl -fsSL "$BASE/models/v2/$name.tflite" -o "$MODELS/$name.tflite"
   curl -fsSL "$BASE/models/v2/$name.json" -o "$MODELS/$name.json"
 done

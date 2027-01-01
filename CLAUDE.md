@@ -735,3 +735,16 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - No change to firmware or C6 protocol; `BleLink` is untouched. **Check first: does scanning disturb the C6 connection?**
 - **Tested (PC):** HA 2026.2.3 with a simulated app: BTHome thermometer is found, values are right, off/on/unload.
   **Check on a device:** permission prompt, real sensors, 1 h with the screen off, battery use.
+
+## 2027-01-01 – Automatic setup, Local/Internet switch, more wake words (integration 0.28.0, untested on a device)
+- **Setup:** `config_flow.py` creates the entry without asking while Home Assistant is not onboarded yet; later it is only a suggestion.
+  `async_intercept_wake_word` turns listening on, otherwise Home Assistant's own voice setup waits forever.
+- **Voice tab:** `_vm…` in `panel.js`. The switch is read from the “HA-Pocket” pipeline, nothing extra is stored. “Set up now” turns on
+  the best local parts, waits for the download, creates the pipeline and turns on wake word and answers. The pipeline now uses
+  the language of Home Assistant, not that of the browser user (otherwise the local engines are missing from the lists).
+- **Wake words:** `wakewords.json` (five collections, pinned commits, formats checked), `wakewords.py` (download, own repositories in
+  the option `wake_repos`), WS `hapocket/wakeword/catalog|repo|add`. The app recognises the format from the model input: 40 features =
+  microWakeWord, 96 = openWakeWord (`OpenWakeWord.kt`, written from the openWakeWord project, no Dicio code).
+- **Tested (PC):** Home Assistant 2026.12.4 with a simulated app and a real browser (setup, switch, search, two wake words);
+  `OpenWakeWord.kt` with the real models gives the same values as Python. **Check on a device:** microphone, CPU load and battery
+  with an openWakeWord model, recognition rate.

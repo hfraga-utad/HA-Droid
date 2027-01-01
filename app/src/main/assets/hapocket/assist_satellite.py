@@ -94,6 +94,15 @@ class PocketSatellite(PocketEntity, AssistSatelliteEntity):
         if config.active_wake_words:
             await self.coordinator.async_post(f"/wakeword?model={config.active_wake_words[0]}")
 
+    async def async_intercept_wake_word(self) -> str | None:
+        """Der Einrichtungs-Assistent von HA wartet auf das Weckwort: dafür muss das Gerät auch zuhören."""
+        if not (self.data.get("wakeword") and self.data.get("voice")):
+            try:
+                await self.coordinator.async_post("/wakeword?on=1&voice=1")
+            except Exception as err:  # noqa: BLE001 – dann wartet der Assistent eben vergeblich, mit „Überspringen“
+                _LOGGER.debug("Weckwort ließ sich nicht einschalten: %s", err)
+        return await super().async_intercept_wake_word()
+
     # --- Verbindung zur App ---------------------------------------------------------------------------
 
     async def async_added_to_hass(self) -> None:

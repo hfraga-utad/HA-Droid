@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.components import onboarding
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 
 from .const import DOMAIN
@@ -23,4 +24,7 @@ class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_zeroconf(self, discovery_info: Any) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
+        # Neue Installation: gleich dabei, ohne Nachfrage. Später (z. B. bewusst entfernt) nur noch als Vorschlag.
+        if not onboarding.async_is_onboarded(self.hass):
+            return self.async_create_entry(title="HA-Pocket", data={})
         return await self.async_step_user()

@@ -54,6 +54,10 @@ https://www.gnu.org/licenses/lgpl-3.0.txt
 | **Silero VAD** (lokale Sprache) | MIT | https://github.com/snakers4/silero-vad |
 | **sherpa-onnx** mit ONNX Runtime (lokale Sprache), eigenständige Programme; enthält **espeak-ng** | Apache-2.0 / MIT; espeak-ng: GPL-3.0-or-later | https://github.com/k2-fsa/sherpa-onnx, https://github.com/espeak-ng/espeak-ng |
 | **FastConformer-Modelle** von NVIDIA NeMo (lokale Sprache) | siehe Modellkarte (meist CC-BY-4.0) | https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models |
+| **Weitere Weckwörter** (nur wenn ausgewählt): ESPHome micro-wake-word-models, JohnnyPrimus Custom_V2_MicroWakeWords | Apache-2.0 | https://github.com/esphome/micro-wake-word-models, https://github.com/JohnnyPrimus/Custom_V2_MicroWakeWords |
+| **Weitere Weckwörter**: Tater-Wake-Words, home-assistant-wakewords-collection | Repo: MIT; für einzelne Modelle nicht immer angegeben | https://github.com/TaterTotterson/Tater-Wake-Words, https://github.com/fwartner/home-assistant-wakewords-collection |
+| **Weckwort „Hey Dicio“** | GPL-3.0 (Dicio) | https://github.com/Stypox/dicio-android |
+| **openWakeWord**, gemeinsame Modelle (Mel-Spektrum, Merkmale; nur für Weckwörter in diesem Format) | Code Apache-2.0, mitgelieferte Modelle laut Projekt CC-BY-NC-SA-4.0 | https://github.com/dscripka/openWakeWord |
 | **Piper-Stimmen** (lokale Sprache) | je Stimme verschieden, liegt der Stimme bei (`MODEL_CARD`); manche nur nicht-kommerziell | https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models |
 | **Zigbee2MQTT** (Alpine-Paket) | GPL-3.0 | https://github.com/Koenkk/zigbee2mqtt |
 | **Eclipse Mosquitto** (Alpine-Paket) | EPL-2.0 / EDL-1.0 | https://github.com/eclipse-mosquitto/mosquitto |
