@@ -784,3 +784,5 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 ## 2027-01-01 – Standby without panel mode (0.1.114, untested on a device)
 - `setStandby()` used to ignore the request silently outside panel mode. Now it works there too: button bar and system bars are hidden only
   while standby runs, and leaving the app ends it. Automatic standby (`armIdle`) stays limited to panel mode.
+- 0.1.115: reported as “dim stays after standby, back again after switching apps” = a low saved `screen_brightness` (panel mode only).
+  `POST /screen?brightness=0` now clears it (WS `hapocket/screen/auto_brightness`). `leaveDark()` also sets the device's value once after standby.

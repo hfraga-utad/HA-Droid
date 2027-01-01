@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.115
+
+- **Fixed:** the screen could stay dark after standby. “Display” now shows the brightness saved for panel mode, and **“Same as device”** clears it. Before, a low value could not be undone.
+
 ## 0.1.114
 
 - **Fixed:** “Standby now” did nothing unless the app was in panel mode. It now works whenever HA-Pocket is open; a tap wakes the screen. Automatic standby still needs panel mode.

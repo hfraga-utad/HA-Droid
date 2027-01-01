@@ -49,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.25.2"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.25.3"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -891,6 +891,16 @@ async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveCo
     })
 
 
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/screen/auto_brightness"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_auto_brightness(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Helligkeit im Betrieb vergessen: Es gilt wieder die des Geräts."""
+    await _mqtt_call(hass, connection, msg, "POST", "/screen", {"brightness": 0}, view=lambda body: {})
+    if (entry := _entry(hass)) is not None and getattr(entry, "runtime_data", None) is not None:
+        await entry.runtime_data.async_refresh()
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/get"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1079,6 +1089,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_battery_get)
         websocket_api.async_register_command(hass, _ws_battery_set)
         websocket_api.async_register_command(hass, _ws_heat)
+        websocket_api.async_register_command(hass, _ws_auto_brightness)
         websocket_api.async_register_command(hass, _ws_heat_alarm)
         websocket_api.async_register_command(hass, _ws_wake_get)
         websocket_api.async_register_command(hass, _ws_wake_set)

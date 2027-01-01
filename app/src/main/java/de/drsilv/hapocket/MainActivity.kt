@@ -754,7 +754,19 @@ class MainActivity : Activity() {
         if (on) { updateStandbyText(); ui.postDelayed(tickRun, 15_000) }
         Voice.refreshHa()   // Schalter „Standby“ in Home Assistant gleich nachziehen
         applyScreenSettings()
+        if (!on) leaveDark()
         armIdle()
+    }
+
+    /**
+     * Manche Geräte bleiben nach dem Standby dunkel, wenn die App die Helligkeit nur „freigibt“. Deshalb einmal
+     * ausdrücklich den Wert des Geräts setzen und ihn gleich danach freigeben.
+     */
+    private fun leaveDark() {
+        if (panel && Screen.brightness(this) > 0) return
+        val system = try { android.provider.Settings.System.getInt(contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) } catch (_: Exception) { 128 }
+        window.attributes = window.attributes.apply { screenBrightness = (system / 255f).coerceIn(0.3f, 1f) }
+        ui.postDelayed({ if (!Screen.standby) applyScreenSettings() }, 500)
     }
 
     fun standbyConfigChanged() { applyScreenSettings(); updateStandbyText(); armIdle() }

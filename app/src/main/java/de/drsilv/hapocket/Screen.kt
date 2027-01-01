@@ -60,8 +60,9 @@ object Screen {
         return true
     }
 
+    /** 1–255; 0 = wieder wie vom Gerät eingestellt. */
     fun setBrightness(ctx: Context, value: Int) {
-        prefs(ctx).edit().putInt("screen_brightness", value.coerceIn(1, 255)).apply()
+        prefs(ctx).edit().apply { if (value <= 0) remove("screen_brightness") else putInt("screen_brightness", value.coerceAtMost(255)) }.apply()
         main.post { activity?.applyScreenSettings() }
     }
 

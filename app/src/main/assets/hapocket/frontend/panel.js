@@ -33,7 +33,7 @@ const TEXT = {
     infos: "Infos unter der Uhr",
     infosHint: "Bis zu drei Einträge. Die Beschriftung ist frei wählbar – ohne Beschriftung steht nur der Wert da.",
     entity: "Eintrag suchen (Name oder ID)", label: "Beschriftung", remove: "Entfernen", unknown: "Diesen Eintrag gibt es nicht",
-    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Betrieb", keepOn: "Bildschirm bleibt an (ohne Standby)",
+    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Panel-Modus", brightAuto: "Wie am Gerät", brightDev: "wie am Gerät", keepOn: "Bildschirm bleibt an (ohne Standby)",
     stickHint: "Der ESP32-C6 ist per Bluetooth mit diesem Gerät verbunden. Die Oberfläche von Zigbee2MQTT öffnest du in der App über den Knopf „Zigbee“.",
     restart: "Zigbee2MQTT neu starten",
     mqtt: "MQTT im Netzwerk",
@@ -190,7 +190,7 @@ const TEXT = {
     infos: "Info below the clock",
     infosHint: "Up to three entities. The label is yours to choose – without a label only the value is shown.",
     entity: "Search entity (name or ID)", label: "Label", remove: "Remove", unknown: "This entity does not exist",
-    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in use", keepOn: "Keep screen on (no standby)",
+    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in panel mode", brightAuto: "Same as device", brightDev: "same as device", keepOn: "Keep screen on (no standby)",
     stickHint: "The ESP32-C6 is linked to this device over Bluetooth. Open the Zigbee2MQTT interface in the app with the “Zigbee” button.",
     restart: "Restart Zigbee2MQTT",
     mqtt: "MQTT on the network",
@@ -520,7 +520,8 @@ class HaPocketPanel extends HTMLElement {
           <section>
             <h2><ha-icon icon="mdi:brightness-6"></ha-icon>${t.screen}</h2>
             <div class="row first"><span>${t.screenOn}</span>${sw("scr")}</div>
-            <div class="row"><label for="bright">${t.brightness}</label><input type="range" id="bright" min="1" max="255" step="1"></div>
+            <div class="row"><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="255" step="1"></div>
+            <div class="row"><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
             <div class="row"><span>${t.keepOn}</span>${sw("keep")}</div>
           </section>
           <section>
@@ -820,6 +821,10 @@ class HaPocketPanel extends HTMLElement {
       await this._call("switch", "turn_on", "standby", {}, t.sent);
       // Ist die App nicht zu sehen, kann sie nicht in den Standby – das auch sagen
       setTimeout(() => { if (this._state("standby")?.state === "off") this._toast(t.nowFail); }, 2500);
+    });
+    this._$("#bright-auto").addEventListener("click", async () => {
+      try { await this._hass.callWS({ type: "hapocket/screen/auto_brightness" }); this._toast(this._t.saved); }
+      catch (err) { this._toast(err?.message || this._t.failed); }
     });
     this._$("#bright").addEventListener("change", (e) => this._call("light", "turn_on", "screen", { brightness: parseInt(e.target.value, 10) }));
     this._$("#check").addEventListener("click", () => this._call("button", "press", "check_update", {}, t.sent));
@@ -1193,7 +1198,7 @@ class HaPocketPanel extends HTMLElement {
     set("#after", (el) => { const v = this._state("standby_after")?.state; if (v && !isNaN(v)) el.value = Math.round(v); });
     const style = this._state("standby_style")?.state;
     this._all("input[name=style]").forEach((r) => { if (r !== active) r.checked = r.value === style; });
-    set("#bright", (el) => { const b = this._state("screen")?.attributes?.brightness; if (b) el.value = b; });
+    set("#bright", (el) => { const b = this._state("screen")?.attributes?.brightness; el.value = b || 255; this._$("#bright-v").textContent = b ? `${Math.max(1, Math.round(b / 2.55))} %` : this._t.brightDev; });
     this._preview();
   }
 
