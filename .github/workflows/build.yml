@@ -137,8 +137,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ./scripts/release-notes.sh "0.1.$(( ${{ github.run_number }} + 100 ))" > release-notes.md
           gh release delete aktuell --yes --cleanup-tag || true
           gh release create aktuell HA-Pocket.apk version.json \
             --title "HA-Pocket 0.1.$(( ${{ github.run_number }} + 100 )) (Beta)" \
-            --notes-file docs/NEUIGKEITEN.md \
+            --notes-file release-notes.md \
             --target "${{ github.sha }}" --prerelease

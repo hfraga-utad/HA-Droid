@@ -1,12 +1,37 @@
-## What's new
+# Changes per version
+
+<!-- One section per version, newest first. The release shows only the section of its own version (scripts/release-notes.sh). Version = build number + 100. -->
+
+## 0.1.107
 
 - **Fits small phones:** the Voice tab was wider than the screen and cut off. Its sections now fold, the tabs take one line, and the app's buttons are in two rows with readable labels.
+
+## 0.1.106
+
 - **Voice tab redesigned:** one switch, Local or Internet; the part that is not in use is greyed out. One button sets up everything for local voice.
 - **HA-Pocket is active from the start:** new installations no longer need to add the integration by hand.
 - **More wake words:** about 900 from five open collections on GitHub, or from any GitHub repository you enter. The format used by the Dicio app (openWakeWord) works too.
 - **Fixed:** Home Assistant's own voice setup waited for a wake word although the device was not listening yet.
+
+## 0.1.105
+
+- **Updates install on top:** builds are now signed with a fixed key. Versions up to 0.1.104 have to be uninstalled once.
+
+## 0.1.104
+
+- **Updates come from this fork:** the app no longer offers the version of the original project.
+
+## 0.1.103
+
 - **New (beta, off by default): Bluetooth sensors through the phone** – the device receives thermometers, door and motion sensors near it and passes them on to Home Assistant. Turn it on under “HA-Pocket” → “Zigbee & MQTT”.
+
+## 0.1.102
+
 - **New (beta, off by default): local voice without internet** – listening and speaking right on the device, selectable next to the online providers: TinyASR or FastConformer for listening, a Piper voice or the device's own voice for speaking. It follows the language of Home Assistant; if there is nothing for it, HA-Pocket tells you. Turn it on under “HA-Pocket” → “Voice”.
+- First version of this fork, based on HA-Pocket 0.1.178.
+
+## Before the fork (HA-Pocket up to 0.1.178)
+
 - **New: “Reload page” button** in Home Assistant (device “HA-Pocket”): reloads the dashboard shown on the device, e.g. after changing it. Also works in panel mode and remotely.
 - **App fully available in English:** the log, the messages while flashing and all error messages are now in English too, unless the device is set to German. In Home Assistant, HA-Pocket follows the language set there.
 - **Home Assistant comes back by itself:** after several crashes in a row it no longer stays off. The app keeps trying every 5 to 30 minutes and tells you on the device. “Start” tries right away.
@@ -46,5 +71,3 @@
 - **Voice assistant with wake word (beta, off by default):** the device listens for “Hey Jarvis”, “Okay Nabu” or “Hey Mycroft” – the wake word is detected on the device itself, without internet. It then records your question, hands it to your voice assistant in Home Assistant and speaks the answer, with an animation on screen (built in, or a file of your own). Announcements from Home Assistant play on the device too. Settings under “HA-Pocket” → “Voice”.
 - **MQTT on the network:** the built-in MQTT server can be opened to other devices on your Wi-Fi, with user and password only.
 - New Zigbee networks start on channel 25 (less Wi-Fi interference); the app update now also works on Android 12 and older.
-
-Anleitung / guide: [deutsch](https://github.com/DrSilv/HA-Pocket/blob/main/docs/ANLEITUNG.md) · [English](https://github.com/DrSilv/HA-Pocket/blob/main/docs/GUIDE.en.md)
