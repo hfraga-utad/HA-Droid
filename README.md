@@ -136,7 +136,8 @@ Die ausführliche Anleitung mit allen Schritten und Stolpersteinen: **[docs/ANLE
 - **Nicht im Play Store.** Die Technik dahinter (ein Linux im App-Ordner) erlaubt Google dort
   nicht. Beim Installieren warnt Android deshalb vor einer „unbekannten App“.
 - **USB-Zigbee-Sticks** werden nicht unterstützt – dafür ist der ESP32-C6 da.
-- **Bluetooth-Geräte in Home Assistant** (Bluetooth-Integration) gehen noch nicht.
+- **Bluetooth-Geräte in Home Assistant:** Sensoren, die ihre Werte aussenden, gehen (Beta, standardmäßig aus);
+  Geräte, die eine Verbindung brauchen, nicht.
 - **Ein Handy ist kein Server:** Akku, Hitze und Hersteller-Stromsparfunktionen brauchen etwas
   Aufmerksamkeit – die Anleitung zeigt, worauf es ankommt.
 
