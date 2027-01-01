@@ -81,6 +81,8 @@ object Screen {
     fun standbyDate(ctx: Context): Boolean = prefs(ctx).getBoolean("standby_date", true)
     /** Größe der Standby-Schrift in % der automatischen Größe. */
     fun standbySize(ctx: Context): Int = prefs(ctx).getInt("standby_size", 100)
+    /** Helligkeit im Standby in %; 1 = kleinste Stufe (0 schaltet bei manchen Geräten ganz ab). */
+    fun standbyBrightness(ctx: Context): Int = prefs(ctx).getInt("standby_brightness", 1)
     fun standbyInfo(ctx: Context): List<String> =
         (prefs(ctx).getString("standby_info", "") ?: "").split('\n').filter { it.isNotBlank() }.take(3)
 
@@ -107,13 +109,14 @@ object Screen {
     fun timersChanged() { main.post { activity?.updateClock() } }
     fun inForeground(): Boolean = activity?.hasWindowFocus() == true
 
-    fun setStandbyConfig(ctx: Context, auto: Boolean?, afterMin: Int?, style: String?, date: Boolean? = null, size: Int? = null) {
+    fun setStandbyConfig(ctx: Context, auto: Boolean?, afterMin: Int?, style: String?, date: Boolean? = null, size: Int? = null, brightness: Int? = null) {
         prefs(ctx).edit().apply {
             auto?.let { putBoolean("standby_auto", it) }
             afterMin?.let { putInt("standby_after_min", it.coerceIn(1, 120)) }
             style?.let { if (it == "black" || it == "clock") putString("standby_style", it) }
             date?.let { putBoolean("standby_date", it) }
             size?.let { putInt("standby_size", it.coerceIn(50, 200)) }
+            brightness?.let { putInt("standby_brightness", it.coerceIn(1, 100)) }
         }.apply()
         main.post { activity?.standbyConfigChanged() }
     }

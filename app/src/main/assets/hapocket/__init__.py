@@ -49,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.25.4"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.25.5"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -894,16 +894,18 @@ async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveCo
 @websocket_api.websocket_command({
     vol.Required("type"): "hapocket/standby/size",
     vol.Optional("size"): vol.All(vol.Coerce(int), vol.Range(min=50, max=200)),
+    vol.Optional("brightness"): vol.All(vol.Coerce(int), vol.Range(min=1, max=100)),
 })
 @websocket_api.require_admin
 @websocket_api.async_response
 async def _ws_standby_size(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
-    """Größe der Uhr im Standby (% der automatischen Größe) lesen oder setzen."""
+    """Größe der Uhr (% der automatischen Größe) und Helligkeit (%) im Standby lesen oder setzen."""
     def view(body: dict) -> dict:
-        return {"size": body.get("standby_size") if isinstance(body, dict) else None}
+        body = body if isinstance(body, dict) else {}
+        return {"size": body.get("standby_size"), "brightness": body.get("standby_brightness")}
 
-    if "size" in msg:
-        await _mqtt_call(hass, connection, msg, "POST", "/standby/config", {"size": msg["size"]}, view=view)
+    if params := {k: msg[k] for k in ("size", "brightness") if k in msg}:
+        await _mqtt_call(hass, connection, msg, "POST", "/standby/config", params, view=view)
     else:
         await _mqtt_call(hass, connection, msg, "GET", "/status", view=view)
 

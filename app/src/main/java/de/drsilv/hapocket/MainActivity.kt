@@ -711,7 +711,7 @@ class MainActivity : Activity() {
         val lp = window.attributes
         val b = Screen.brightness(this)
         lp.screenBrightness = when {
-            Screen.standby && !wakeLit -> 0.01f // kleinste Stufe; 0 schaltet bei manchen Geräten ganz ab
+            Screen.standby && !wakeLit -> Screen.standbyBrightness(this) / 100f
             panel && b > 0 -> b / 255f
             else -> android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
