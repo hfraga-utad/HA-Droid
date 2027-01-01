@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from difflib import SequenceMatcher
+import re
 import unicodedata
 
 MIN_SCORE = 0.76
@@ -21,6 +22,11 @@ def plain(text: str) -> str:
     text = unicodedata.normalize("NFKD", text.casefold())
     keep = (c if c.isalnum() else " " for c in text if not unicodedata.combining(c))
     return " ".join("".join(keep).split())
+
+
+def tidy(text: str) -> str:
+    """„Quais são as notícias? tb“ → „Quais são as notícias?“: Bruchstücke nach dem Satzende sind Rauschen."""
+    return re.sub(r"(?<=\w{2})([.?!…]+)\s+[^\W\d]{1,3}[.?!,]?\s*$", r"\1", text.strip())
 
 
 def _sound(text: str) -> str:

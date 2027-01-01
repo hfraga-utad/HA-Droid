@@ -4,6 +4,12 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.138
+
+- **Questions about weather, holidays and news may be worded freely:** “What are the top news stories?” works as well as “What’s the news?”, in all seven languages.
+- Local voice: stray fragments that the recognition adds after the end of a sentence are dropped. They made Home Assistant misunderstand the whole question.
+- If a service is not set up yet, the answer now says where to turn it on, instead of “no device with that name”.
+
 ## 0.1.137
 
 - **Setup wizard with eight short steps:** services, devices, Zigbee, voice, battery, backup, wall panel and remote access. It starts by itself after the first setup. You can skip every step, finish at any time and pick it up again where you left off. To start it yourself: “Android settings” → “Overview” → “Setup wizard”.

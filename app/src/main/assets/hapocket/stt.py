@@ -17,7 +17,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import area_registry as ar, entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .correct import correct
+from .correct import correct, tidy
 from .entity import PocketEntity
 from .localvoice import STT_PARTS, LocalVoiceError
 
@@ -109,4 +109,4 @@ class LocalStt(PocketEntity, stt.SpeechToTextEntity):
             _LOGGER.warning("Lokale Spracherkennung (%s) fehlgeschlagen: %s", self._part, err)
             return stt.SpeechResult(None, stt.SpeechResultState.ERROR)
         names, protected = known_names(self.hass)
-        return stt.SpeechResult(correct(text, names, protected), stt.SpeechResultState.SUCCESS)
+        return stt.SpeechResult(correct(tidy(text), names, protected), stt.SpeechResultState.SUCCESS)

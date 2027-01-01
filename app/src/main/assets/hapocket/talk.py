@@ -1,7 +1,8 @@
 """Fragen nach Wetter, Feiertagen und Nachrichten, ganz ohne KI und in allen Sprachen der Seite (Sätze in talk_texts.py).
 
 Home Assistant kennt von sich aus nur das Wetter von jetzt, und in manchen Sprachen nur einen einzigen Satz dafür.
-Angemeldet wird nur, was unter „Verbindungen“ → „Dienste“ eingerichtet ist (services.py).
+Beantwortet wird, was unter „Verbindungen“ → „Dienste“ eingerichtet ist (services.py). Fehlt der Dienst, sagt die Antwort, wo man
+ihn einschaltet – außer es gibt eine KI, die solche Fragen selbst beantworten kann.
 """
 
 from __future__ import annotations
@@ -20,7 +21,8 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
 from .services import CONF_TALK, weather_entity
-from .talk_texts import SKY, TALK
+from .correct import plain
+from .talk_texts import DAYS, LOOSE, OFF, OFF_NAME, SKY, TALK
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -29,6 +31,7 @@ TOPICS = {
     "holiday": ("holiday_today", "holiday_tomorrow", "holiday_next"),
     "news": ("news",),
 }
+LOOSE_TOPICS = {"weather": ("rain", "sky", "forecast"), "holiday": ("holiday",), "news": ("news",)}
 # Gibt es für fast alle Länder und Sprachen, ohne Konto. Geholt wird nur auf Nachfrage.
 NEWS = "https://news.google.com/rss"
 HEADLINES = 5
@@ -48,6 +51,22 @@ def rains(day: dict) -> bool:
     return day.get("condition") in WET
 
 
+def classify(kind: str, text: str, language: str | None) -> str:
+    """Freier gesagte Frage (LOOSE): welche aus TOPICS ist gemeint?"""
+    today, tomorrow, following = DAYS.get((language or "").split("-")[0].lower(), DAYS["en"])
+    words = plain(text)
+    for early in ("esta manana", "por la manana", "heute morgen"):   # Vormittag, nicht der nächste Tag
+        words = words.replace(early, today)
+    if kind == "news":
+        return "news"
+    if kind == "holiday" and following in words:
+        return "holiday_next"
+    day = "tomorrow" if tomorrow in words else "today"
+    if kind in ("rain", "holiday"):
+        return f"{kind}_{day}"
+    return day if kind == "forecast" or day == "tomorrow" or today in words else "now"
+
+
 def _register(manager, sentences: list[str], answer) -> Callable[[], None]:
     try:
         return manager.register_trigger(sentences, answer)
@@ -59,12 +78,16 @@ def _register(manager, sentences: list[str], answer) -> Callable[[], None]:
 class Talk:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
-        self._topics: list[str] = []
+        self._on: set[str] = set()
+        self._topics: set[str] = set()
         self._off: list[Callable[[], None]] = []
 
     @callback
     def async_update(self, entry: ConfigEntry) -> None:
-        topics = [t for t in entry.options.get(CONF_TALK, []) if t in TOPICS]
+        self._on = {t for t in entry.options.get(CONF_TALK, []) if t in TOPICS}
+        other_ai = any(e.platform != "conversation" and e.domain == "conversation" and not e.disabled_by
+                       for e in er.async_get(self.hass).entities.values())
+        topics = self._on if other_ai else set(TOPICS)
         if topics == self._topics:
             return
         self.async_stop()
@@ -72,9 +95,12 @@ class Talk:
             from homeassistant.components.conversation import get_agent_manager
             manager = get_agent_manager(self.hass)
             for topic in topics:
+                kinds: dict[str, str] = {}   # Satz → Frage, freie Sätze → „~“ und ihre Art
                 for question in TOPICS[topic]:
-                    self._off.append(_register(
-                        manager, [s for texts in TALK.values() for s in texts[question]], self._answer(question)))
+                    kinds.update({s: question for texts in TALK.values() for s in texts[question]})
+                for kind in LOOSE_TOPICS[topic]:
+                    kinds.update({s: f"~{kind}" for texts in LOOSE.values() for s in texts[kind]})
+                self._off.append(_register(manager, list(kinds), self._answer(topic, kinds)))
             self._topics = topics
         except Exception:  # noqa: BLE001 – künftige Version von Home Assistant: ohne diese Sätze läuft alles andere weiter
             _LOGGER.exception("Fragen nach Wetter und Feiertagen nicht verfügbar")
@@ -83,16 +109,24 @@ class Talk:
     def async_stop(self) -> None:
         for off in self._off:
             off()
-        self._off, self._topics = [], []
+        self._off, self._topics = [], set()
 
-    def _answer(self, question: str):
-        async def answer(user_input, _result) -> str:
-            t = _texts(user_input.language or self.hass.config.language)
+    def _answer(self, topic: str, kinds: dict[str, str]):
+        async def answer(user_input, result) -> str:
+            language = user_input.language or self.hass.config.language
+            t, base = _texts(language), (language or "").split("-")[0].lower()
+            if topic not in self._on:
+                names = OFF_NAME.get(base, OFF_NAME["en"])
+                return OFF.get(base, OFF["en"]).format(s=names[list(TOPICS).index(topic)])
+            sentence = getattr(getattr(result, "intent_sentence", None), "text", None)
+            question = kinds.get(sentence) or f"~{LOOSE_TOPICS[topic][0]}"
+            if question.startswith("~"):
+                question = classify(question[1:], user_input.text, language)
             try:
                 if question == "news":
-                    return await self._news(t, user_input.language or self.hass.config.language)
+                    return await self._news(t, language)
                 if question.startswith("holiday"):
-                    return await self._holiday(t, question, user_input.language)
+                    return await self._holiday(t, question, language)
                 return await self._weather(t, question)
             except (ClientError, TimeoutError) as err:   # kein Internet
                 _LOGGER.warning("Keine Antwort auf %s: %s", question, err)

@@ -113,3 +113,74 @@ TALK = {
         "yes_hol": "Ja, {d} is {n}.", "no_hol": "Nee, {d} is geen feestdag.", "next_hol": "De volgende feestdag is {n}, op {date}.", "no_cal": "Ik vind geen feestdagenkalender.",
     },
 }
+
+# Dieselben Fragen, freier gesagt: {a} und {b} stehen für beliebige Wörter („Quais são as principais notícias? tb“).
+# Ob es um heute, morgen oder den nächsten Feiertag geht, sagen dann die Wörter in DAYS. Der Anfang ist meist ein Fragewort,
+# damit „schalte die Nachrichten ein“ nicht hier landet.
+LOOSE = {
+    "de": {
+        "news": ["(was|welche|sag|lies|erzähl|gib) [{a}] (Nachrichten|Schlagzeilen) [{b}]"],
+        "rain": ["[{a}] (regnet es|regnen|Regenschirm) [{b}]"],
+        "sky": ["(wie|was|sag) [{a}] Wetter [{b}]"], "forecast": ["[{a}] (Wetterbericht|Wettervorhersage) [{b}]"],
+        "holiday": ["(ist|wann|was|welcher) [{a}] Feiertag [{b}]"],
+    },
+    "en": {
+        "news": ["(what|what's|whats|which|tell|read|give) [{a}] (news|headlines) [{b}]"],
+        "rain": ["(will|is|does|do|should) [{a}] (rain|raining|umbrella) [{b}]"],
+        "sky": ["(what|what's|whats|how|how's|hows|tell) [{a}] weather [{b}]"], "forecast": ["(what|what's|whats|tell|give) [{a}] forecast [{b}]"],
+        "holiday": ["(is|when|when's|what|what's) [{a}] holiday [{b}]"],
+    },
+    "pt": {
+        "news": ["(quais|qual|que|diz|diz-me|diga|diga-me|lê|lê-me|dá|dá-me|conta|conta-me|mostra) [{a}] (notícias|manchetes|cabeçalhos) [{b}]"],
+        "rain": ["[{a}] (vai chover|está a chover|guarda-chuva|chapéu de chuva) [{b}]"],
+        "sky": ["[{a}] como {m} o tempo [{b}]", "[{a}] que tempo (faz|está|vai) [{b}]", "[{a}] como {m} a meteorologia [{b}]"],
+        "forecast": ["[{a}] previsão [{b}]"],
+        "holiday": ["[{a}] feriado [{b}]"],
+    },
+    "es": {
+        "news": ["(cuáles|cuales|qué|que|dime|lee|léeme|dame|cuéntame) [{a}] (noticias|titulares) [{b}]"],
+        "rain": ["[{a}] (va a llover|lloverá|está lloviendo|paraguas) [{b}]"],
+        "sky": ["[{a}] (qué|que) tiempo (hace|hará|va) [{b}]", "[{a}] (cómo|como) {m} el tiempo [{b}]"], "forecast": ["[{a}] (pronóstico|previsión) [{b}]"],
+        "holiday": ["[{a}] (festivo|feriado) [{b}]"],
+    },
+    "fr": {
+        "news": ["(quelles|quels|donne|donne-moi|dis|dis-moi|lis|lis-moi) [{a}] (nouvelles|actualités|infos|titres) [{b}]"],
+        "rain": ["[{a}] (pleuvoir|pleut-il|pleut|parapluie) [{b}]"],
+        "sky": ["[{a}] quel temps (fait|fait-il|fera|fera-t-il|il|va|va-t-il) [{b}]"], "forecast": ["[{a}] météo [{b}]"],
+        "holiday": ["[{a}] férié [{b}]"],
+    },
+    "it": {
+        "news": ["(quali|che|dimmi|leggi|leggimi|dammi|raccontami) [{a}] (notizie|titoli) [{b}]"],
+        "rain": ["[{a}] (pioverà|piove|piovere|ombrello) [{b}]"],
+        "sky": ["[{a}] che tempo (fa|farà|c'è) [{b}]", "[{a}] (com'è|come) [{m}] il tempo [{b}]"], "forecast": ["[{a}] previsioni [{b}]"],
+        "holiday": ["[{a}] (festa|festivo|festività) [{b}]"],
+    },
+    "nl": {
+        "news": ["(wat|geef|lees|vertel) [{a}] (nieuws|koppen|nieuwskoppen) [{b}]"],
+        "rain": ["[{a}] (regenen|regent het|paraplu) [{b}]"],
+        "sky": ["(hoe|wat) [{a}] het weer [{b}]", "wat voor weer [{b}]"], "forecast": ["[{a}] (weersverwachting|weerbericht) [{b}]"],
+        "holiday": ["[{a}] feestdag [{b}]"],
+    },
+}
+
+# ohne Akzente und klein: (heute, morgen, nächster)
+DAYS = {
+    "de": ("heute", "morgen", "nachste"), "en": ("today", "tomorrow", "next"), "pt": ("hoje", "amanha", "proximo"), "es": ("hoy", "manana", "proximo"),
+    "fr": ("aujourd", "demain", "prochain"), "it": ("oggi", "domani", "prossim"), "nl": ("vandaag", "morgen", "volgende"),
+}
+
+# Gefragt, aber noch nicht eingerichtet
+OFF = {
+    "de": "Das ist noch nicht eingerichtet. Öffne die Android-Einstellungen, dann Verbindungen, und wähle den Dienst {s}.",
+    "en": "This is not set up yet. Open Android settings, then Connections, and choose the service {s}.",
+    "pt": "Isto ainda não está ligado. Abre as Configurações Android, depois Conexões, e liga o serviço {s}.",
+    "es": "Esto aún no está activado. Abre la configuración de Android, luego Conexiones, y activa el servicio {s}.",
+    "fr": "Ce n’est pas encore activé. Ouvrez les paramètres Android, puis Connexions, et activez le service {s}.",
+    "it": "Questo non è ancora attivo. Apri le impostazioni Android, poi Connessioni, e attiva il servizio {s}.",
+    "nl": "Dit is nog niet ingesteld. Open de Android-instellingen, dan Verbindingen, en kies de dienst {s}.",
+}
+OFF_NAME = {   # wie auf der Seite (svcList in panel.js)
+    "de": ("Wetter fragen", "Feiertage", "Nachrichten"), "en": ("Ask about the weather", "Public holidays", "News"), "pt": ("Perguntar pelo tempo", "Feriados", "Notícias"),
+    "es": ("Preguntar por el tiempo", "Festivos", "Noticias"), "fr": ("Demander la météo", "Jours fériés", "Actualités"), "it": ("Chiedere il tempo", "Festività", "Notizie"),
+    "nl": ("Naar het weer vragen", "Feestdagen", "Nieuws"),
+}
