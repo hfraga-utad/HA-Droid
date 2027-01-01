@@ -753,3 +753,9 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - The Voice tab was cut off at 360 dp: a grid without columns grows with its widest child. `main` and `.page` now use
   `minmax(0,1fr)`. Sections of the Voice tab fold (`.fold`, `_fold()`), on narrow screens the tabs scroll in one line.
 - App buttons: two rows of four below 600 dp. **Always check pages at 360 and 320 px and with 1.3× text**, not only at 412.
+
+## 2027-01-01 – openWakeWord did not start on a device (0.1.108)
+- The Java `Interpreter` allocates tensors **in its constructor**. The shared mel model has the default input [1, 1], so it failed there
+  (“BytesRequired number of elements overflowed”) before `resizeInput()` could run. `OpenWakeWord.withInputShape()` now writes the
+  size into the model bytes first. Python interpreters allocate later, so tests in Python alone do not show this.
+- Checked on a PC only. A downloaded word with the same name as a built-in one (e.g. “Alexa”) replaces the built-in one.

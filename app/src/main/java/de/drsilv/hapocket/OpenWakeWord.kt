@@ -11,7 +11,7 @@ import java.nio.ByteOrder
  * Die ersten beiden sind für alle Weckwörter gleich und liegen in /config/hapocket/wakeword/openwakeword (wakewords.py).
  */
 class OpenWakeWord(mel: ByteArray, embedding: ByteArray, wake: ByteArray) : AutoCloseable {
-    private val melNet = net(mel).apply { resizeInput(0, intArrayOf(1, CONTEXT + CHUNK)) }
+    private val melNet = net(withInputShape(mel, 1, CONTEXT + CHUNK))
     private val embNet = net(embedding).apply { resizeInput(0, intArrayOf(1, MEL_ROWS, MEL_BANDS, 1)) }
     private val wakeNet = net(wake)
     private val history: Int
@@ -96,6 +96,28 @@ class OpenWakeWord(mel: ByteArray, embedding: ByteArray, wake: ByteArray) : Auto
         private fun direct(bytes: Int) = ByteBuffer.allocateDirect(bytes).order(ByteOrder.nativeOrder())
         private fun net(model: ByteArray) =
             Interpreter(direct(model.size).apply { put(model); rewind() }, Interpreter.Options().setNumThreads(1))
+
+        /**
+         * Trägt die Eingabegröße direkt in die Modell-Datei ein (FlatBuffer: subgraphs[0].tensors[inputs[0]].shape).
+         * Das Mel-Modell steht ab Werk auf [1, 1], und der Interpreter reserviert schon beim Anlegen den Speicher dafür:
+         * „BytesRequired number of elements overflowed“. resizeInput() käme also zu spät.
+         */
+        internal fun withInputShape(model: ByteArray, vararg shape: Int): ByteArray {
+            val out = model.copyOf()
+            val b = ByteBuffer.wrap(out).order(ByteOrder.LITTLE_ENDIAN)
+            fun ref(pos: Int) = pos + b.getInt(pos)
+            fun field(table: Int, index: Int): Int {
+                val vtable = table - b.getInt(table)
+                return table + b.getShort(vtable + 4 + 2 * index)
+            }
+            fun item(vector: Int, index: Int) = vector + 4 + 4 * index
+            val graph = ref(item(ref(field(ref(0), 2)), 0))
+            val input = b.getInt(item(ref(field(graph, 1)), 0))
+            val dims = ref(field(ref(item(ref(field(graph, 0)), input)), 0))
+            require(b.getInt(dims) == shape.size) { tr("Dieses openWakeWord-Modell passt nicht", "This openWakeWord model does not fit") }
+            shape.forEachIndexed { i, n -> b.putInt(item(dims, i), n) }
+            return out
+        }
 
         /** Erwartet das Modell openWakeWord-Merkmale (statt der 40 von microWakeWord)? */
         fun fits(shape: IntArray) = shape.size == 3 && shape[2] == FEATURES

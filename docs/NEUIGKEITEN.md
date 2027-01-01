@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows only the section of its own version (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.108
+
+- **Fixed:** downloaded wake words in the openWakeWord format (the one Dicio uses, e.g. “Alexa”) stopped with “BytesRequired number of elements overflowed” and never listened. No need to download them again.
+
 ## 0.1.107
 
 - **Fits small phones:** the Voice tab was wider than the screen and cut off. Its sections now fold, the tabs take one line, and the app's buttons are in two rows with readable labels.
