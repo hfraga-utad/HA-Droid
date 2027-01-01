@@ -378,12 +378,19 @@ class HaService : Service() {
                 }
                 // Nach einem abgebrochenen Update fehlt die Markierung – dann erst fertig einrichten
                 if (!inst.isInstalled()) { AppLog.i(tr("Einrichtung wird fortgesetzt", "Continuing the setup")); installWithRetry(inst); proot.writeHelperScripts() }
-                AppLog.setStatus(tr("Home Assistant startet…", "Home Assistant is starting…"))
+                // Backup wiederherstellen: Home Assistant ersetzt beim Start alles in /config. Zigbee2MQTT darf dann nicht laufen, es
+                // schriebe sonst seinen alten Stand darüber. Danach passen Erweiterung und Kennwort aus dem Backup nicht mehr zur App.
+                val restoring = java.io.File(paths.config, ".HA_RESTORE").exists()
+                if (restoring) stopGuests()
+                IntegrationInstaller.install(applicationContext, paths)
+                api?.keepToken()
+                AppLog.setStatus(if (restoring) tr("Backup wird wiederhergestellt…", "Restoring the backup…") else tr("Home Assistant startet…", "Home Assistant is starting…"))
                 val started = System.currentTimeMillis()
                 val code = try { runHa(proot) } catch (e: java.io.InterruptedIOException) { throw e } catch (e: java.io.IOException) {
                     if (!stopping) AppLog.e(tr("Home Assistant ließ sich nicht starten", "Home Assistant could not be started"), e)
                     -1
                 }
+                if (restoring) startGuests()
                 if (stopping) break
                 if (updateRequested) continue
                 if (paused) { AppLog.i(tr("Home Assistant beendet (Code $code), warte auf die Installation der neuen App-Version", "Home Assistant exited (code $code), waiting for the new app version to be installed")); continue }

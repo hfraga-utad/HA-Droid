@@ -13,6 +13,7 @@ import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.media.ToneGenerator
+import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.PowerManager
@@ -50,6 +51,30 @@ object Clock {
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     /** "alarm" = Weckton des Geräts, "beep" = Piepen */
     fun sound(ctx: Context): String = prefs(ctx).getString("clock_sound", "alarm") ?: "alarm"
+    /** Gewählter Ton (Adresse aus [tones]); leer = der Weckton, der in Android eingestellt ist */
+    fun tone(ctx: Context): String = prefs(ctx).getString("clock_tone", "") ?: ""
+    /** Nur Töne aus der Liste annehmen, nie beliebige Dateien. */
+    fun setTone(ctx: Context, uri: String) {
+        if (uri.isEmpty() || TONE_TYPES.any { (type, _) -> list(ctx, type).any { it.first == uri } }) prefs(ctx).edit().putString("clock_tone", uri).apply()
+    }
+
+    private val TONE_TYPES = listOf(RingtoneManager.TYPE_ALARM to "alarm", RingtoneManager.TYPE_RINGTONE to "ringtone")
+
+    /** Töne dieses Geräts: Adresse und Name, nach Namen sortiert */
+    private fun list(ctx: Context, type: Int): List<Pair<String, String>> = try {
+        val m = RingtoneManager(ctx.applicationContext).apply { setType(type) }
+        m.cursor.use { c ->
+            generateSequence { if (c.moveToNext()) m.getRingtoneUri(c.position).toString() to (c.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: "?") else null }
+                .distinctBy { it.first }.sortedBy { it.second.lowercase() }.toList()
+        }
+    } catch (e: Exception) { AppLog.e(tr("Klingeln: Töne des Geräts nicht lesbar", "Ringing: cannot read the tones of this device"), e); emptyList() }
+
+    fun tones(ctx: Context): JSONObject {
+        val arr = JSONArray()
+        for ((type, kind) in TONE_TYPES) for ((uri, title) in list(ctx, type)) arr.put(JSONObject().put("uri", uri).put("title", title).put("kind", kind))
+        return JSONObject().put("tones", arr).put("tone", tone(ctx))
+    }
+
     /** Sekunden bis zur vollen Lautstärke; 0 = sofort laut */
     fun ramp(ctx: Context): Int = prefs(ctx).getInt("clock_ramp", 30)
     /** Lautstärke 10–100 % des Wecker-Kanals */
@@ -241,22 +266,29 @@ object Clock {
         val start = System.currentTimeMillis()
         fun level(): Float = if (rampMs <= 0) 1f else (0.06f + 0.94f * ((System.currentTimeMillis() - start).toFloat() / rampMs)).coerceAtMost(1f)
         if (heat || sound(app) == "alarm") {
-            try {
-                val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-                    ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val default = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            // Gibt es den gewählten Ton nicht mehr, klingelt der Weckton des Geräts; geht auch der nicht, piept es
+            val sources = if (heat) listOf(null) else listOfNotNull(tone(app).takeIf { it.isNotEmpty() }?.let { Uri.parse(it) }, default)
+            for (uri in sources) {
                 val mp = MediaPlayer()
-                mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                // Hitzealarm: eigene Sirene (dieselbe wie auf den Lautsprechern) – Wecktöne sind oft zu sanft
-                if (heat) app.assets.openFd(SIREN).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
-                else mp.setDataSource(app, uri)
-                mp.isLooping = true
-                mp.setVolume(level(), level())
-                mp.prepare(); mp.start()
-                player = mp
-            } catch (e: Exception) {
-                AppLog.e(tr("Klingeln: Weckton lässt sich nicht abspielen – piepe stattdessen", "Ringing: alarm sound cannot be played – beeping instead"), e)
+                try {
+                    mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                    // Hitzealarm: eigene Sirene (dieselbe wie auf den Lautsprechern) – Wecktöne sind oft zu sanft
+                    if (uri == null) app.assets.openFd(SIREN).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                    else mp.setDataSource(app, uri)
+                    mp.isLooping = true
+                    mp.setVolume(level(), level())
+                    mp.prepare(); mp.start()
+                    player = mp
+                    break
+                } catch (e: Exception) {
+                    try { mp.release() } catch (_: Exception) {}
+                    AppLog.e(if (uri != null && uri != sources.last()) tr("Klingeln: Der gewählte Ton lässt sich nicht abspielen – nehme den Weckton des Geräts", "Ringing: the chosen tone cannot be played – using the alarm tone of this device")
+                        else tr("Klingeln: Weckton lässt sich nicht abspielen – piepe stattdessen", "Ringing: alarm sound cannot be played – beeping instead"), e)
+                }
             }
         }
         val tick = object : Runnable {
@@ -382,7 +414,7 @@ object Clock {
             .put("alarms", JSONArray().also { a -> alarms(ctx).forEach { a.put(it.json()) } })
             .put("next_alarm", n?.let { it.first / 1000 } ?: JSONObject.NULL)
             .put("snooze_until", prefs(ctx).getLong("clock_snooze_at", 0).takeIf { it > System.currentTimeMillis() }?.let { it / 1000 } ?: JSONObject.NULL)
-            .put("sound", sound(ctx)).put("ramp", ramp(ctx)).put("volume", volume(ctx)).put("snooze", snoozeMin(ctx))
+            .put("sound", sound(ctx)).put("tone", tone(ctx)).put("ramp", ramp(ctx)).put("volume", volume(ctx)).put("snooze", snoozeMin(ctx))
             .put("timer_sound", timerSound(ctx)).put("timer_show", timerShow(ctx))
     }
 }

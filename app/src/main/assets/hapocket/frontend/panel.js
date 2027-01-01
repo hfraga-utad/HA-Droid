@@ -30,7 +30,7 @@ async function loadLang(l) {
 
 const TEXT = {
   de: {
-    tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", battery: "Akku", backup: "Backup", remote: "Fernzugriff", system: "Erweitert" }, tools: "Werkzeuge",
+    tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Verbindungen", battery: "Akku", backup: "Backup", remote: "Fernzugriff", system: "Erweitert" }, tools: "Werkzeuge",
     open: "Öffnen", view: "Ansehen", noUpd: "Alles ist aktuell.", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
     idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Vollbild.", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
     parts: "Hören, Antworten und Sprechen einzeln wählen", partsHint: "In Home Assistant unter Einstellungen → Sprachassistenten den Assistenten „{n}“ antippen.",
@@ -94,6 +94,7 @@ const TEXT = {
     cAdd: "Wecker hinzufügen", cNone: "Noch kein Wecker.", cLabel: "Name (optional)", cNext: "Nächster Wecker", cNoNext: "keiner geplant",
     cDays: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"], cOnce: "einmalig",
     cRing: "Klingeln", cSound: "Ton", cSoundAlarm: "Weckton", cSoundBeep: "Piepen",
+    cTone: "Melodie", cToneHint: "Die Töne dieses Geräts. Mit „Testen“ anhören.", cToneDef: "Wie in Android eingestellt", cToneAlarm: "Wecktöne", cToneRing: "Klingeltöne",
     cRamp: "Langsam lauter werden", cRampHint: "Startet leise und wird in dieser Zeit voll laut.", cRampOff: "sofort laut",
     cVol: "Lautstärke", cSnooze: "Schlummern (Minuten)",
     cTest: "Probe (8 s)", cStop: "Klingeln stoppen", cRinging: "Klingelt gerade: {t}", cSnoozeUntil: "Schlummert bis {t}",
@@ -165,6 +166,7 @@ const TEXT = {
     wearStd: "(Standard)", wearQuiet: "Harmlose Meldungen ausblenden", wearQuietHint: "Meldungen, die ohne Root unter Android immer kommen und nichts bedeuten.",
     wearHidden: (n) => `${n} ausgeblendet seit dem Start`,
     wearStates: { warte: "wird gleich übernommen", aktiv: "aktiv", yaml: "in configuration.yaml festgelegt – bleibt so", nicht_moeglich: "bei dieser Home-Assistant-Version nicht möglich" },
+    resGo: "Wiederherstellen", resHint: "Ersetzt alle Einstellungen durch die aus dem Backup. Vorher wird der jetzige Stand gesichert. Danach meldest du dich mit dem Benutzer aus dem Backup an.", resNone: "Noch kein Backup da.", resFile: "Datei hinzufügen …", resAsk: "Backup vom {d} wiederherstellen? Die jetzigen Einstellungen werden ersetzt und Home Assistant startet neu. Das dauert ein paar Minuten.", resKey: "Dieses Backup ist verschlüsselt. Verschlüsselungs-Schlüssel:", resBadKey: "Der Schlüssel passt nicht zu diesem Backup", resRun: "Wird wiederhergestellt … Home Assistant startet gleich neu", resAdded: "Hinzugefügt – jetzt in der Liste antippen", resNewer: "braucht Home Assistant {v}",
     bak: "Backup", bakHint: "Sichert Einstellungen, Automationen und Verlauf. HA-Droid macht vor jedem Home-Assistant-Update automatisch eins.",
     bakNow: "Backup jetzt", bakRunning: "Backup läuft …", bakDone: "Backup fertig", bakLast: "Letztes Backup", bakNever: "noch keins",
     
@@ -192,7 +194,7 @@ const TEXT = {
     remSafe: "Aus dem Tailnet erreichbar ist nur Home Assistant (mit Anmeldung). MQTT, Zigbee2MQTT und ESPHome bleiben gesperrt.",
   },
   en: {
-    tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Devices", battery: "Battery", backup: "Backup", remote: "Remote access", system: "Advanced" }, tools: "Tools",
+    tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Connections", battery: "Battery", backup: "Backup", remote: "Remote access", system: "Advanced" }, tools: "Tools",
     open: "Open", view: "View", noUpd: "Everything is up to date.", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
     idle: "When nobody touches it", idleHint: "Applies in full screen.", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
     parts: "Choose listening, answering and speaking separately", partsHint: "In Home Assistant under Settings → Voice assistants, tap the “{n}” assistant.",
@@ -256,6 +258,7 @@ const TEXT = {
     cAdd: "Add alarm", cNone: "No alarm yet.", cLabel: "Name (optional)", cNext: "Next alarm", cNoNext: "none planned",
     cDays: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], cOnce: "once",
     cRing: "Ringing", cSound: "Sound", cSoundAlarm: "Alarm tone", cSoundBeep: "Beeps",
+    cTone: "Melody", cToneHint: "The tones of this device. Use the test button to listen.", cToneDef: "As set in Android", cToneAlarm: "Alarm tones", cToneRing: "Ringtones",
     cRamp: "Get louder slowly", cRampHint: "Starts quietly and reaches full volume within this time.", cRampOff: "full volume",
     cVol: "Volume", cSnooze: "Snooze (minutes)",
     cTest: "Try (8 s)", cStop: "Stop ringing", cRinging: "Ringing now: {t}", cSnoozeUntil: "Snoozing until {t}",
@@ -327,6 +330,7 @@ const TEXT = {
     wearStd: "(default)", wearQuiet: "Hide harmless messages", wearQuietHint: "Messages that always appear on Android without root and mean nothing.",
     wearHidden: (n) => `${n} hidden since start`,
     wearStates: { warte: "applied shortly", aktiv: "active", yaml: "set in configuration.yaml – left as is", nicht_moeglich: "not possible with this Home Assistant version" },
+    resGo: "Restore", resHint: "Replaces all settings with the ones from the backup. The current state is saved first. Afterwards you sign in with the user from the backup.", resNone: "No backup yet.", resFile: "Add file …", resAsk: "Restore the backup from {d}? The current settings are replaced and Home Assistant restarts. This takes a few minutes.", resKey: "This backup is encrypted. Encryption key:", resBadKey: "The key does not match this backup", resRun: "Restoring … Home Assistant restarts in a moment", resAdded: "Added – now tap it in the list", resNewer: "needs Home Assistant {v}",
     bak: "Backup", bakHint: "Saves settings, automations and history. HA-Droid makes one automatically before every Home Assistant update.",
     bakNow: "Back up now", bakRunning: "Backing up …", bakDone: "Backup done", bakLast: "Last backup", bakNever: "none yet",
     
@@ -673,6 +677,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row first"><span>${t.cSound}</span><div class="choice">
               <label><input type="radio" name="c-sound" value="alarm"><span>${t.cSoundAlarm}</span></label>
               <label><input type="radio" name="c-sound" value="beep"><span>${t.cSoundBeep}</span></label></div></div>
+            <div class="row" id="c-tone-row"><label for="c-tone">${t.cTone}<br><small>${t.cToneHint}</small></label><select id="c-tone" style="max-width:min(200px,45vw)" disabled></select></div>
             <div class="row"><span>${t.cRamp}<small>${t.cRampHint}</small></span><div class="choice">
               ${[0, 15, 30, 60, 120].map((v) => `<label><input type="radio" name="c-ramp" value="${v}"><span>${v ? v + " s" : t.cRampOff}</span></label>`).join("")}</div></div>
             <div class="row"><label for="c-vol">${t.cVol} <span id="c-vol-v"></span></label><input type="range" id="c-vol" min="10" max="100" step="5"></div>
@@ -770,6 +775,11 @@ class HaPocketPanel extends HTMLElement {
             <p class="bad" id="b-warn" hidden>${t.bakWarn}</p>
             <p class="hint" id="b-ok" hidden>${t.bakOk}</p>
             <div class="row"><span></span><button class="act" id="b-now">${t.bakNow}</button></div>
+            <div class="part">
+            <h3><ha-icon icon="mdi:history"></ha-icon>${t.resGo}</h3><p class="hint">${t.resHint}</p>
+            <div id="b-list"></div>
+            <div class="row"><span></span><button class="act ghost" id="b-file">${t.resFile}</button><input type="file" id="b-pick" accept=".tar,application/x-tar" hidden></div>
+            </div>
             <div class="part">
             <h3><ha-icon icon="mdi:cloud-upload"></ha-icon>${t.bakCloud}</h3><p class="hint">${t.bakCloudHint}</p>
             <div class="row first"><span></span><span><button class="act" id="b-od">${t.bakOneDrive}</button> <button class="act ghost" id="b-set">${t.bakSettings}</button></span></div>
@@ -896,6 +906,8 @@ class HaPocketPanel extends HTMLElement {
     this._$("#e-on").addEventListener("change", (e) => this._espCall({ type: "hapocket/esphome/set", on: e.target.checked }));
     this._all('input[name="wrc"]').forEach((r) => r.addEventListener("change", () => this._wearCall({ type: "hapocket/wear/set", commit: Number(r.value) })));
     this._$("#wr-quiet").addEventListener("change", (e) => this._wearCall({ type: "hapocket/wear/set", quiet: e.target.checked }));
+    this._$("#b-file").addEventListener("click", () => this._$("#b-pick").click());
+    this._$("#b-pick").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) this._resUpload(f); });
     this._$("#b-now").addEventListener("click", () => this._bakNow());
     this._$("#b-od").addEventListener("click", () => this._go("/config/integrations/dashboard/add?domain=onedrive"));
     this._$("#b-set").addEventListener("click", () => this._go("/config/backup/settings"));
@@ -963,6 +975,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#mo-wake").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", wake: e.target.checked }));
     this._all("input[name=mo-sens]").forEach((r) => r.addEventListener("change", () => this._motionCall({ type: "hapocket/motion/set", sensitivity: parseInt(r.value, 10) })));
     this._all("input[name=c-sound]").forEach((r) => r.addEventListener("change", () => this._clockCall({ type: "hapocket/clock/set", sound: r.value })));
+    this._$("#c-tone").addEventListener("change", (e) => this._clockCall({ type: "hapocket/clock/set", tone: e.target.value }));
     this._all("input[name=c-ramp]").forEach((r) => r.addEventListener("change", () => this._clockCall({ type: "hapocket/clock/set", ramp: parseInt(r.value, 10) })));
     this._$("#c-vol").addEventListener("input", (e) => { this._$("#c-vol-v").textContent = e.target.value + " %"; });
     this._$("#c-vol").addEventListener("change", (e) => this._clockCall({ type: "hapocket/clock/set", volume: parseInt(e.target.value, 10) }));
@@ -1014,7 +1027,7 @@ class HaPocketPanel extends HTMLElement {
       this._clockPoll = every(4000, () => this._espCall({ type: "hapocket/esphome/get" }, true));
     }
     if (tab === "battery") this._guardLoad();
-    if (tab === "backup") this._bakCall(true);
+    if (tab === "backup") { this._bakCall(true); this._resLoad(); }
     if (tab === "system") this._wearCall({ type: "hapocket/wear/get" }, true);
     if (tab === "remote") this._clockPoll = every(3000, () => this._remCall({ type: "hapocket/remote/get" }, true));
     if (tab === "voice") this._wakeLoad();
@@ -1083,6 +1096,8 @@ class HaPocketPanel extends HTMLElement {
     this._$("#c-stop").hidden = !st.ringing;
     const set = (name, v) => this._all(`input[name=${name}]`).forEach((r) => { r.checked = r.value === String(v); });
     set("c-sound", st.sound); set("c-ramp", st.ramp);
+    this._$("#c-tone-row").hidden = st.sound !== "alarm" || st.tone === undefined;
+    if (st.tone !== undefined) this._toneRender(st.tone);
     const vol = this._$("#c-vol");
     if (this.shadowRoot.activeElement !== vol) { vol.value = st.volume; this._$("#c-vol-v").textContent = st.volume + " %"; }
     const sn = this._$("#c-snooze"); if (this.shadowRoot.activeElement !== sn) sn.value = st.snooze;
@@ -1101,6 +1116,26 @@ class HaPocketPanel extends HTMLElement {
     }
     // Wecker nur neu zeichnen, wenn gerade nichts bearbeitet wird
     if (!this._alarmEditing) { this._alarms = (st.alarms || []).map((a) => ({ ...a })); this._clockRenderAlarms(); }
+  }
+
+  /** Töne des Geräts: einmal je Besuch holen, dann nur noch die Auswahl setzen */
+  async _toneRender(tone) {
+    const t = this._t, sel = this._$("#c-tone");
+    this._tone = tone;
+    if (!this._tones) {
+      this._tones = this._hass.callWS({ type: "hapocket/clock/tones" }).then((r) => {
+        const group = (label, kind) => {
+          const g = Object.assign(document.createElement("optgroup"), { label });
+          g.append(...r.tones.filter((x) => x.kind === kind).map((x) => new Option(x.title, x.uri)));
+          return g.children.length ? [g] : [];
+        };
+        sel.replaceChildren(new Option(t.cToneDef, ""), ...group(t.cToneAlarm, "alarm"), ...group(t.cToneRing, "ringtone"));
+        sel.disabled = false;
+      }).catch(() => { this._tones = null; });
+    }
+    await this._tones;
+    if (this.shadowRoot.activeElement !== sel) sel.value = this._tone;
+    if (sel.selectedIndex < 0) sel.value = "";   // Ton gibt es nicht mehr: dann klingelt der Weckton des Geräts
   }
 
   _clockRenderAlarms() {
@@ -2129,6 +2164,57 @@ class HaPocketPanel extends HTMLElement {
     catch (err) { this._toast(err?.message || this._t.failed); }
     b.disabled = false; b.textContent = this._t.bakNow;
     this._bakRender();
+    this._resLoad();
+  }
+
+  // --- Wiederherstellen ----------------------------------------------------------------------------------
+  async _resLoad() {
+    let list;
+    try { list = (await this._hass.callWS({ type: "hapocket/backup/list" })).backups; } catch (e) { return; }
+    const t = this._t, box = this._$("#b-list");
+    box.textContent = list.length ? "" : t.resNone;
+    list.forEach((b, i) => {
+      const when = new Date(b.date).toLocaleString(this._hass?.language || undefined, { dateStyle: "medium", timeStyle: "short" });
+      const row = Object.assign(document.createElement("div"), { className: "row" + (i ? "" : " first") });
+      const text = Object.assign(document.createElement("span"), { textContent: when });
+      text.append(Object.assign(document.createElement("small"), { textContent: `${b.name} · ${Math.max(1, Math.round(b.size / 1e6))} MB${b.newer ? ` · ${t.resNewer.replace("{v}", b.version)}` : ""}` }));
+      const go = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.resGo, disabled: b.newer });
+      go.addEventListener("click", () => this._resStart(b, when));
+      row.append(text, go); box.append(row);
+    });
+  }
+
+  async _resStart(b, when) {
+    const t = this._t;
+    if (this._restoring || !window.confirm(t.resAsk.replace("{d}", when))) return;
+    this._restoring = true;
+    const buttons = this._all("#b-list button"); buttons.forEach((x) => (x.disabled = true));
+    try {
+      let password;
+      for (;;) {
+        this._toast(t.resRun);
+        const r = await this._hass.callWS({ type: "hapocket/backup/restore", backup_id: b.id, agent_id: b.agent, ...(password ? { password } : {}) });
+        if (r.ok) break;
+        password = (window.prompt(password ? `${t.resBadKey}. ${t.resKey}` : t.resKey) || "").trim();
+        if (!password) break;
+      }
+    } catch (err) { if (err?.message) this._toast(err.message); /* ohne Text: Home Assistant startet gerade neu */ }
+    this._restoring = false;
+    this._resLoad();
+  }
+
+  async _resUpload(file) {
+    const t = this._t, b = this._$("#b-file");
+    b.disabled = true; this._toast(t.animUploading);
+    try {
+      const body = new FormData();
+      body.append("file", file, file.name);
+      const resp = await this._hass.fetchWithAuth("/api/backup/upload?agent_id=backup.local", { method: "POST", body });
+      if (!resp.ok) throw new Error((await resp.text()) || `HTTP ${resp.status}`);
+      await this._resLoad(); this._bakCall(true);
+      this._toast(t.resAdded);
+    } catch (err) { this._toast(err?.message || t.failed); }
+    b.disabled = false;
   }
 
   _bakRender() {

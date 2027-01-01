@@ -84,7 +84,7 @@ Without these two switches the system stops the app after a while.
 
 1. Plug the **ESP32-C6 into the phone or tablet with USB-C**. Android asks whether HA-Droid may
    access the USB device → **allow**.
-2. In Home Assistant open **“Android settings” → “Devices” → “Flash radio”** (or “Advanced” → “Flash Zigbee radio”) → **“Flash”**.
+2. In Home Assistant open **“Android settings” → “Connections” → “Flash radio”** (or “Advanced” → “Flash Zigbee radio”) → **“Flash”**.
 3. After about **12 seconds** the log reports that the flash was verified and succeeded.
 4. **Unplug** the ESP and power it from any **USB charger**. Put it where your Zigbee devices are
    within reach – it only has to stay within Bluetooth range of the phone.
@@ -106,7 +106,7 @@ first time) and connects to the ESP over Bluetooth.
 
 ### Pair devices
 
-1. Tap **“Android settings” → “Devices” → “Open Zigbee2MQTT”** – it opens in the app on the phone. “← Home Assistant” takes you back.
+1. Tap **“Android settings” → “Connections” → “Open Zigbee2MQTT”** – it opens in the app on the phone. “← Home Assistant” takes you back.
 2. Turn on **Permit join** at the top.
 3. Put your Zigbee device into pairing mode (usually: hold its button for 5 seconds until it blinks).
 4. The device shows up in Zigbee2MQTT and shortly after in Home Assistant.
@@ -123,7 +123,7 @@ Note that all Zigbee devices must be paired again afterwards.
 
 The bundled MQTT server (Mosquitto) normally serves only the device itself. If another device on
 your Wi-Fi needs an MQTT server (a battery storage unit, for example), open the page
-**“Android settings” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
+**“Android settings” → “Connections” → “MQTT on the network”** in Home Assistant: switch on
 “Allow MQTT on the network” and create a user with a password. The server is then
 reachable at the device’s Wi-Fi address on port 1883 – from outside only with user and password.
 Home Assistant and Zigbee2MQTT on the device keep working as before.
@@ -136,8 +136,18 @@ A phone can be dropped or die. Set up a backup **off the device**:
 2. We recommend **OneDrive** as the location: add the “OneDrive” integration, sign in, done.
 3. Keep the backup **encryption key** that Home Assistant shows you in a safe place.
 
-After moving to a new device: install HA-Droid, restore the backup in Home Assistant, flash the
-ESP again.
+### Restoring a backup
+
+1. Open **“Android settings” → “Backup”**. Under **“Restore”** you see the latest backups.
+2. From another device? Tap **“Add file …”** and choose the `.tar` file. It then appears in the list.
+3. Tap **“Restore”** next to the backup. If HA-Droid does not know the encryption key, it asks for it.
+
+HA-Droid first saves the current state as “HA-Droid before restoring”, on the device and not encrypted. To undo the restore, restore that one.
+Home Assistant then restarts with the settings from the backup, and you sign in with the user from the backup.
+A backup from a newer Home Assistant version cannot be restored: update Home Assistant first.
+
+After moving to a new device: install HA-Droid, choose **restore from backup** on the first page of Home Assistant (or restore as above
+once it is set up), and flash the ESP again.
 
 ### Moving from 0.1.126 or older
 
@@ -251,7 +261,7 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,
   “Cancel the timer”. Running timers show at the top of the screen, ✕ cancels. It rings when done, “Stop” ends it.
 - **Alarm clock:** “Android settings” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
-  rings once). Under “Ringing”: alarm tone or beeps, how fast it gets louder, volume, snooze.
+  rings once). Under “Ringing”: alarm tone or beeps, which of the device’s own tones, how fast it gets louder, volume, snooze.
   The alarm rings on the device itself, even while Home Assistant restarts or the internet is down.
 - Home Assistant gets a “Next alarm” sensor.
 
@@ -264,7 +274,7 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
 ### Bluetooth sensors through the phone (beta)
 
-Off by default. Turn on “Android settings” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
+Off by default. Turn on “Android settings” → “Connections” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
 Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Droid never reads the location
 itself. Devices that are found appear under Settings → Devices & services.
 

@@ -48,6 +48,12 @@ class LocalApi(
     @Volatile private var lastCheck = 0L
     private var nsdListener: NsdManager.RegistrationListener? = null
 
+    /** Nach dem Wiederherstellen eines Backups liegt dort das Kennwort von damals: durch das gültige ersetzen. */
+    fun keepToken() {
+        val f = File(paths.config, TOKEN_FILE)
+        try { if (!f.exists() || f.readText().trim() != token) f.writeText(token + "\n") } catch (e: Exception) { AppLog.e(tr("Erweiterung: Kennwort konnte nicht geschrieben werden", "Integration: could not write the password"), e) }
+    }
+
     val token: String by lazy {
         val f = File(paths.config, TOKEN_FILE)
         paths.config.mkdirs()
@@ -344,11 +350,13 @@ class LocalApi(
                 reply(200, Motion.status(ctx))
             }
             method == "POST" && path == "/clock" -> {
+                query["tone"]?.let { Clock.setTone(ctx, java.net.URLDecoder.decode(it, "UTF-8")) }
                 Clock.configure(ctx, query["sound"], query["ramp"]?.toIntOrNull(), query["volume"]?.toIntOrNull(),
                     query["snooze"]?.toIntOrNull(), query["timer_sound"]?.let { it == "1" }, query["timer_show"]?.let { it == "1" })
                 Screen.timersChanged()
                 reply(200, Clock.status(ctx))
             }
+            method == "GET" && path == "/clock/tones" -> reply(200, Clock.tones(ctx))
             method == "POST" && path == "/clock/alarms" -> {
                 val arr = org.json.JSONArray(java.net.URLDecoder.decode(query["list"] ?: "[]", "UTF-8"))
                 Clock.setAlarms(ctx, (0 until arr.length()).map { Clock.Alarm.from(arr.getJSONObject(it)) })

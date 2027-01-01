@@ -33,7 +33,7 @@ from .ble import PhoneBluetooth
 from .battery import ALLOWED_DOMAINS, BatteryGuard
 from .heat import HeatWatch
 from .heat_alarm import ALARM_DOMAINS, alarm_entities, phone_entities, phones
-from .health import HealthCheck, async_backup_now, async_last_backup, backup_info
+from .health import HealthCheck, async_backup_list, async_backup_now, async_last_backup, async_restore, backup_info
 from .lang import tr
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
 from .link import async_local_session
@@ -50,7 +50,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.30.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.31.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -541,6 +541,7 @@ async def _ws_clock_get(hass: HomeAssistant, connection: websocket_api.ActiveCon
 @websocket_api.websocket_command({
     vol.Required("type"): "hapocket/clock/set",
     vol.Optional("sound"): vol.In(["alarm", "beep"]),
+    vol.Optional("tone"): vol.All(str, vol.Length(max=1000)),   # Adresse aus der Liste, leer = Weckton des Geräts
     vol.Optional("ramp"): vol.All(int, vol.Range(min=0, max=300)),
     vol.Optional("volume"): vol.All(int, vol.Range(min=10, max=100)),
     vol.Optional("snooze"): vol.All(int, vol.Range(min=1, max=60)),
@@ -563,8 +564,15 @@ async def _ws_clock_set(hass: HomeAssistant, connection: websocket_api.ActiveCon
                          {"list": json.dumps(msg["alarms"][:10])}, view=_clock_view)
         return
     params = {k: (int(v) if isinstance(v, bool) else v) for k, v in msg.items()
-              if k in ("sound", "ramp", "volume", "snooze", "timer_sound", "timer_show")}
+              if k in ("sound", "tone", "ramp", "volume", "snooze", "timer_sound", "timer_show")}
     await _mqtt_call(hass, connection, msg, "POST", "/clock", params, view=_clock_view)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/clock/tones"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_clock_tones(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    await _mqtt_call(hass, connection, msg, "GET", "/clock/tones", view=lambda body: body)
 
 
 @websocket_api.websocket_command({
@@ -770,6 +778,30 @@ async def _sd_diag(hass: HomeAssistant) -> dict:
     except Exception:  # noqa: BLE001
         pass
     return {"app": data.get("sd_card"), "ha": ha, "agent": agent}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/backup/list"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_backup_list(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    connection.send_result(msg["id"], {"backups": await async_backup_list(hass)})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/backup/restore",
+    vol.Required("backup_id"): str,
+    vol.Required("agent_id"): str,
+    vol.Optional("password"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_backup_restore(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    try:
+        ok = await async_restore(hass, msg["backup_id"], msg["agent_id"], msg.get("password"))
+    except Exception as err:  # noqa: BLE001
+        connection.send_error(msg["id"], "restore_failed", str(err))
+        return
+    connection.send_result(msg["id"], {"ok": ok})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/backup/now"})
@@ -1155,6 +1187,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_wear_get)
         websocket_api.async_register_command(hass, _ws_wear_set)
         websocket_api.async_register_command(hass, _ws_backup_now)
+        websocket_api.async_register_command(hass, _ws_backup_list)
+        websocket_api.async_register_command(hass, _ws_backup_restore)
         websocket_api.async_register_command(hass, _ws_remote_get)
         websocket_api.async_register_command(hass, _ws_remote_set)
         websocket_api.async_register_command(hass, _ws_remote_login)
@@ -1179,6 +1213,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_local_voice_set)
         websocket_api.async_register_command(hass, _ws_clock_get)
         websocket_api.async_register_command(hass, _ws_clock_set)
+        websocket_api.async_register_command(hass, _ws_clock_tones)
         websocket_api.async_register_command(hass, _ws_clock_action)
         websocket_api.async_register_command(hass, _ws_wake_catalog)
         websocket_api.async_register_command(hass, _ws_wake_repo)

@@ -71,5 +71,7 @@
   "Home Assistant cancelled ({0}).": "Home Assistant a annulé ({0}).",
   "The provider cannot be reached.": "Fournisseur injoignable.",
   "This model does not work with Home Assistant.": "Ce modèle ne fonctionne pas avec Home Assistant.",
-  "Home Assistant reports: {0}": "Home Assistant signale : {0}"
+  "Home Assistant reports: {0}": "Home Assistant signale : {0}",
+  "This backup no longer exists": "Cette sauvegarde n’existe plus",
+  "HA-Droid before restoring": "HA-Droid avant restauration"
 }

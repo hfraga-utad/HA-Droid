@@ -103,6 +103,81 @@ async def async_backup_now(hass: HomeAssistant, name: str | None = None) -> None
     )
 
 
+async def async_backup_list(hass: HomeAssistant) -> list[dict]:
+    """Die neuesten Backups mit Home-Assistant-Einstellungen, jeweils vom Speicherort, der am schnellsten geht."""
+    from awesomeversion import AwesomeVersion
+    from homeassistant.const import __version__
+
+    manager = _manager(hass)
+    try:
+        backups, _errors = await manager.async_get_backups()
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for b in sorted(backups.values(), key=lambda x: x.date, reverse=True):
+        if not b.homeassistant_included or not b.agents:
+            continue
+        agent = next((a for a in b.agents if a in manager.local_backup_agents), next(iter(b.agents)))
+        out.append({
+            "id": b.backup_id, "agent": agent, "name": b.name, "date": b.date, "size": b.agents[agent].size,
+            "version": b.homeassistant_version,
+            "newer": bool(b.homeassistant_version) and AwesomeVersion(b.homeassistant_version) > AwesomeVersion(__version__),
+        })
+    return out[:8]
+
+
+async def async_restore(hass: HomeAssistant, backup_id: str, agent_id: str, password: str | None) -> bool:
+    """Backup wiederherstellen; Home Assistant startet dabei neu. False = der Verschlüsselungs-Schlüssel fehlt oder ist falsch.
+
+    Vorher wird der jetzige Stand gesichert, damit sich auch das rückgängig machen lässt (Backups bleiben beim
+    Wiederherstellen liegen).
+    """
+    from homeassistant.components.backup import manager as backup_manager
+
+    manager = _manager(hass)
+    backup, _errors = await manager.async_get_backup(backup_id)
+    if backup is None or agent_id not in backup.agents:
+        raise HomeAssistantError(tr(hass, "Dieses Backup gibt es nicht mehr", "This backup no longer exists"))
+    if backup.agents[agent_id].protected:
+        password = password or manager.config.data.create_backup.password
+        if not password:
+            return False
+        if not await _password_ok(hass, manager, backup_id, agent_id, password):
+            return False
+    else:
+        password = None
+    # Nur auf dem Gerät (schnell, auch ohne Netz) und ohne Schlüssel: nach dem Wiederherstellen gilt womöglich ein anderer
+    local = list(manager.local_backup_agents)[:1]
+    if not local:
+        raise HomeAssistantError(tr(hass, "Kein Speicherort für Backups gefunden", "No backup location found"))
+    await manager.async_create_backup(
+        agent_ids=local, include_addons=None, include_all_addons=False, include_database=True, include_folders=None,
+        include_homeassistant=True, name=tr(hass, "HA-Droid vor dem Wiederherstellen", "HA-Droid before restoring"),
+        password=None,
+    )
+    try:
+        await manager.async_restore_backup(
+            backup_id, agent_id=agent_id, password=password, restore_addons=None,
+            restore_database=backup.database_included, restore_folders=None, restore_homeassistant=True,
+        )
+    except backup_manager.IncorrectPasswordError:
+        return False
+    return True
+
+
+async def _password_ok(hass: HomeAssistant, manager, backup_id: str, agent_id: str, password: str) -> bool:
+    """Schlüssel prüfen, bevor gesichert wird. Geht das nicht vorab, entscheidet das Wiederherstellen selbst."""
+    from homeassistant.components.backup import manager as backup_manager
+
+    try:
+        await manager.async_can_decrypt_on_download(backup_id, agent_id=agent_id, password=password)
+    except backup_manager.IncorrectPasswordError:
+        return False
+    except Exception:  # noqa: BLE001
+        pass
+    return True
+
+
 # ---------------------------------------------------------------- Reparatur-Hinweise
 
 def zigbee_channel(config_dir: str) -> int | None:

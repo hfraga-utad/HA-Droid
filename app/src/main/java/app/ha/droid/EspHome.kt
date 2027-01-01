@@ -15,7 +15,7 @@ import java.io.File
  * selbst noch seine Werkzeuge (~300–500 MB, je Chip-Familie einmal).
  *
  * Die Oberfläche lauscht nur auf 127.0.0.1:[PORT] (sie hat kein Passwort) und wird in der App angezeigt
- * (Knopf „Mehr“ → „ESPHome öffnen“ oder Reiter „Geräte“ auf der HA-Droid-Seite).
+ * (Knopf „Mehr“ → „ESPHome öffnen“ oder Reiter „Verbindungen“ auf der HA-Droid-Seite).
  *
  * Eingeschaltet über files/esphome-enabled. Standardmäßig aus: Bauen braucht viel Arbeitsspeicher.
  */

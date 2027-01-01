@@ -4,6 +4,13 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.129
+
+- **Restore backups** in the Android settings, tab “Backup”: choose one from the list or add a file. HA-Droid saves the current state first, so you can go back.
+- After a restore, HA-Droid and Home Assistant find each other again, also when the backup comes from another device or an older version.
+- **Choose the alarm tone** from the alarm tones and ringtones of your device (“Alarm & timer” → “Ringing”). If the tone is deleted later, the normal alarm tone rings.
+- The tab “Devices” is now called **“Connections”**, so it is not confused with the devices in Home Assistant.
+
 ## 0.1.128
 
 - HA-Droid no longer appears in the list of devices found while you set up Home Assistant for the first time. It is already set up, so there is nothing to do there.

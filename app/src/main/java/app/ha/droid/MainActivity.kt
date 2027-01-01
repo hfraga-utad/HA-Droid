@@ -1029,11 +1029,11 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** ESPHome Builder: eingeschaltet wird er in Home Assistant auf der Seite „Android-Einstellungen“ (Reiter „Geräte“). */
+    /** ESPHome Builder: eingeschaltet wird er in Home Assistant auf der Seite „Android-Einstellungen“ (Reiter „Verbindungen“). */
     private fun openEspHome() {
         when {
             EspHome.enabled(Paths(this)) && EspHome.state == "running" -> { showLog(false); showWeb(EspHome.URL) }
-            !EspHome.enabled(Paths(this)) -> say("ESPHome", tr("ESPHome ist aus. Einschalten in Home Assistant: „Android-Einstellungen“ → „Geräte“ → „ESPHome Builder“.", "ESPHome is off. Turn it on in Home Assistant: “Android settings” → “Devices” → “ESPHome Builder”."))
+            !EspHome.enabled(Paths(this)) -> say("ESPHome", tr("ESPHome ist aus. Einschalten in Home Assistant: „Android-Einstellungen“ → „Verbindungen“ → „ESPHome Builder“.", "ESPHome is off. Turn it on in Home Assistant: “Android settings” → “Connections” → “ESPHome Builder”."))
             else -> say("ESPHome", tr("Noch nicht bereit", "Not ready yet") + (if (EspHome.detail.isNotEmpty()) ": ${EspHome.detail}" else "."))
         }
     }

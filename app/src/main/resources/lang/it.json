@@ -118,7 +118,7 @@
   "No ESP detected yet – please plug it in via USB-C.\n\n": "Ancora nessun ESP rilevato; collegalo via USB-C.\n\n",
   "The Zigbee firmware {0} will be written. Whatever is on the ESP now will be overwritten.": "Verrà scritto il firmware Zigbee {0}. Il contenuto attuale dell’ESP verrà sovrascritto.",
   "Flash": "Scrivi",
-  "ESPHome is off. Turn it on in Home Assistant: “Android settings” → “Devices” → “ESPHome Builder”.": "ESPHome è spento. Attivalo in Home Assistant: “Impostazioni Android” → “Dispositivi” → “ESPHome Builder”.",
+  "ESPHome is off. Turn it on in Home Assistant: “Android settings” → “Connections” → “ESPHome Builder”.": "ESPHome è spento. Attivalo in Home Assistant: “Impostazioni Android” → “Connessioni” → “ESPHome Builder”.",
   "Not ready yet": "Non ancora pronto",
   "This openWakeWord model does not fit": "Questo modello openWakeWord non è adatto",
   "being set up": "configurazione",
@@ -171,5 +171,6 @@
   "Failed: {0}": "Non riuscito: {0}",
   "Start": "Avvia",
   "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "Il vecchio HA-Droid è ancora in esecuzione. Arrestalo lì in “Avanzate” o disinstallalo; poi questo continua da solo.",
-  "No browser found for the download": "Nessun browser trovato per il download"
+  "No browser found for the download": "Nessun browser trovato per il download",
+  "Restoring the backup…": "Ripristino del backup…"
 }
