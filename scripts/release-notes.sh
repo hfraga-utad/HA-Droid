@@ -1,14 +1,18 @@
 #!/usr/bin/env bash
-# Text für das Release: nur der Abschnitt dieser Version aus docs/NEUIGKEITEN.md.
+# Text für das Release: alle Versionen dieses Forks aus docs/NEUIGKEITEN.md.
 # Aufruf: scripts/release-notes.sh 0.1.107
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="$1"
 REPO="${GITHUB_REPOSITORY:-DrSilv/HA-Pocket}"
 
-NOTES="$(awk -v v="## $VERSION" '$0 == v { on = 1; next } /^## / { on = 0 } on' docs/NEUIGKEITEN.md | sed '/./,$!d')"
-echo "## What's new in $VERSION"
+# Es gibt nur ein Release, deshalb stehen alle Versionen seit dem Fork darin, die neueste oben
+NOTES="$(awk '/^## / { on = 1 } on' docs/NEUIGKEITEN.md)"
+echo "# Changes since the fork"
 echo
-echo "${NOTES:-Small internal changes.}"
+if ! grep -qxF "## $VERSION" <<<"$NOTES"; then
+  printf '## %s\n\n- Small internal changes.\n\n' "$VERSION"
+fi
+echo "$NOTES"
 echo
-echo "[All versions](https://github.com/$REPO/blob/main/docs/NEUIGKEITEN.md) · Guide: [English](https://github.com/$REPO/blob/main/docs/GUIDE.en.md), [deutsch](https://github.com/$REPO/blob/main/docs/ANLEITUNG.md)"
+echo "Based on [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket) · Guide: [English](https://github.com/$REPO/blob/main/docs/GUIDE.en.md), [deutsch](https://github.com/$REPO/blob/main/docs/ANLEITUNG.md)"

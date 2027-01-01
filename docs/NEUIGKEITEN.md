@@ -2,7 +2,11 @@
 
 Only what this fork changed. Everything older is part of the original project, [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket).
 
-<!-- One section per version, newest first. The release shows only the section of its own version (scripts/release-notes.sh). Version = build number + 100. -->
+<!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
+
+## 0.1.109
+
+- The release page lists all changes since the fork. The app itself is unchanged.
 
 ## 0.1.108
 
