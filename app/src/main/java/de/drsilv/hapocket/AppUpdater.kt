@@ -31,7 +31,7 @@ import java.security.MessageDigest
  * Solange das Repository privat ist, ist die Quelle nicht erreichbar ([lastError]).
  */
 object AppUpdater {
-    private const val BASE = "https://github.com/DrSilv/HA-Pocket/releases/download/aktuell"
+    private const val BASE = "https://github.com/${BuildConfig.UPDATE_REPO}/releases/download/aktuell"
     private const val CHANNEL = "update"
     private const val NOTIF_ID = 7
     private const val ACTION_RESULT = "de.drsilv.hapocket.UPDATE_RESULT"

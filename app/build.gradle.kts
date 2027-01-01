@@ -20,6 +20,8 @@ android {
         val buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt() + 100
         versionCode = buildNo
         versionName = "0.1.$buildNo"
+        // Updates der App kommen aus dem Repo, in dem sie gebaut wurde – ein Fork bekommt seine eigenen
+        buildConfigField("String", "UPDATE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "DrSilv/HA-Pocket"}\"")
         ndk { abiFilters += listOf("arm64-v8a") }
         // Weckwort: kleine native Bibliothek für die Ton-Aufbereitung (Quellen: scripts/fetch-wakeword.sh)
         externalNativeBuild { cmake { arguments += listOf("-DANDROID_STL=c++_static") } }
@@ -31,6 +33,8 @@ android {
             version = "3.22.1"
         }
     }
+
+    buildFeatures { buildConfig = true }
 
     signingConfigs {
         // Der Signierschlüssel liegt nicht im Repo, sondern in den GitHub-Secrets
