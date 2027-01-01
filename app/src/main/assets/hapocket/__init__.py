@@ -50,20 +50,19 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.28.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.29.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
-def panel_title(language: str, tablet: bool) -> str:
+def panel_title(language: str) -> str:
     """Name in der Seitenleiste: sagt, worum es geht, damit ihn niemand mit „Einstellungen“ von Home Assistant verwechselt."""
     return {
-        "de": ("Handy-Einstellungen", "Tablet-Einstellungen"),
-        "pt": ("Configurações do telemóvel", "Configurações do tablet"),
-        "es": ("Configuración del teléfono", "Configuración de la tableta"),
-        "fr": ("Paramètres du téléphone", "Paramètres de la tablette"),
-        "it": ("Impostazioni del telefono", "Impostazioni del tablet"),
-        "nl": ("Telefooninstellingen", "Tabletinstellingen"),
-        "pt-BR": ("Configurações do celular", "Configurações do tablet"),
-    }.get(language if language == "pt-BR" else language.split("-")[0], ("Phone settings", "Tablet settings"))[tablet]
+        "de": "Android-Einstellungen",
+        "pt": "Configurações Android",
+        "es": "Configuración de Android",
+        "fr": "Paramètres Android",
+        "it": "Impostazioni Android",
+        "nl": "Android-instellingen",
+    }.get(language.split("-")[0], "Android settings")
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -1118,7 +1117,7 @@ async def _ws_animation_get(hass: HomeAssistant, connection: websocket_api.Activ
     connection.send_result(msg["id"], {"custom": await hass.async_add_executor_job(_animation_info, hass)})
 
 
-async def _async_register_panel(hass: HomeAssistant, tablet: bool) -> None:
+async def _async_register_panel(hass: HomeAssistant) -> None:
     """Seite „HA-Droid“ in der Seitenleiste (nur für Administratoren)."""
     if not hass.data.get(f"{DOMAIN}_static"):
         hass.data[f"{DOMAIN}_static"] = True
@@ -1172,16 +1171,16 @@ async def _async_register_panel(hass: HomeAssistant, tablet: bool) -> None:
         hass.http.register_view(AnimationView())
         hass.http.register_view(WakeWordView())
     if DOMAIN not in hass.data.get(frontend.DATA_PANELS, {}):
-        title = panel_title(hass.config.language, tablet)
+        title = panel_title(hass.config.language)
         await panel_custom.async_register_panel(
             hass,
             frontend_url_path=DOMAIN,
             webcomponent_name="hapocket-panel",
             sidebar_title=title,
-            sidebar_icon="mdi:tablet" if tablet else "mdi:cellphone",
+            sidebar_icon="mdi:android",
             module_url=f"/{DOMAIN}_static/panel.js?v={PANEL_VERSION}",
             require_admin=True,
-            config={"title": title, "tablet": tablet},
+            config={"title": title},
             config_panel_domain=DOMAIN,   # „Konfigurieren“ bei der Integration öffnet dieselbe Seite
         )
         frontend.add_extra_js_url(hass, f"/{DOMAIN}_static/sidebar.js?v={PANEL_VERSION}")
@@ -1199,7 +1198,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         registry.async_remove(old)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     try:
-        await _async_register_panel(hass, bool(coordinator.data.get("tablet")))
+        await _async_register_panel(hass)
     except Exception as err:  # noqa: BLE001 – die Seite ist ein Extra, der Rest soll trotzdem laufen
         _LOGGER.warning("Seite in der Seitenleiste konnte nicht angelegt werden: %s", err)
     coordinator.async_watch_standby_info()

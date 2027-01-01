@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.125
+
+- **More languages:** Spanish, French, Italian and Dutch, next to Portuguese, English and German. The app follows the language of the device, the settings page and names follow Home Assistant.
+- “Phone settings” is now called **“Android settings”**, because HA-Droid also runs on tablets. It has the Android icon in the sidebar.
+
 ## 0.1.124
 
 - **Portuguese:** the settings page, the names and notices in Home Assistant, the app and the welcome screens now follow your language. Until now only German and English were included. Spanish, French, Italian and Dutch are next.

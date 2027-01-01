@@ -390,7 +390,7 @@ class LocalApi(
             }
             // Standby im Panel: /standby?on=1|0, /standby/config?auto=1&after=5&style=clock|black,
             // /standby/info?l1=…&l2=…&l3=… (Zeilen unter der Uhr, URL-kodiert)
-            // Seite „Handy-Einstellungen“: /app/open?what=advanced|log|zigbee|esphome|flash|background|help, /panel?on=1|0, /ha/stop
+            // Seite „Android-Einstellungen“: /app/open?what=advanced|log|zigbee|esphome|flash|background|help, /panel?on=1|0, /ha/stop
             method == "POST" && path == "/app/open" -> reply(200, status().put("opened", Screen.open(query["what"] ?: "")))
             method == "POST" && path == "/panel" -> { Screen.requestPanel(ctx, query["on"] == "1"); reply(200, status()) }
             method == "POST" && path == "/ha/stop" -> {

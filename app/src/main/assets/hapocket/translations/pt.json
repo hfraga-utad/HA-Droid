@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "A otimização de bateria do Android está ativa para o HA-Droid",
-      "description": "O Android pode parar ou travar o HA-Droid enquanto o dispositivo dorme. O Home Assistant fica então inacessível por vezes e as automações não correm.\n\nSolução: abre “Configurações do telemóvel” no menu lateral → “Sistema” → “Avançado” → “Permitir funcionar em segundo plano” (no próprio telemóvel) e escolhe “Não otimizar” ou “Sem restrições”. Em Samsung, Xiaomi e Huawei, permite também o arranque automático."
+      "description": "O Android pode parar ou travar o HA-Droid enquanto o dispositivo dorme. O Home Assistant fica então inacessível por vezes e as automações não correm.\n\nSolução: abre “Configurações Android” no menu lateral → “Sistema” → “Avançado” → “Permitir funcionar em segundo plano” (no próprio telemóvel) e escolhe “Não otimizar” ou “Sem restrições”. Em Samsung, Xiaomi e Huawei, permite também o arranque automático."
     },
     "wifi_on_zigbee_channel": {
       "title": "O Wi-Fi transmite no canal do Zigbee",
@@ -165,19 +165,19 @@
     },
     "no_offsite_backup": {
       "title": "Não há backup fora deste dispositivo",
-      "description": "Os backups só estão guardados neste dispositivo (ou no seu cartão SD). Se ele se perder ou avariar, perdes todas as configurações.\n\nSolução: página “Configurações do telemóvel” → separador “Sistema” → “Backup” → “Configurar o OneDrive”, ou escolhe um destino na nuvem em Configurações → Sistema → Backups e marca-o nos backups automáticos."
+      "description": "Os backups só estão guardados neste dispositivo (ou no seu cartão SD). Se ele se perder ou avariar, perdes todas as configurações.\n\nSolução: página “Configurações Android” → separador “Sistema” → “Backup” → “Configurar o OneDrive”, ou escolhe um destino na nuvem em Configurações → Sistema → Backups e marca-o nos backups automáticos."
     },
     "local_voice_none": {
       "title": "A voz local não funciona aqui",
-      "description": "O Home Assistant está definido para “{language}”. Neste dispositivo não há reconhecimento de voz local nem voz local para esse idioma, por isso o assistente de voz não funciona sem internet.\n\nO que funciona: configura um fornecedor online (Google Gemini ou OpenAI) em “Configurações do telemóvel” → “Voz”."
+      "description": "O Home Assistant está definido para “{language}”. Neste dispositivo não há reconhecimento de voz local nem voz local para esse idioma, por isso o assistente de voz não funciona sem internet.\n\nO que funciona: configura um fornecedor online (Google Gemini ou OpenAI) em “Configurações Android” → “Voz”."
     },
     "local_voice_no_stt": {
       "title": "Sem reconhecimento de voz local para o teu idioma",
-      "description": "O Home Assistant está definido para “{language}”. Não há reconhecimento de voz local para esse idioma. Sem internet, o dispositivo fala, mas não ouve.\n\nO que funciona: configura um fornecedor online (Google Gemini ou OpenAI) para ouvir em “Configurações do telemóvel” → “Voz”."
+      "description": "O Home Assistant está definido para “{language}”. Não há reconhecimento de voz local para esse idioma. Sem internet, o dispositivo fala, mas não ouve.\n\nO que funciona: configura um fornecedor online (Google Gemini ou OpenAI) para ouvir em “Configurações Android” → “Voz”."
     },
     "local_voice_no_tts": {
       "title": "Sem voz local para o teu idioma",
-      "description": "O Home Assistant está definido para “{language}”. Não há voz local para esse idioma, e a conversão de texto em voz do dispositivo também não a tem. O dispositivo percebe-te, mas não consegue responder.\n\nO que funciona: instala no Android os dados de voz deste idioma em “Conversão de texto em voz”, ou configura um fornecedor online para falar em “Configurações do telemóvel” → “Voz”."
+      "description": "O Home Assistant está definido para “{language}”. Não há voz local para esse idioma, e a conversão de texto em voz do dispositivo também não a tem. O dispositivo percebe-te, mas não consegue responder.\n\nO que funciona: instala no Android os dados de voz deste idioma em “Conversão de texto em voz”, ou configura um fornecedor online para falar em “Configurações Android” → “Voz”."
     }
   }
 }

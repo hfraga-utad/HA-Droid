@@ -25,7 +25,7 @@
 | `Heat.kt`, `Clock.kt`, `Motion.kt`, `BleScan.kt`, `Remote.kt` | heat protection, alarms, camera motion, Bluetooth sensors, Tailscale |
 | `LocalApi.kt` | local interface (127.0.0.1:8765, token in `/config/.hapocket_token`) for the integration |
 | `assets/hapocket/` | the Home Assistant integration, copied to `/config/custom_components` on every start |
-| `assets/hapocket/frontend/panel.js` | the “Phone settings” page |
+| `assets/hapocket/frontend/panel.js` | the “Android settings” page |
 | `localvoice/`, `firmware/` | helper program for local speech; firmware for the ESP32-C6 (ESP-IDF) |
 
 ## Names that stay as they are

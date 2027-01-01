@@ -1,0 +1,183 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "HA-Droid instellen",
+        "description": "Verbindt Home Assistant met de app HA-Droid op dit apparaat: updates, batterij en Zigbee-verbinding."
+      }
+    },
+    "abort": {
+      "already_configured": "HA-Droid is al ingesteld.",
+      "single_instance_allowed": "HA-Droid is al ingesteld."
+    }
+  },
+  "entity": {
+    "update": {
+      "core_update": {
+        "name": "Home Assistant"
+      },
+      "app_update": {
+        "name": "HA-Droid-app"
+      },
+      "z2m_update": {
+        "name": "Zigbee2MQTT"
+      }
+    },
+    "sensor": {
+      "battery_level": {
+        "name": "Batterij"
+      },
+      "battery_temperature": {
+        "name": "Batterijtemperatuur"
+      },
+      "written_today": {
+        "name": "Vandaag geschreven"
+      },
+      "written_per_day": {
+        "name": "Geschreven per dag"
+      },
+      "written_total": {
+        "name": "Totaal geschreven"
+      },
+      "storage_free": {
+        "name": "Vrije opslag"
+      },
+      "illuminance": {
+        "name": "Lichtsterkte"
+      },
+      "next_alarm": {
+        "name": "Volgende wekker"
+      },
+      "esp_firmware": {
+        "name": "Firmware van de Zigbee-radio"
+      }
+    },
+    "binary_sensor": {
+      "overheating": {
+        "name": "Oververhitting"
+      },
+      "charging": {
+        "name": "Laadt op"
+      },
+      "esp_connected": {
+        "name": "Zigbee-radio"
+      },
+      "motion": {
+        "name": "Beweging"
+      }
+    },
+    "switch": {
+      "screen": {
+        "name": "Scherm"
+      },
+      "panel_mode": {
+        "name": "Volledig scherm (wandpaneel)"
+      },
+      "screen_keep_on": {
+        "name": "Scherm aan houden"
+      },
+      "standby": {
+        "name": "Stand-by"
+      },
+      "standby_auto": {
+        "name": "Automatische stand-by"
+      }
+    },
+    "number": {
+      "standby_after": {
+        "name": "Stand-by na"
+      },
+      "screen_brightness": {
+        "name": "Schermhelderheid"
+      }
+    },
+    "select": {
+      "standby_style": {
+        "name": "Weergave bij stand-by",
+        "state": {
+          "black": "Zwart",
+          "clock": "Gedimde klok"
+        }
+      },
+      "pipeline": {
+        "name": "Spraakassistent",
+        "state": {
+          "preferred": "Voorkeur"
+        }
+      },
+      "vad_sensitivity": {
+        "name": "Herkennen dat je klaar bent met spreken",
+        "state": {
+          "default": "Standaard",
+          "aggressive": "Snel",
+          "relaxed": "Geduldig"
+        }
+      }
+    },
+    "button": {
+      "check_update": {
+        "name": "Naar updates zoeken"
+      },
+      "reload_page": {
+        "name": "Pagina herladen"
+      },
+      "restart_zigbee": {
+        "name": "Zigbee2MQTT herstarten"
+      },
+      "backup_now": {
+        "name": "Nu back-up maken"
+      }
+    },
+    "assist_satellite": {
+      "assistant": {
+        "name": "Spraakassistent"
+      }
+    },
+    "stt": {
+      "stt_tinyasr": {
+        "name": "TinyASR (lokaal)"
+      },
+      "stt_fastconformer": {
+        "name": "FastConformer (lokaal)"
+      }
+    },
+    "tts": {
+      "tts_piper": {
+        "name": "Piper-stem (lokaal)"
+      },
+      "tts_phone": {
+        "name": "Stem van het apparaat"
+      }
+    }
+  },
+  "issues": {
+    "battery_optimization": {
+      "title": "De batterijoptimalisatie van Android staat aan voor HA-Droid",
+      "description": "Android kan HA-Droid stoppen of afremmen terwijl het apparaat slaapt. Home Assistant is dan soms onbereikbaar en automatiseringen worden niet uitgevoerd.\n\nOplossing: open ‘Android-instellingen’ in de zijbalk → ‘Systeem’ → ‘Geavanceerd’ → ‘Op de achtergrond laten werken’ (op het apparaat zelf) en kies ‘Niet optimaliseren’ of ‘Geen beperkingen’. Sta op Samsung, Xiaomi en Huawei ook automatisch starten toe."
+    },
+    "wifi_on_zigbee_channel": {
+      "title": "Wifi zendt op het Zigbee-kanaal",
+      "description": "De wifi van dit apparaat gebruikt kanaal {wifi}. Zigbee gebruikt kanaal {zigbee}; ze overlappen. Daardoor reageren Zigbee-apparaten traag of helemaal niet.\n\nOplossing: zet de router op een ander wifi-kanaal (1, 6 of 11, zo ver mogelijk weg). Zigbee-kanaal 25 gaat goed samen met wifi-kanaal 1 en 6. Het Zigbee-kanaal wijzigen kan ook, maar dan moeten alle Zigbee-apparaten opnieuw worden gekoppeld."
+    },
+    "esp_disconnected": {
+      "title": "De Zigbee-radio (ESP32-C6) is niet verbonden",
+      "description": "Er is al meer dan 5 minuten geen bluetooth-verbinding met de ESP32-C6. Zigbee-apparaten kunnen niet worden bediend.\n\nControleer: heeft de ESP stroom? Is hij binnen bereik (een paar meter, weinig muren)? Staat bluetooth aan? Helpt dat niet, haal de ESP dan even van de stroom."
+    },
+    "no_offsite_backup": {
+      "title": "Geen back-up buiten dit apparaat",
+      "description": "Back-ups staan alleen op dit apparaat (of op de SD-kaart erin). Raakt het kwijt of gaat het stuk, dan ben je alle instellingen kwijt.\n\nOplossing: pagina ‘Android-instellingen’ → tabblad ‘Systeem’ → ‘Back-up’ → ‘OneDrive instellen’, of kies een cloudlocatie onder Instellingen → Systeem → Back-ups en vink die aan voor automatische back-ups."
+    },
+    "local_voice_none": {
+      "title": "Lokale spraak werkt hier niet",
+      "description": "Home Assistant staat op ‘{language}’. Op dit apparaat is er voor die taal geen lokale spraakherkenning en geen lokale stem, dus werkt de spraakassistent niet zonder internet.\n\nWat wel werkt: stel een online aanbieder in (Google Gemini of OpenAI) onder ‘Android-instellingen’ → ‘Spraak’."
+    },
+    "local_voice_no_stt": {
+      "title": "Geen lokale spraakherkenning voor je taal",
+      "description": "Home Assistant staat op ‘{language}’. Voor die taal is er geen lokale spraakherkenning. Zonder internet kan het apparaat spreken, maar niet luisteren.\n\nWat wel werkt: stel voor het luisteren een online aanbieder in (Google Gemini of OpenAI) onder ‘Android-instellingen’ → ‘Spraak’."
+    },
+    "local_voice_no_tts": {
+      "title": "Geen lokale stem voor je taal",
+      "description": "Home Assistant staat op ‘{language}’. Voor die taal is er geen lokale stem, en de tekst-naar-spraak van het apparaat heeft er ook geen. Het apparaat verstaat je, maar kan niet antwoorden.\n\nWat wel werkt: installeer in Android de spraakgegevens van deze taal onder ‘Tekst-naar-spraak’, of stel voor het spreken een online aanbieder in onder ‘Android-instellingen’ → ‘Spraak’."
+    }
+  }
+}

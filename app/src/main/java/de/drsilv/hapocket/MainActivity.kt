@@ -24,7 +24,7 @@ import android.widget.TextView
 /**
  * Zeigt Home Assistant auf der ganzen Fläche. Läuft es (noch) nicht, steht dort der Startbildschirm mit „Start“.
  * Alles Technische (Stoppen, Protokoll, Funkstick flashen …) liegt im Menü „Erweitert“ ([showAdvanced]); dorthin
- * führen der Startbildschirm, die Seite „Handy-Einstellungen“ in Home Assistant und die Benachrichtigung.
+ * führen der Startbildschirm, die Seite „Android-Einstellungen“ in Home Assistant und die Benachrichtigung.
  */
 class MainActivity : Activity() {
 
@@ -146,7 +146,7 @@ class MainActivity : Activity() {
         open(what)
     }
 
-    /** Teile der App öffnen – auch von der Seite „Handy-Einstellungen“ in Home Assistant aus (LocalApi /app/open). */
+    /** Teile der App öffnen – auch von der Seite „Android-Einstellungen“ in Home Assistant aus (LocalApi /app/open). */
     fun open(what: String) {
         if (isFinishing) return
         setStandby(false)
@@ -998,11 +998,11 @@ class MainActivity : Activity() {
             .show()
     }
 
-    /** ESPHome Builder: eingeschaltet wird er in Home Assistant auf der Seite „Handy-Einstellungen“ (Reiter „Geräte“). */
+    /** ESPHome Builder: eingeschaltet wird er in Home Assistant auf der Seite „Android-Einstellungen“ (Reiter „Geräte“). */
     private fun openEspHome() {
         when {
             EspHome.enabled(Paths(this)) && EspHome.state == "running" -> { showLog(false); showWeb(EspHome.URL) }
-            !EspHome.enabled(Paths(this)) -> say("ESPHome", tr("ESPHome ist aus. Einschalten in Home Assistant: „Handy-Einstellungen“ → „Geräte“ → „ESPHome Builder“.", "ESPHome is off. Turn it on in Home Assistant: “Phone settings” → “Devices” → “ESPHome Builder”."))
+            !EspHome.enabled(Paths(this)) -> say("ESPHome", tr("ESPHome ist aus. Einschalten in Home Assistant: „Android-Einstellungen“ → „Geräte“ → „ESPHome Builder“.", "ESPHome is off. Turn it on in Home Assistant: “Android settings” → “Devices” → “ESPHome Builder”."))
             else -> say("ESPHome", tr("Noch nicht bereit", "Not ready yet") + (if (EspHome.detail.isNotEmpty()) ": ${EspHome.detail}" else "."))
         }
     }

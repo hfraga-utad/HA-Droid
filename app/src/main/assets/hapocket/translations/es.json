@@ -1,0 +1,183 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Configurar HA-Droid",
+        "description": "Conecta Home Assistant con la app HA-Droid de este dispositivo: actualizaciones, batería y conexión Zigbee."
+      }
+    },
+    "abort": {
+      "already_configured": "HA-Droid ya está configurado.",
+      "single_instance_allowed": "HA-Droid ya está configurado."
+    }
+  },
+  "entity": {
+    "update": {
+      "core_update": {
+        "name": "Home Assistant"
+      },
+      "app_update": {
+        "name": "App HA-Droid"
+      },
+      "z2m_update": {
+        "name": "Zigbee2MQTT"
+      }
+    },
+    "sensor": {
+      "battery_level": {
+        "name": "Batería"
+      },
+      "battery_temperature": {
+        "name": "Temperatura de la batería"
+      },
+      "written_today": {
+        "name": "Escrito hoy"
+      },
+      "written_per_day": {
+        "name": "Escrito por día"
+      },
+      "written_total": {
+        "name": "Escrito en total"
+      },
+      "storage_free": {
+        "name": "Espacio libre"
+      },
+      "illuminance": {
+        "name": "Luminosidad"
+      },
+      "next_alarm": {
+        "name": "Próxima alarma"
+      },
+      "esp_firmware": {
+        "name": "Firmware de la radio Zigbee"
+      }
+    },
+    "binary_sensor": {
+      "overheating": {
+        "name": "Sobrecalentamiento"
+      },
+      "charging": {
+        "name": "Cargando"
+      },
+      "esp_connected": {
+        "name": "Radio Zigbee"
+      },
+      "motion": {
+        "name": "Movimiento"
+      }
+    },
+    "switch": {
+      "screen": {
+        "name": "Pantalla"
+      },
+      "panel_mode": {
+        "name": "Pantalla completa (panel de pared)"
+      },
+      "screen_keep_on": {
+        "name": "Mantener la pantalla encendida"
+      },
+      "standby": {
+        "name": "Reposo"
+      },
+      "standby_auto": {
+        "name": "Reposo automático"
+      }
+    },
+    "number": {
+      "standby_after": {
+        "name": "Reposo tras"
+      },
+      "screen_brightness": {
+        "name": "Brillo de la pantalla"
+      }
+    },
+    "select": {
+      "standby_style": {
+        "name": "Aspecto del reposo",
+        "state": {
+          "black": "Negro",
+          "clock": "Reloj atenuado"
+        }
+      },
+      "pipeline": {
+        "name": "Asistente de voz",
+        "state": {
+          "preferred": "Preferido"
+        }
+      },
+      "vad_sensitivity": {
+        "name": "Detección del final de la frase",
+        "state": {
+          "default": "Predeterminada",
+          "aggressive": "Rápida",
+          "relaxed": "Paciente"
+        }
+      }
+    },
+    "button": {
+      "check_update": {
+        "name": "Buscar actualizaciones"
+      },
+      "reload_page": {
+        "name": "Recargar página"
+      },
+      "restart_zigbee": {
+        "name": "Reiniciar Zigbee2MQTT"
+      },
+      "backup_now": {
+        "name": "Hacer copia ahora"
+      }
+    },
+    "assist_satellite": {
+      "assistant": {
+        "name": "Asistente de voz"
+      }
+    },
+    "stt": {
+      "stt_tinyasr": {
+        "name": "TinyASR (local)"
+      },
+      "stt_fastconformer": {
+        "name": "FastConformer (local)"
+      }
+    },
+    "tts": {
+      "tts_piper": {
+        "name": "Voz Piper (local)"
+      },
+      "tts_phone": {
+        "name": "Voz del dispositivo"
+      }
+    }
+  },
+  "issues": {
+    "battery_optimization": {
+      "title": "La optimización de batería de Android está activa para HA-Droid",
+      "description": "Android puede detener o frenar HA-Droid mientras el dispositivo duerme. Entonces Home Assistant no está accesible a ratos y las automatizaciones no se ejecutan.\n\nSolución: abre «Configuración de Android» en el menú lateral → «Sistema» → «Avanzado» → «Permitir funcionar en segundo plano» (en el propio teléfono) y elige «No optimizar» o «Sin restricciones». En Samsung, Xiaomi y Huawei, permite también el inicio automático."
+    },
+    "wifi_on_zigbee_channel": {
+      "title": "El Wi-Fi transmite en el canal de Zigbee",
+      "description": "El Wi-Fi al que está conectado este dispositivo usa el canal {wifi}. Zigbee usa el canal {zigbee}; se solapan. Por eso los dispositivos Zigbee reaccionan despacio o no reaccionan.\n\nSolución: cambia el router a otro canal Wi-Fi (1, 6 u 11, lo más alejado posible). El canal 25 de Zigbee va bien con los canales Wi-Fi 1 y 6. También se puede cambiar el canal de Zigbee, pero entonces hay que volver a emparejar todos los dispositivos Zigbee."
+    },
+    "esp_disconnected": {
+      "title": "La radio Zigbee (ESP32-C6) está desconectada",
+      "description": "Hace más de 5 minutos que no hay conexión Bluetooth con el ESP32-C6. No se pueden controlar los dispositivos Zigbee.\n\nComprueba: ¿tiene corriente el ESP? ¿Está al alcance (pocos metros, pocas paredes)? ¿Está activado el Bluetooth? Si no ayuda, desconecta el ESP de la corriente un momento."
+    },
+    "no_offsite_backup": {
+      "title": "No hay copias fuera de este dispositivo",
+      "description": "Las copias de seguridad solo están en este dispositivo (o en su tarjeta SD). Si se pierde o se estropea, perderás toda la configuración.\n\nSolución: página «Configuración de Android» → pestaña «Sistema» → «Copia de seguridad» → «Configurar OneDrive», o elige un destino en la nube en Configuración → Sistema → Copias de seguridad y márcalo para las copias automáticas."
+    },
+    "local_voice_none": {
+      "title": "La voz local no funciona aquí",
+      "description": "Home Assistant está configurado en «{language}». En este dispositivo no hay reconocimiento de voz local ni voz local para ese idioma, así que el asistente de voz no funciona sin internet.\n\nLo que funciona: configura un proveedor en línea (Google Gemini u OpenAI) en «Configuración de Android» → «Voz»."
+    },
+    "local_voice_no_stt": {
+      "title": "Sin reconocimiento de voz local para tu idioma",
+      "description": "Home Assistant está configurado en «{language}». No hay reconocimiento de voz local para ese idioma. Sin internet, el dispositivo habla, pero no escucha.\n\nLo que funciona: configura un proveedor en línea (Google Gemini u OpenAI) para escuchar en «Configuración de Android» → «Voz»."
+    },
+    "local_voice_no_tts": {
+      "title": "Sin voz local para tu idioma",
+      "description": "Home Assistant está configurado en «{language}». No hay voz local para ese idioma, y la síntesis de voz del dispositivo tampoco la tiene. El dispositivo te entiende, pero no puede responder.\n\nLo que funciona: instala en Android los datos de voz de este idioma en «Síntesis de voz», o configura un proveedor en línea para hablar en «Configuración de Android» → «Voz»."
+    }
+  }
+}

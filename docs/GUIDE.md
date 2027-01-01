@@ -45,7 +45,7 @@ built-in Linux environment instead (“Home Assistant Container”).
 4. Home Assistant opens by itself when it is ready.
 
 Everything you rarely need (stop, log, flashing, help) is under **“Advanced”**: on the start screen, in Home Assistant under
-**“Phone settings” → “System” → “Advanced”**, and as a button on the HA-Droid notification.
+**“Android settings” → “System” → “Advanced”**, and as a button on the HA-Droid notification.
 
 ## 3. Keep the device awake
 
@@ -84,7 +84,7 @@ Without these two switches the system stops the app after a while.
 
 1. Plug the **ESP32-C6 into the phone or tablet with USB-C**. Android asks whether HA-Droid may
    access the USB device → **allow**.
-2. In Home Assistant open **“Phone settings” → “Devices” → “Flash radio”** (or “Advanced” → “Flash Zigbee radio”) → **“Flash”**.
+2. In Home Assistant open **“Android settings” → “Devices” → “Flash radio”** (or “Advanced” → “Flash Zigbee radio”) → **“Flash”**.
 3. After about **12 seconds** the log reports that the flash was verified and succeeded.
 4. **Unplug** the ESP and power it from any **USB charger**. Put it where your Zigbee devices are
    within reach – it only has to stay within Bluetooth range of the phone.
@@ -106,7 +106,7 @@ first time) and connects to the ESP over Bluetooth.
 
 ### Pair devices
 
-1. Tap **“Phone settings” → “Devices” → “Open Zigbee2MQTT”** – it opens in the app on the phone. “← Home Assistant” takes you back.
+1. Tap **“Android settings” → “Devices” → “Open Zigbee2MQTT”** – it opens in the app on the phone. “← Home Assistant” takes you back.
 2. Turn on **Permit join** at the top.
 3. Put your Zigbee device into pairing mode (usually: hold its button for 5 seconds until it blinks).
 4. The device shows up in Zigbee2MQTT and shortly after in Home Assistant.
@@ -123,7 +123,7 @@ Note that all Zigbee devices must be paired again afterwards.
 
 The bundled MQTT server (Mosquitto) normally serves only the device itself. If another device on
 your Wi-Fi needs an MQTT server (a battery storage unit, for example), open the page
-**“Phone settings” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
+**“Android settings” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
 “Allow MQTT on the network” and create a user with a password. The server is then
 reachable at the device’s Wi-Fi address on port 1883 – from outside only with user and password.
 Home Assistant and Zigbee2MQTT on the device keep working as before.
@@ -141,7 +141,7 @@ ESP again.
 
 ## 7. Wall panel
 
-With the tablet on the wall, turn on **“Phone settings” → “Screen” → “Full screen (wall panel)”**: Home Assistant fills the whole screen, without any
+With the tablet on the wall, turn on **“Android settings” → “Screen” → “Full screen (wall panel)”**: Home Assistant fills the whole screen, without any
 bars. The round button at the **bottom right** leaves the mode.
 
 The first time, the app asks for the “device admin” permission. It is only needed so that Home
@@ -149,14 +149,13 @@ Assistant can turn the **screen off**. Turning it on and setting the brightness 
 In Home Assistant, the device “HA-Droid” offers the switches **“Screen”**, **“Full screen”** and
 **“Keep screen on”** and the number **“Screen brightness”**.
 
-### “Phone settings” and “General HA settings”
+### “Android settings” and “General HA settings”
 
-The sidebar has two kinds of settings (for administrators): **“Phone settings”** holds everything about the phone and the app
-(on a tablet: “Tablet settings”). **“General HA settings”** is Home Assistant's own settings page, with devices, rooms,
+The sidebar has two kinds of settings (for administrators): **“Android settings”** holds everything about this device and the app. **“General HA settings”** is Home Assistant's own settings page, with devices, rooms,
 automations and users. In full screen the sidebar is hidden – open the page from a PC or phone, or
 leave full screen for a moment.
 
-<p align="center"><img src="img/page-display.jpg" alt="Phone settings page, display section: standby with preview." width="80%"></p>
+<p align="center"><img src="img/page-display.jpg" alt="Android settings page, display section: standby with preview." width="80%"></p>
 
 ### Standby
 
@@ -200,7 +199,7 @@ It depends on the device still working and does not replace a smoke detector. Do
 ### Voice assistant with wake word (beta)
 
 The device can listen for a wake word and then answer your question – like a smart speaker. You set
-everything up on the “Phone settings” page in the **Voice** section:
+everything up on the “Android settings” page in the **Voice** section:
 
 1. **Wake word:** turn on “Listen for the wake word” and pick one (“Hey Jarvis”, “Okay Nabu”, “Hey Mycroft”).
    It is detected on the device itself, without internet. The first time, Android asks for the microphone
@@ -236,21 +235,21 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,
   “Cancel the timer”. Running timers show at the top of the screen, ✕ cancels. It rings when done, “Stop” ends it.
-- **Alarm clock:** “Phone settings” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
+- **Alarm clock:** “Android settings” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
   rings once). Under “Ringing”: alarm tone or beeps, how fast it gets louder, volume, snooze.
   The alarm rings on the device itself, even while Home Assistant restarts or the internet is down.
 - Home Assistant gets a “Next alarm” sensor.
 
 ### Motion sensor and illuminance (from 0.1.135)
 
-- **Camera as motion sensor** (off by default): “Phone settings” → “Screen” → “Motion sensor”. When you switch it on,
+- **Camera as motion sensor** (off by default): “Android settings” → “Screen” → “Motion sensor”. When you switch it on,
   the app asks once for camera permission (open HA-Droid on the device). Home Assistant gets “Motion”; optionally
   motion wakes the display from standby. No pictures are stored or sent. Other apps can't use the camera meanwhile.
 - **Illuminance:** if the device has a light sensor, “Illuminance” (lx) appears in Home Assistant.
 
 ### Bluetooth sensors through the phone (beta)
 
-Off by default. Turn on “Phone settings” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
+Off by default. Turn on “Android settings” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
 Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Droid never reads the location
 itself. Devices that are found appear under Settings → Devices & services.
 

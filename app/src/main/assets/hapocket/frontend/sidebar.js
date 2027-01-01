@@ -16,7 +16,7 @@ function apply(el) {
     #sidebar-config .item-text::after { content:${JSON.stringify(name)}; font-size:var(--ha-font-size-m, 14px); }`;
 }
 
-// Die Datei kann mehrfach geladen werden (Home Assistant, Seite „Handy-Einstellungen“, App)
+// Die Datei kann mehrfach geladen werden (Home Assistant, Seite „Android-Einstellungen“, App)
 if (!window.__hapSidebar) customElements.whenDefined("ha-sidebar").then(() => {
   window.__hapSidebar = true;
   const proto = customElements.get("ha-sidebar").prototype;

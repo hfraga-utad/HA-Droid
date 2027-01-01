@@ -11,6 +11,7 @@ Read `docs/DEVELOPMENT.md` first: structure, languages, building and the things 
 - The page shows only what Home Assistant lacks or what is much easier here. Everything else is a link.
 - The release holds only `HA-Droid.apk` and `version.json`. Do not push while a build is running.
 - The secrets for signing are called `HAPOCKET_KEYSTORE_*`; renaming them means entering them again.
+- Keep `README.md` up to date with every change a user notices, including its table “How finished is it?” and the pictures.
 - Use `git pull --rebase` before pushing.
 
 ## Not yet checked on a real device
