@@ -505,5 +505,8 @@
   "cToneHint": "Les sonneries de cet appareil. Utilisez le bouton de test pour écouter.",
   "cToneDef": "Celle réglée dans Android",
   "cToneAlarm": "Sons d’alarme",
-  "cToneRing": "Sonneries"
+  "cToneRing": "Sonneries",
+  "resDel": "Supprimer la sauvegarde",
+  "resDelAsk": "Supprimer la sauvegarde du {d} ? Elle sera supprimée partout où elle est enregistrée : {w}. C’est irréversible.",
+  "resDeleted": "Sauvegarde supprimée"
 }

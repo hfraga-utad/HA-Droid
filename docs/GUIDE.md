@@ -144,6 +144,7 @@ A phone can be dropped or die. Set up a backup **off the device**:
 
 HA-Droid first saves the current state as “HA-Droid before restoring”, on the device and not encrypted. To undo the restore, restore that one.
 Home Assistant then restarts with the settings from the backup, and you sign in with the user from the backup.
+The bin next to a backup deletes it everywhere it is stored, also in the cloud.
 A backup from a newer Home Assistant version cannot be restored: update Home Assistant first.
 
 After moving to a new device: install HA-Droid, choose **restore from backup** on the first page of Home Assistant (or restore as above

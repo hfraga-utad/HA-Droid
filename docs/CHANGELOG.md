@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.130
+
+- **Delete backups** in the Android settings, tab “Backup”: tap the bin next to a backup. The list now also shows where each one is stored.
+
 ## 0.1.129
 
 - **Restore backups** in the Android settings, tab “Backup”: choose one from the list or add a file. HA-Droid saves the current state first, so you can go back.

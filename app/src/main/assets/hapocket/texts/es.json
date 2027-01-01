@@ -73,5 +73,6 @@
   "This model does not work with Home Assistant.": "Este modelo no funciona con Home Assistant.",
   "Home Assistant reports: {0}": "Home Assistant informa: {0}",
   "This backup no longer exists": "Esta copia ya no existe",
-  "HA-Droid before restoring": "HA-Droid antes de restaurar"
+  "HA-Droid before restoring": "HA-Droid antes de restaurar",
+  "this device": "este dispositivo"
 }

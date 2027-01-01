@@ -505,5 +505,8 @@
   "cToneHint": "De tonen van dit apparaat. Gebruik de testknop om te luisteren.",
   "cToneDef": "Zoals ingesteld in Android",
   "cToneAlarm": "Wekkertonen",
-  "cToneRing": "Beltonen"
+  "cToneRing": "Beltonen",
+  "resDel": "Back-up verwijderen",
+  "resDelAsk": "De back-up van {d} verwijderen? Hij verdwijnt overal waar hij staat: {w}. Dit kan niet ongedaan worden gemaakt.",
+  "resDeleted": "Back-up verwijderd"
 }

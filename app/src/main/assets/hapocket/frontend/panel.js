@@ -166,6 +166,7 @@ const TEXT = {
     wearStd: "(Standard)", wearQuiet: "Harmlose Meldungen ausblenden", wearQuietHint: "Meldungen, die ohne Root unter Android immer kommen und nichts bedeuten.",
     wearHidden: (n) => `${n} ausgeblendet seit dem Start`,
     wearStates: { warte: "wird gleich übernommen", aktiv: "aktiv", yaml: "in configuration.yaml festgelegt – bleibt so", nicht_moeglich: "bei dieser Home-Assistant-Version nicht möglich" },
+    resDel: "Backup löschen", resDelAsk: "Backup vom {d} löschen? Es verschwindet überall, wo es liegt: {w}. Das lässt sich nicht rückgängig machen.", resDeleted: "Backup gelöscht",
     resGo: "Wiederherstellen", resHint: "Ersetzt alle Einstellungen durch die aus dem Backup. Vorher wird der jetzige Stand gesichert. Danach meldest du dich mit dem Benutzer aus dem Backup an.", resNone: "Noch kein Backup da.", resFile: "Datei hinzufügen …", resAsk: "Backup vom {d} wiederherstellen? Die jetzigen Einstellungen werden ersetzt und Home Assistant startet neu. Das dauert ein paar Minuten.", resKey: "Dieses Backup ist verschlüsselt. Verschlüsselungs-Schlüssel:", resBadKey: "Der Schlüssel passt nicht zu diesem Backup", resRun: "Wird wiederhergestellt … Home Assistant startet gleich neu", resAdded: "Hinzugefügt – jetzt in der Liste antippen", resNewer: "braucht Home Assistant {v}",
     bak: "Backup", bakHint: "Sichert Einstellungen, Automationen und Verlauf. HA-Droid macht vor jedem Home-Assistant-Update automatisch eins.",
     bakNow: "Backup jetzt", bakRunning: "Backup läuft …", bakDone: "Backup fertig", bakLast: "Letztes Backup", bakNever: "noch keins",
@@ -330,6 +331,7 @@ const TEXT = {
     wearStd: "(default)", wearQuiet: "Hide harmless messages", wearQuietHint: "Messages that always appear on Android without root and mean nothing.",
     wearHidden: (n) => `${n} hidden since start`,
     wearStates: { warte: "applied shortly", aktiv: "active", yaml: "set in configuration.yaml – left as is", nicht_moeglich: "not possible with this Home Assistant version" },
+    resDel: "Delete backup", resDelAsk: "Delete the backup from {d}? It is removed everywhere it is stored: {w}. This cannot be undone.", resDeleted: "Backup deleted",
     resGo: "Restore", resHint: "Replaces all settings with the ones from the backup. The current state is saved first. Afterwards you sign in with the user from the backup.", resNone: "No backup yet.", resFile: "Add file …", resAsk: "Restore the backup from {d}? The current settings are replaced and Home Assistant restarts. This takes a few minutes.", resKey: "This backup is encrypted. Encryption key:", resBadKey: "The key does not match this backup", resRun: "Restoring … Home Assistant restarts in a moment", resAdded: "Added – now tap it in the list", resNewer: "needs Home Assistant {v}",
     bak: "Backup", bakHint: "Saves settings, automations and history. HA-Droid makes one automatically before every Home Assistant update.",
     bakNow: "Back up now", bakRunning: "Backing up …", bakDone: "Backup done", bakLast: "Last backup", bakNever: "none yet",
@@ -2177,10 +2179,15 @@ class HaPocketPanel extends HTMLElement {
       const when = new Date(b.date).toLocaleString(this._hass?.language || undefined, { dateStyle: "medium", timeStyle: "short" });
       const row = Object.assign(document.createElement("div"), { className: "row" + (i ? "" : " first") });
       const text = Object.assign(document.createElement("span"), { textContent: when });
-      text.append(Object.assign(document.createElement("small"), { textContent: `${b.name} · ${Math.max(1, Math.round(b.size / 1e6))} MB${b.newer ? ` · ${t.resNewer.replace("{v}", b.version)}` : ""}` }));
+      text.append(Object.assign(document.createElement("small"), { textContent: `${b.name} · ${b.where.join(", ")} · ${Math.max(1, Math.round(b.size / 1e6))} MB${b.newer ? ` · ${t.resNewer.replace("{v}", b.version)}` : ""}` }));
       const go = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.resGo, disabled: b.newer });
       go.addEventListener("click", () => this._resStart(b, when));
-      row.append(text, go); box.append(row);
+      const del = Object.assign(document.createElement("button"), { className: "plain", title: t.resDel });
+      del.setAttribute("aria-label", t.resDel); del.style.minHeight = del.style.minWidth = "40px";
+      del.append(Object.assign(document.createElement("ha-icon"), { icon: "mdi:delete-outline" }));
+      del.addEventListener("click", () => this._resDelete(b, when));
+      const acts = document.createElement("span"); acts.style.cssText = "flex:none;display:flex;gap:4px;align-items:center";
+      acts.append(del, go); row.append(text, acts); box.append(row);
     });
   }
 
@@ -2201,6 +2208,17 @@ class HaPocketPanel extends HTMLElement {
     } catch (err) { if (err?.message) this._toast(err.message); /* ohne Text: Home Assistant startet gerade neu */ }
     this._restoring = false;
     this._resLoad();
+  }
+
+  async _resDelete(b, when) {
+    const t = this._t;
+    if (this._restoring || !window.confirm(t.resDelAsk.replace("{d}", when).replace("{w}", b.where.join(", ")))) return;
+    this._all("#b-list button").forEach((x) => (x.disabled = true));
+    try {
+      const errors = Object.values((await this._hass.callWS({ type: "backup/delete", backup_id: b.id })).agent_errors || {});
+      this._toast(errors.length ? errors.join(" ") : t.resDeleted);
+    } catch (err) { this._toast(err?.message || t.failed); }
+    await this._resLoad(); this._bakCall(true);
   }
 
   async _resUpload(file) {

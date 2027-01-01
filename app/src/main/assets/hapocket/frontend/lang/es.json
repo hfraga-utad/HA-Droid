@@ -505,5 +505,8 @@
   "cToneHint": "Los tonos de este dispositivo. Usa el botón de prueba para escuchar.",
   "cToneDef": "La configurada en Android",
   "cToneAlarm": "Tonos de alarma",
-  "cToneRing": "Tonos de llamada"
+  "cToneRing": "Tonos de llamada",
+  "resDel": "Eliminar copia",
+  "resDelAsk": "¿Eliminar la copia del {d}? Se borra de todos los sitios donde está guardada: {w}. No se puede deshacer.",
+  "resDeleted": "Copia eliminada"
 }

@@ -505,5 +505,8 @@
   "cToneHint": "Le suonerie di questo dispositivo. Usa il pulsante di prova per ascoltare.",
   "cToneDef": "Quella impostata in Android",
   "cToneAlarm": "Suoni della sveglia",
-  "cToneRing": "Suonerie"
+  "cToneRing": "Suonerie",
+  "resDel": "Elimina backup",
+  "resDelAsk": "Eliminare il backup del {d}? Viene rimosso ovunque sia salvato: {w}. Non si può annullare.",
+  "resDeleted": "Backup eliminato"
 }

@@ -505,5 +505,8 @@
   "cToneHint": "Os toques que já existem neste dispositivo. Usa o botão de teste para ouvir.",
   "cToneDef": "A definida no Android",
   "cToneAlarm": "Toques de alarme",
-  "cToneRing": "Toques de chamada"
+  "cToneRing": "Toques de chamada",
+  "resDel": "Apagar backup",
+  "resDelAsk": "Apagar o backup de {d}? Desaparece de todos os sítios onde está guardado: {w}. Não dá para voltar atrás.",
+  "resDeleted": "Backup apagado"
 }

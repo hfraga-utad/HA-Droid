@@ -121,6 +121,8 @@ async def async_backup_list(hass: HomeAssistant) -> list[dict]:
         out.append({
             "id": b.backup_id, "agent": agent, "name": b.name, "date": b.date, "size": b.agents[agent].size,
             "version": b.homeassistant_version,
+            "where": [tr(hass, "dieses Gerät", "this device") if a in manager.local_backup_agents
+                      else getattr(manager.backup_agents.get(a), "name", a) for a in b.agents],
             "newer": bool(b.homeassistant_version) and AwesomeVersion(b.homeassistant_version) > AwesomeVersion(__version__),
         })
     return out[:8]
