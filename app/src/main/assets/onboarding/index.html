@@ -26,6 +26,11 @@
   .btn.primary { background:var(--v); border-color:var(--v); color:#fff; }
   footer .btn.primary { background:#fff; border-color:#fff; color:var(--dv); } footer .btn:not(.primary) { background:transparent; border-color:rgba(255,255,255,.55); color:#fff; }
   .btn:active { opacity:.75; }
+  /* Knöpfe bleiben sichtbar, auch wenn der Text darüber rollt; passt er nicht ganz, läuft er unten weich aus */
+  .acts { position:sticky; bottom:0; background:#fff; padding-bottom:2px; }
+  .text.more::after { content:""; position:sticky; bottom:0; flex:0 0 36px; margin-top:-36px; background:linear-gradient(rgba(255,255,255,0), #fff); pointer-events:none; }
+  .text.more .acts::before { content:""; position:absolute; left:0; right:0; top:-28px; height:28px; background:linear-gradient(rgba(255,255,255,0), #fff); pointer-events:none; }
+  .text.more:has(.acts)::after { display:none; }
   footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 20px 16px; color:#fff; }
   .dots { display:flex; gap:7px; }
   .dot { width:8px; height:8px; border-radius:4px; background:rgba(255,255,255,.45); transition:width .2s; }
@@ -37,11 +42,14 @@
   /* Hochkant (Handy): Bild über Text */
   @media (orientation: portrait) {
     .panel { flex-direction:column; gap:10px; padding:16px; max-height:none; }
-    .art { flex:0 0 30%; }
-    .text { flex:1 1 auto; justify-content:flex-start; }
+    /* Der Text bekommt den Platz, den er braucht; das Bild nimmt den Rest */
+    .art { flex:1 1 0; min-height:84px; max-height:30%; }
+    .text { flex:0 1 auto; justify-content:flex-start; }
     footer { flex-wrap:wrap; }
+    h1 { margin-bottom:4px; } .step { margin-bottom:8px; } ol, ul { line-height:1.42; }
     .nav { flex:1 0 100%; justify-content:space-between; }
   }
+  @media (orientation: portrait) and (max-height:620px) { .art { display:none; } }
 </style>
 </head>
 <body>
@@ -87,7 +95,7 @@
             <li data-i18n-html="s2c"><b>Benachrichtigung</b> erlauben – sie hält Home Assistant am Leben.</li>
             <li data-i18n-html="s2d">Gerät am besten dauerhaft ans <b>Ladegerät</b>.</li>
           </ol>
-          <div>
+          <div class="acts">
             <button class="btn primary" onclick="Pocket.openBattery()" data-i18n="s2btnBattery">Akku-Einstellung öffnen</button>
             <button class="btn" id="btnAutostart" onclick="Pocket.openAutostart()" data-i18n="s2btnAutostart">Autostart öffnen</button>
           </div>
@@ -201,9 +209,13 @@
     if (d > 0 && p === pages - 1) { Pocket.close(document.getElementById('hide').checked); return; }
     track.scrollTo({ left: (p + d) * track.clientWidth, behavior: 'smooth' });
   }
+  // Steht unten noch Text?
+  const texts = [...document.querySelectorAll('.text')];
+  function more() { texts.forEach(t => t.classList.toggle('more', t.scrollHeight - t.clientHeight - t.scrollTop > 6)); }
+  texts.forEach(t => t.addEventListener('scroll', more, { passive: true }));
   track.addEventListener('scroll', () => requestAnimationFrame(update));
-  window.addEventListener('resize', () => { track.scrollLeft = page() * track.clientWidth; update(); });
-  update();
+  window.addEventListener('resize', () => { track.scrollLeft = page() * track.clientWidth; update(); more(); });
+  update(); more();
 </script>
 </body>
 </html>

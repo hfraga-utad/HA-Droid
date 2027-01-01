@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.136
+
+- Welcome screens: the picture makes room for the text, and the buttons for battery and autostart are always visible. Before, they could be hidden below the edge on smaller phones or with larger text.
+
 ## 0.1.135
 
 - **Add devices step by step.** New page with devices found on your network, popular brands such as Xiaomi, Shelly, Tuya and TP-Link, a search box and a list of everything Home Assistant knows. Tap a brand, and Home Assistant asks for the rest. It appears once after the first setup, and later under “Connections” → “Add a device”. Brands that only use Zigbee lead to the Zigbee radio.
