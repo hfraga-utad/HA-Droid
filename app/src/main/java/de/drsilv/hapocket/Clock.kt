@@ -40,6 +40,7 @@ object Clock {
     const val ACTION_STOP = "de.drsilv.hapocket.RING_STOP"
     const val ACTION_SNOOZE = "de.drsilv.hapocket.RING_SNOOZE"
     private const val CHANNEL = "ringing"
+    private const val SIREN = "hapocket/frontend/alarm.mp3"
     private const val NOTIF_ID = 41
     private const val RING_MAX_MS = 10 * 60_000L          // spätestens dann von selbst aus
     private const val TIMER_RING_MAX_MS = 3 * 60_000L
@@ -239,7 +240,7 @@ object Clock {
         val rampMs = if (heat) 0L else ramp(app) * 1000L
         val start = System.currentTimeMillis()
         fun level(): Float = if (rampMs <= 0) 1f else (0.06f + 0.94f * ((System.currentTimeMillis() - start).toFloat() / rampMs)).coerceAtMost(1f)
-        if (sound(app) == "alarm") {
+        if (heat || sound(app) == "alarm") {
             try {
                 val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
                     ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
@@ -247,7 +248,9 @@ object Clock {
                 val mp = MediaPlayer()
                 mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                mp.setDataSource(app, uri)
+                // Hitzealarm: eigene Sirene (dieselbe wie auf den Lautsprechern) – Wecktöne sind oft zu sanft
+                if (heat) app.assets.openFd(SIREN).use { mp.setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+                else mp.setDataSource(app, uri)
                 mp.isLooping = true
                 mp.setVolume(level(), level())
                 mp.prepare(); mp.start()

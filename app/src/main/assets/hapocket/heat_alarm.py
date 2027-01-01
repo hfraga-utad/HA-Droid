@@ -13,6 +13,7 @@ import time
 from homeassistant.components.media_player.browse_media import async_process_play_media_url
 from homeassistant.core import HomeAssistant, State, callback
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import slugify
 
 from .const import CONF_HEAT_ALARM, DOMAIN
 from .lang import tr
@@ -23,11 +24,18 @@ ALARM_DOMAINS = ("siren", "media_player", "light")
 RUN_S = 90           # kürzer als ALARM_RUN_MS in Heat.kt: danach beendet die App Home Assistant
 TEST_S = 10
 PUSH_EVERY_S = 15
+SPEAK_AFTER_S = 5    # erst der Ton der Mitteilung (etwa 5 s), dann die Ansage
 BLINK_S = 1.5
 VOLUME = 0.8
 VOLUME_SET = 4       # MediaPlayerEntityFeature.VOLUME_SET
 SOUND = f"/{DOMAIN}_static/alarm.mp3"
 TAG = f"{DOMAIN}_heat_alarm"
+# Ansage auf Android-Handys. Dort spricht die Stimme des Handys, deshalb kurz und in der Sprache von Home Assistant.
+SPOKEN = {
+    "de": ("Alarm! Der Akku von HA Pocket ist zu heiß! Sofort nachsehen!", "Das ist ein Probealarm. Alles in Ordnung."),
+    "en": ("Alarm! The HA Pocket battery is too hot! Check on it now!", "This is a test alarm. Everything is fine."),
+    "pt": ("Alarme! A bateria do HA Pocket está demasiado quente! Vá ver já!", "Isto é um teste do alarme. Está tudo bem."),
+}
 STOP_ACTION = "HAPOCKET_HEAT_STOP"            # Knopf „Stopp“ in der Mitteilung auf dem Handy
 
 
@@ -39,6 +47,14 @@ def alarm_entities(entry) -> list[str]:
 def phones(hass: HomeAssistant) -> list[str]:
     """Nachrichten-Dienste der Handys mit der App „Home Assistant“."""
     return [n for n in hass.services.async_services_for_domain("notify") if n.startswith("mobile_app_")]
+
+
+@callback
+def android_phones(hass: HomeAssistant) -> list[str]:
+    """Nur diese können die Ansage; ein iPhone zeigte stattdessen das Wort „TTS“ an."""
+    names = {slugify(f"mobile_app_{e.data.get('device_name')}") for e in hass.config_entries.async_entries("mobile_app")
+             if "android" in str(e.data.get("os_name", "")).lower()}
+    return [n for n in phones(hass) if n in names]
 
 
 @callback
@@ -122,6 +138,13 @@ class HeatAlarm:
                 await asyncio.gather(*(self._call("notify", n, {"title": title, "message": text, "data": data}) for n in names))
             elif ids := phone_entities(self.hass):
                 await self._call("notify", "send_message", {"entity_id": ids, "title": title, "message": text})
+            # Ansage mit voller Wecker-Lautstärke: der Ton der Mitteilung ist je nach Handy kurz und leise
+            if speakers := android_phones(self.hass):
+                if await self._wait(stop, SPEAK_AFTER_S):
+                    return
+                spoken = SPOKEN.get((self.hass.config.language or "")[:2], SPOKEN["en"])[test]
+                await asyncio.gather(*(self._call("notify", n, {"message": "TTS", "data": {
+                    "ttl": 0, "priority": "high", "media_stream": "alarm_stream_max", "tts_text": spoken}}) for n in speakers))
             left = end - time.monotonic()
             if test or left <= 0 or await self._wait(stop, min(PUSH_EVERY_S, left)):
                 return

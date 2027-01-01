@@ -184,7 +184,8 @@ itself – no automation needed.
   and lights you chose join in for up to 90 seconds. “Stop” on the device, on the page or on a phone ends it. About 2½ minutes
   later Home Assistant pauses too.
 
-Everything starts again at 40 °C. Try it once with **Test alarm**. Android phones play it at their alarm volume; on an iPhone, allow
+Everything starts again at 40 °C. Try it once with **Test alarm**. The device and speakers play a siren.
+Android phones play their notification sound and then speak the warning at full alarm volume; on an iPhone, allow
 critical notifications in the Home Assistant app. “Stop” on a phone needs a connection to Home Assistant.
 
 It depends on the device still working and does not replace a smoke detector. Do not keep using a swollen battery.

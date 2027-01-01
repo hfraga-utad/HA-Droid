@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.112
+
+- **Louder heat alarm:** the device and the speakers now play a siren instead of the wake-up tone. Android phones also speak the warning at full alarm volume.
+
 ## 0.1.111
 
 - **New: heat alarm at 50 °C:** the device rings loudly, and so do all phones with the Home Assistant app, even if they are muted. You can add sirens, speakers and flashing lights under “HA-Pocket” → “Battery”, with a test button. “Stop” on the device, on the page or on a phone ends it everywhere.

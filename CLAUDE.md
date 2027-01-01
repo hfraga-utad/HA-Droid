@@ -778,3 +778,5 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   WS `hapocket/heat_alarm`. “Stop” on a phone arrives as event `mobile_app_notification_action`.
 - Only 45 °C comes from sources (usual limit for charging Li-ion); the other values are our own choice with a margin.
 - **Check on a device:** test alarm (sound, full screen with “Stop”), muted phone, real siren/speaker, `dumpsys battery set temp 510`.
+- 0.1.112: `Clock.ring("heat")` plays `frontend/alarm.mp3` (siren) instead of the wake-up tone. The companion app cannot play a sound of ours, so
+  Android phones also get `message: TTS` with `media_stream: alarm_stream_max` (never to iPhones: they would show the word “TTS”).

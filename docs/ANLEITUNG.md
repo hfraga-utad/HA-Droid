@@ -197,7 +197,8 @@ Der **Hitzeschutz** (gleiche Seite, ab Werk an) misst die Akkutemperatur und gre
   Sirenen, Lautsprecher und Lichter machen bis zu 90 Sekunden mit. „Stopp“ am Gerät, auf der Seite oder am Handy beendet ihn.
   Etwa 2½ Minuten später pausiert auch Home Assistant.
 
-Bei 40 °C startet alles wieder. Am besten einmal mit **Probealarm** testen. Android-Handys läuten mit ihrer Wecker-Lautstärke; am
+Bei 40 °C startet alles wieder. Am besten einmal mit **Probealarm** testen. Gerät und Lautsprecher spielen eine Sirene.
+Android-Handys spielen ihren Mitteilungs-Ton und sprechen die Warnung dann mit voller Wecker-Lautstärke; am
 iPhone in der App „Home Assistant“ kritische Mitteilungen erlauben. „Stopp“ am Handy braucht eine Verbindung zu Home Assistant.
 
 Er hängt davon ab, dass das Gerät noch funktioniert, und ersetzt keinen Rauchmelder. Einen aufgeblähten Akku nicht weiter benutzen.
