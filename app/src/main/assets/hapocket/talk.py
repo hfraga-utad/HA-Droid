@@ -20,8 +20,10 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
 
+from .daily_texts import DAILY
 from .services import CONF_TALK, weather_entity
 from .correct import plain
+from .daily import LOCAL_ONLY, Daily, NoNet, sentences
 from .talk_texts import DAYS, LOOSE, OFF, OFF_NAME, SKY, TALK
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,8 +32,9 @@ TOPICS = {
     "weather": ("now", "today", "tomorrow", "rain_today", "rain_tomorrow"),
     "holiday": ("holiday_today", "holiday_tomorrow", "holiday_next"),
     "news": ("news",),
+    "web": (),           # Währungen, Radio und Wikipedia in daily.py
 }
-LOOSE_TOPICS = {"weather": ("rain", "sky", "forecast"), "holiday": ("holiday",), "news": ("news",)}
+LOOSE_TOPICS = {"weather": ("rain", "sky", "forecast"), "holiday": ("holiday",), "news": ("news",), "web": ()}
 # Gibt es für fast alle Länder und Sprachen, ohne Konto. Geholt wird nur auf Nachfrage.
 NEWS = "https://news.google.com/rss"
 HEADLINES = 5
@@ -76,8 +79,10 @@ def _register(manager, sentences: list[str], answer) -> Callable[[], None]:
 
 
 class Talk:
-    def __init__(self, hass: HomeAssistant) -> None:
+    def __init__(self, hass: HomeAssistant, coordinator) -> None:
         self.hass = hass
+        self.daily = Daily(hass, coordinator)
+        self._ai: bool | None = None
         self._on: set[str] = set()
         self._topics: set[str] = set()
         self._language = ""
@@ -88,24 +93,27 @@ class Talk:
         self._on = {t for t in entry.options.get(CONF_TALK, []) if t in TOPICS}
         other_ai = any(e.platform != "conversation" and e.domain == "conversation" and not e.disabled_by
                        for e in er.async_get(self.hass).entities.values())
+        self.daily.web = "web" in self._on
         topics = self._on if other_ai else set(TOPICS)
         # Nur die eingestellte Sprache: jeder Satz kostet bei jeder Frage Rechenzeit, auf schwachen Geräten spürbar
         language = (self.hass.config.language or "").split("-")[0].lower()
         language = language if language in TALK else "en"
-        if topics == self._topics and language == self._language:
+        if topics == self._topics and language == self._language and other_ai == self._ai:
             return
         self.async_stop()
         try:
             from homeassistant.components.conversation import get_agent_manager
             manager = get_agent_manager(self.hass)
-            for topic in topics:
+            daily = sentences(language, LOCAL_ONLY if other_ai else None)
+            self._off.append(_register(manager, list(daily), self._answer_daily(daily)))
+            for topic in topics - {"web"}:
                 kinds: dict[str, str] = {}   # Satz → Frage, freie Sätze → „~“ und ihre Art
                 for question in TOPICS[topic]:
                     kinds.update(dict.fromkeys(TALK[language][question], question))
                 for kind in LOOSE_TOPICS[topic]:
                     kinds.update(dict.fromkeys(LOOSE[language][kind], f"~{kind}"))
                 self._off.append(_register(manager, list(kinds), self._answer(topic, kinds)))
-            self._topics, self._language = topics, language
+            self._topics, self._language, self._ai = topics, language, other_ai
         except Exception:  # noqa: BLE001 – künftige Version von Home Assistant: ohne diese Sätze läuft alles andere weiter
             _LOGGER.exception("Fragen nach Wetter und Feiertagen nicht verfügbar")
 
@@ -113,7 +121,27 @@ class Talk:
     def async_stop(self) -> None:
         for off in self._off:
             off()
-        self._off, self._topics = [], set()
+        self._off, self._topics, self._ai = [], set(), None
+
+    def _answer_daily(self, kinds: dict[str, str]):
+        async def answer(user_input, result) -> str:
+            language = user_input.language or self.hass.config.language
+            lang = (language or "").split("-")[0].lower()
+            lang = lang if lang in TALK else "en"
+            say = DAILY[lang]["say"]
+            kind = kinds.get(getattr(getattr(result, "intent_sentence", None), "text", None) or "", "help")
+            slots = {n: str(e.value).strip() for n, e in (getattr(result, "entities", None) or {}).items()}
+            try:
+                return await self.daily.async_answer(kind, user_input.text, lang, slots)
+            except NoNet:
+                return OFF[lang].format(s=OFF_NAME[lang][3])
+            except (ClientError, TimeoutError) as err:
+                _LOGGER.warning("Keine Antwort auf %s: %s", kind, err)
+                return say["app"] if kind.startswith(("alarm", "remind")) else say["no_net"]
+            except Exception:  # noqa: BLE001
+                _LOGGER.exception("Keine Antwort auf %s", kind)
+                return say["app"] if kind.startswith(("alarm", "remind")) else say["no_math"]
+        return answer
 
     def _answer(self, topic: str, kinds: dict[str, str]):
         async def answer(user_input, result) -> str:

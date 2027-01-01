@@ -278,6 +278,22 @@ Turn them on under **“Android settings” → “Connections” → “Useful 
 This needs no AI, but weather and news need internet. The weather comes from Met.no, which gets your approximate location. The headlines come from
 Google News, which gets your country and language, and only when you ask. To remove a service, use Settings → Devices & services.
 
+### More to ask, without AI
+
+| Ask | Needs |
+|---|---|
+| “Wake me tomorrow at half past six”, “What alarms do I have?”, “Cancel the alarm” | – |
+| “Remind me in 10 minutes to check the oven” | – |
+| “What do I have today?”, “When is my next appointment?” | a calendar |
+| “What’s on my shopping list?”, “Take milk off the list” | a list |
+| “What is 15 percent of 80?”, “How many grams in a pound?” | – |
+| “When does the sun set?” | – |
+| “How much is 50 dollars in euros?”, “Who was Darwin?”, “Play radio …”, “Stop the radio” | internet and the service “Facts and radio” |
+| “Tell me a joke”, “Flip a coin”, “Roll a die”, “What can you do?” | – |
+
+Currencies come from the European Central Bank (frankfurter.dev), facts from Wikipedia, stations from Radio Browser. With an AI assistant set up, HA-Droid leaves
+sums and facts to the AI and keeps the rest. In automations, the radio is the media player “HA-Droid Speaker”.
+
 ### Timers and alarms (from 0.1.134)
 
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,

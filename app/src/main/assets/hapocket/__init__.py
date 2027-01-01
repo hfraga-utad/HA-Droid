@@ -51,9 +51,9 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.UPDATE, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON,
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
-    Platform.STT, Platform.TTS,
+    Platform.STT, Platform.TTS, Platform.MEDIA_PLAYER,
 ]
-PANEL_VERSION = "0.38.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.39.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -114,7 +114,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
         self.auto_update = AutoUpdate(hass, self)
-        self.talk = Talk(hass)
+        self.talk = Talk(hass, self)
         self.voice_last: dict = {}   # heard, answer, error der letzten Frage
         self.local_voice = LocalVoice(hass, self)
         self.bluetooth = PhoneBluetooth(hass, self)
@@ -560,6 +560,7 @@ async def _ws_clock_get(hass: HomeAssistant, connection: websocket_api.ActiveCon
         vol.Optional("days", default=0): vol.All(int, vol.Range(min=0, max=127)),
         vol.Optional("label", default=""): vol.All(str, vol.Length(max=40)),
         vol.Optional("enabled", default=True): bool,
+        vol.Optional("date", default=""): vol.Match(r"^(\d{4}-\d{2}-\d{2})?$"),   # einmalig an diesem Tag
     }],
 })
 @websocket_api.require_admin

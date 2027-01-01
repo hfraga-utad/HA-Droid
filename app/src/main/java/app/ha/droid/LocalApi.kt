@@ -227,6 +227,7 @@ class LocalApi(
             .put("voice_volume", Voice.volume(ctx))
             .put("wakeword_anim_custom", WakeAnimation.customFile(paths) != null)
             .put("clock", Clock.status(ctx))
+            .put("media", Radio.status(ctx))
             .put("motion", Motion.status(ctx))
             .put("ble", BleScan.status(ctx))
             .put("light_available", LightSensor.available)
@@ -358,6 +359,14 @@ class LocalApi(
                 Screen.timersChanged()
                 reply(200, Clock.status(ctx))
             }
+            method == "POST" && path == "/media/play" -> {
+                val dec = { k: String -> query[k]?.let { java.net.URLDecoder.decode(it, "UTF-8") }.orEmpty() }
+                Radio.play(ctx, dec("url"), dec("title")); reply(200, Radio.status(ctx))
+            }
+            method == "POST" && path == "/media/stop" -> { Radio.stop(); reply(200, Radio.status(ctx)) }
+            method == "POST" && path == "/media/pause" -> { Radio.pause(); reply(200, Radio.status(ctx)) }
+            method == "POST" && path == "/media/resume" -> { Radio.resume(ctx); reply(200, Radio.status(ctx)) }
+            method == "POST" && path == "/media/volume" -> { query["v"]?.toIntOrNull()?.let { Radio.setVolume(ctx, it) }; reply(200, Radio.status(ctx)) }
             method == "GET" && path == "/clock/tones" -> reply(200, Clock.tones(ctx))
             method == "POST" && path == "/clock/alarms" -> {
                 val arr = org.json.JSONArray(java.net.URLDecoder.decode(query["list"] ?: "[]", "UTF-8"))

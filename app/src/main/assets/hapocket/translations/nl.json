@@ -148,6 +148,11 @@
       "tts_phone": {
         "name": "Stem van het apparaat"
       }
+    },
+    "media_player": {
+      "speaker": {
+        "name": "Luidspreker"
+      }
     }
   },
   "issues": {

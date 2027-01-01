@@ -204,6 +204,7 @@ class HaService : Service() {
         }
         if (step == 2 && updating) return false   // das Umschalten auf eine neue Version nicht unterbrechen
         try { WakeWord.stop() } catch (_: Exception) {}
+        Radio.stop()
         try { Motion.stop() } catch (_: Exception) {}
         try { EspHome.stopAll() } catch (_: Exception) {}
         if (step == 2) {
@@ -596,6 +597,7 @@ class HaService : Service() {
         Heat.stop()
         try { api?.stop() } catch (_: Exception) {}
         try { WakeWord.stop() } catch (_: Exception) {}
+        Radio.stop()
         try { WriteMeter.save(this) } catch (_: Exception) {}
         try { Motion.stop() } catch (_: Exception) {}
         BleScan.stop()

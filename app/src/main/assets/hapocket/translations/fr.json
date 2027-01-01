@@ -148,6 +148,11 @@
       "tts_phone": {
         "name": "Voix de l’appareil"
       }
+    },
+    "media_player": {
+      "speaker": {
+        "name": "Haut-parleur"
+      }
     }
   },
   "issues": {

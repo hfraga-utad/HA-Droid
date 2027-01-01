@@ -4,6 +4,20 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.142
+
+**Many more things to ask, without AI, in all seven languages:**
+
+- **Alarms and reminders:** “Wake me at half past six”, “Remind me at 6 pm to call Anna”, “What alarms do I have?”, “Cancel the alarm”. They ring on the device, also while Home Assistant restarts.
+- **Calendar and lists:** “What do I have today?”, “When is my next event?”, “What’s on my shopping list?”, “Take milk off the list”.
+- **Sums, units and currencies:** “What is 15 percent of 80?”, “How many grams in a pound?”, “How much is 50 dollars in euros?”.
+- **Radio:** “Play radio …” on the device itself. It goes quiet while you talk to the assistant or an alarm rings.
+- **Sunrise and sunset, Wikipedia** (“Who was Darwin?”), **jokes, coin and dice.** Ask “What can you do?” for a short list.
+- Currencies, radio and Wikipedia need internet and are one service: “Connections” → “Useful services” → “Facts and radio”.
+- The device is now a speaker in Home Assistant (media player), for radio, music and announcements.
+
+The app grows by less than 0.1 MB, and a spoken command takes no longer than before.
+
 ## 0.1.141
 
 - Voice after an update or restart, second part: a recording that began muted stayed muted even with the app open. HA-Droid now opens the microphone again within seconds.

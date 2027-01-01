@@ -99,13 +99,16 @@ object Clock {
 
     // ---- Wecker ----------------------------------------------------------------------------------------
 
-    /** days: Bit 0 = Montag … Bit 6 = Sonntag; 0 = einmalig (schaltet sich danach aus) */
-    data class Alarm(val id: Int, val hour: Int, val minute: Int, val days: Int, val label: String, val enabled: Boolean) {
+    /**
+     * days: Bit 0 = Montag … Bit 6 = Sonntag; 0 = einmalig (schaltet sich danach aus).
+     * date: nur an diesem Tag („2027-01-31“, per Sprache gestellt); verschwindet danach.
+     */
+    data class Alarm(val id: Int, val hour: Int, val minute: Int, val days: Int, val label: String, val enabled: Boolean, val date: String = "") {
         fun json() = JSONObject().put("id", id).put("hour", hour).put("minute", minute).put("days", days)
-            .put("label", label).put("enabled", enabled)
+            .put("label", label).put("enabled", enabled).put("date", date)
         companion object {
             fun from(o: JSONObject) = Alarm(o.getInt("id"), o.getInt("hour").coerceIn(0, 23), o.getInt("minute").coerceIn(0, 59),
-                o.optInt("days") and 0x7f, o.optString("label").take(40), o.optBoolean("enabled", true))
+                o.optInt("days") and 0x7f, o.optString("label").take(40), o.optBoolean("enabled", true), o.optString("date").takeIf { Regex("\\d{4}-\\d{2}-\\d{2}").matches(it) }.orEmpty())
         }
     }
 
@@ -127,6 +130,11 @@ object Clock {
         val c = Calendar.getInstance().apply {
             timeInMillis = from
             set(Calendar.HOUR_OF_DAY, a.hour); set(Calendar.MINUTE, a.minute); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+        }
+        if (a.date.isNotEmpty()) {
+            val (y, m, d) = a.date.split('-').map { it.toInt() }
+            c.set(y, m - 1, d)
+            return c.timeInMillis.takeIf { it > from }
         }
         for (i in 0..7) {
             if (c.timeInMillis > from) {
@@ -173,7 +181,7 @@ object Clock {
             val a = due.firstOrNull()
             title = a?.let { "%02d:%02d".format(it.hour, it.minute) + if (it.label.isNotBlank()) " · ${it.label}" else "" } ?: tr("Wecker", "Alarm")
             // einmalige Wecker ausschalten
-            if (due.any { it.days == 0 }) setAlarms(ctx, alarms(ctx).map { if (it in due && it.days == 0) it.copy(enabled = false) else it })
+            if (due.any { it.days == 0 }) setAlarms(ctx, alarms(ctx).filterNot { it in due && it.date.isNotEmpty() }.map { if (it in due && it.days == 0) it.copy(enabled = false) else it })
         }
         prefs(ctx).edit().remove("clock_planned").apply()
         schedule(ctx)
@@ -242,6 +250,7 @@ object Clock {
         ringing = title; ringKind = kind; ringSince = System.currentTimeMillis()
         val maxMs = if (test && heat) 10_000L else if (test) 8000L else if (kind == "timer") TIMER_RING_MAX_MS else RING_MAX_MS
         ringUntil = ringSince + maxMs
+        Radio.duck(app)
         if (!test) AppLog.i(tr("Klingeln: $title", "Ringing: $title"))
         // Vor dem Aufwecken: nur bei dunklem Bildschirm öffnet Android das Klingel-Bild von selbst
         if (Screen.visible) hideNotification(app) else showNotification(app)
@@ -322,6 +331,7 @@ object Clock {
         val kind = ringKind
         ringing = null; ringKind = null
         stopSound(app)
+        Radio.duck(app)
         if (snooze && kind == "alarm") {
             val at = System.currentTimeMillis() + snoozeMin(app) * 60_000L
             prefs(app).edit().putLong("clock_snooze_at", at).putString("clock_snooze_label", title).apply()

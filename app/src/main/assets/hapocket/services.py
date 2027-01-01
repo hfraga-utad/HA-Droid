@@ -44,6 +44,7 @@ SERVICES: dict[str, Service] = {
     "weather": Service((), (), True, "weather"),
     "holiday": Service(("holiday",), (), True, "holiday"),
     "news": Service((), (), False, "news"),
+    "web": Service((), (), True, "web"),
     "planner": Service(("local_calendar", "local_todo"), (), True),
     "omie": Service(("omie",), ("PT", "ES")),
     "workday": Service(("workday",)),

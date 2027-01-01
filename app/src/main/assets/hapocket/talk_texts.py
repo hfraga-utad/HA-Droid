@@ -180,7 +180,7 @@ OFF = {
     "nl": "Dit is nog niet ingesteld. Open de Android-instellingen, dan Verbindingen, en kies de dienst {s}.",
 }
 OFF_NAME = {   # wie auf der Seite (svcList in panel.js)
-    "de": ("Wetter fragen", "Feiertage", "Nachrichten"), "en": ("Ask about the weather", "Public holidays", "News"), "pt": ("Perguntar pelo tempo", "Feriados", "Notícias"),
-    "es": ("Preguntar por el tiempo", "Festivos", "Noticias"), "fr": ("Demander la météo", "Jours fériés", "Actualités"), "it": ("Chiedere il tempo", "Festività", "Notizie"),
-    "nl": ("Naar het weer vragen", "Feestdagen", "Nieuws"),
+    "de": ("Wetter fragen", "Feiertage", "Nachrichten", "Wissen und Radio"), "en": ("Ask about the weather", "Public holidays", "News", "Facts and radio"), "pt": ("Perguntar pelo tempo", "Feriados", "Notícias", "Curiosidades e rádio"),
+    "es": ("Preguntar por el tiempo", "Festivos", "Noticias", "Datos y radio"), "fr": ("Demander la météo", "Jours fériés", "Actualités", "Infos et radio"), "it": ("Chiedere il tempo", "Festività", "Notizie", "Curiosità e radio"),
+    "nl": ("Naar het weer vragen", "Feestdagen", "Nieuws", "Weetjes en radio"),
 }

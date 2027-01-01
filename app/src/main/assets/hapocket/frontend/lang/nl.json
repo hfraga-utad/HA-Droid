@@ -554,6 +554,10 @@
       "Nieuws",
       "‘Wat is het nieuws?’ leest vijf koppen voor (Google Nieuws)"
     ],
+    "web": [
+      "Weetjes en radio",
+      "‘Wie was Rembrandt?’, ‘Hoeveel is 50 dollar in euro?’, ‘Speel radio …’ (Wikipedia, ECB-koersen, Radio Browser)"
+    ],
     "planner": [
       "Kalender en taken",
       "Opgeslagen op dit apparaat"

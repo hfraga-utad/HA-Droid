@@ -76,7 +76,7 @@ object Voice {
         return f
     }
 
-    private fun set(s: State) { state = s; since = System.currentTimeMillis() }
+    private fun set(s: State) { state = s; since = System.currentTimeMillis(); Radio.duck(appCtx) }
 
     // ---- Lautstärke: für die Dauer von Frage und Antwort auf den gewählten Wert, danach zurück ----------
 

@@ -10,10 +10,10 @@ from aiohttp import web
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "http://127.0.0.1:8123"
-CONFIG = "frontend:\nconfig:\nrecorder:\nhistory:\nconversation:\nassist_pipeline:\nzeroconf:\nlogger:\n  default: warning\n"
+CONFIG = "frontend:\nconfig:\nrecorder:\nhistory:\nconversation:\nassist_pipeline:\nzeroconf:\nsun:\nlogger:\n  default: warning\n"
 STATUS = {
     "app_version": "0.1.0", "ha_installed": "2026.12.3", "ha_latest": "2026.12.4", "update_running": False, "app_installed": "0.1.0",
-    "app_latest": "0.1.0", "battery_level": 80, "battery_temperature": 28.0, "charging": True, "storage_free_gb": 20.0,
+    "app_latest": "0.1.0", "battery_level": 80, "battery_temperature": 28.0, "charging": True, "storage_free_gb": 20.0, "media": {"state": "idle", "title": "", "volume": 80},
     "heat": {"enabled": True, "state": "ok"}, "screen_on": True, "voice": False, "wakeword": False, "ble": {"enabled": False, "available": True},
 }
 
@@ -80,12 +80,18 @@ async def check(session, ha):
     assert (await call(type="hapocket/backup/list"))["backups"], "no backup in the list"
     # Useful services: the local ones must work, the ones on the internet may be down for a moment
     await call(type="config/core/update", country="PT", language="pt", latitude=41.15, longitude=-8.61, time_zone="Europe/Lisbon")
-    result = await call(type="hapocket/services", add=["weather", "holiday", "news", "planner", "omie", "workday", "gdacs"])
+    result = await call(type="hapocket/services", add=["weather", "holiday", "news", "web", "planner", "omie", "workday", "gdacs"])
     print("services that failed:", result["failed"] or "none")
     assert not {"holiday", "planner", "workday"} & set(result["failed"]), result
+    async with session.post(f"{BASE}/api/config/config_entries/flow", json={"handler": "radio_browser"}, headers=head) as r: flow = await r.json()
+    if flow.get("type") == "form":
+        async with session.post(f"{BASE}/api/config/config_entries/flow/{flow['flow_id']}", json={}, headers=head) as r: await r.read()
     await asyncio.sleep(5)
     for question, bad, online in (("amanhã é feriado ou não", "Não encontro", False), ("qual é o próximo feriado", "Não encontro", False), ("como está o tempo", "Não consigo", True),
-                                  ("vai chover amanhã", "Não consigo", True), ("Quais são as principais notícias?", "Não consigo", True)):
+                                  ("vai chover amanhã", "Não consigo", True), ("Quais são as principais notícias?", "Não consigo", True),
+                                  ("quanto é 15% de 80", "Não consegui", False), ("a que horas nasce o sol", "Não consegui", False), ("que alarmes tenho", "Não consigo", False),
+                                  ("o que tenho hoje", "Não encontro", False), ("o que está na lista de tarefas", "Não encontro", False), ("quem foi Luís de Camões", "Preciso de", True),
+                                  ("quanto são 50 dólares em euros", "Preciso de", True), ("põe a tocar a Antena 1", "Não encontro", True)):
         answer = (await call(type="conversation/process", text=question, language="pt"))["response"]
         text = answer["speech"]["plain"]["speech"]
         print(f"  {question} -> {text}")

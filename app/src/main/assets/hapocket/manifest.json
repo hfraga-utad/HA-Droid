@@ -9,6 +9,7 @@
     "conversation",
     "frontend",
     "http",
+    "media_source",
     "onboarding",
     "panel_custom",
     "websocket_api"
@@ -18,7 +19,7 @@
   "iot_class": "local_polling",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.45.0",
+  "version": "0.46.0",
   "zeroconf": [
     "_hapocket._tcp.local."
   ],

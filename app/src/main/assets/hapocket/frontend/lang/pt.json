@@ -554,6 +554,10 @@
       "Notícias",
       "“Quais são as notícias?” lê cinco títulos em voz alta (Google Notícias)"
     ],
+    "web": [
+      "Curiosidades e rádio",
+      "“Quem foi Camões?”, “Quanto são 50 dólares em euros?”, “Põe a tocar a Antena 1” (Wikipédia, câmbios do BCE, Radio Browser)"
+    ],
     "planner": [
       "Calendário e tarefas",
       "Guardados neste dispositivo"

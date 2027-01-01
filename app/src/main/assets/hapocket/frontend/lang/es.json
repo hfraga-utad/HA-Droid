@@ -554,6 +554,10 @@
       "Noticias",
       "«¿Cuáles son las noticias?» lee cinco titulares en voz alta (Google Noticias)"
     ],
+    "web": [
+      "Datos y radio",
+      "«¿Quién fue Cervantes?», «¿Cuánto son 50 dólares en euros?», «Pon la radio …» (Wikipedia, cambios del BCE, Radio Browser)"
+    ],
     "planner": [
       "Calendario y tareas",
       "Guardados en este dispositivo"

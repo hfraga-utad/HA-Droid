@@ -82,7 +82,7 @@ plus up to three values from your home. A tap wakes it. The camera can wake it t
 
 ### 🧰 And the rest
 
-- **Weather, holidays and news by voice**, without AI: “Will it rain tomorrow?”
+- **Everyday questions by voice**, without AI: weather, news, alarms, reminders, calendar, shopping list, sums, currencies, radio and Wikipedia
 - **Alarms and timers** that ring even while Home Assistant restarts, with the tones already on your device
 - **Remote access** through Tailscale, without opening ports on your router
 - **Backups** to OneDrive or an SD card, and automatically before every Home Assistant update. Restore them with one tap
@@ -108,7 +108,7 @@ HA-Droid is a **beta**. Please set up backups before you rely on it.
 |---|---|
 | ✅ **Tested on devices by the original project** | Home Assistant on Android, Zigbee with the ESP32-C6, updates, backups, alarms, standby |
 | 🟡 **Tried on a phone for the first time** | receiving Bluetooth sensors, the new start screen and settings page, understanding speech |
-| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, weather and news by voice, the setup wizard |
+| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, everyday questions by voice, the radio, the setup wizard |
 
 The original project tested on a Motorola moto g05 (Android 15), a Redmi Pad 2 (Android 16) and a ZTE Blade A7 (Android 8.1).
 
