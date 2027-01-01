@@ -19,6 +19,11 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
+    <!-- Bluetooth-Sensoren über das Handy (standardmäßig aus): Android zählt die Suche nach BLE-Geräten als Standort.
+         Der Standort selbst wird nie abgefragt. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+
     <!-- Bluetooth LE zum ESP32-C6 (Zigbee). Verbindung nur zu bekannter Adresse, kein Suchen. -->
     <uses-permission android:name="android.permission.BLUETOOTH" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />

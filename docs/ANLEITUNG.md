@@ -243,6 +243,16 @@ schneller. Mit dem Weckwort lässt sich eine laufende Antwort unterbrechen, Anti
   gespeichert oder gesendet. Andere Apps können die Kamera in der Zeit nicht nutzen.
 - **Helligkeit:** Hat das Gerät einen Lichtsensor, erscheint „Helligkeit“ (lx) in Home Assistant.
 
+### Bluetooth-Sensoren über das Handy (Beta)
+
+Standardmäßig aus. „HA-Pocket“ → „Zigbee & MQTT“ → **„Sensoren empfangen“** einschalten. Android fragt nach dem Standort,
+weil es die Bluetooth-Suche dazu zählt: **„Immer zulassen“** wählen und den Standort am Gerät eingeschaltet lassen. Den Standort
+selbst fragt HA-Pocket nie ab. Gefundene Geräte erscheinen unter Einstellungen → Geräte & Dienste.
+
+- Geht: Sensoren, die ihre Werte einfach aussenden (Xiaomi, BTHome/Shelly BLU, SwitchBot, Govee, Ruuvi, iBeacon …).
+- Geht nicht: Geräte, die eine feste Verbindung brauchen (Schlösser, viele Motoren).
+- Mit dunklem Bildschirm lässt Android nur bekannte Sensor-Arten durch.
+
 ## 8. Updates
 
 - **Home Assistant:** Beim Gerät „HA-Pocket“ gibt es den Update-Eintrag **„Home Assistant“**.

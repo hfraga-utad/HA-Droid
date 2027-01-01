@@ -137,7 +137,8 @@ language set in Home Assistant.
 - **Not on the Play Store.** The technique behind it (a Linux inside the app folder) is not
   allowed there. Android therefore warns about an “unknown app” during installation.
 - **USB Zigbee sticks** are not supported – that is what the ESP32-C6 is for.
-- **Bluetooth devices in Home Assistant** (the Bluetooth integration) do not work yet.
+- **Bluetooth devices in Home Assistant:** sensors that broadcast their values work (beta, off by default); devices
+  that need a connection do not.
 - **A phone is not a server:** battery, heat and vendor power saving need a little attention –
   the guide shows what matters.
 

@@ -93,6 +93,8 @@ object Screen {
     fun askMic() { main.post { activity?.askMic() } }
     /** Kamera-Erlaubnis für den Bewegungsmelder erfragen. */
     fun askCamera() { main.post { activity?.askCamera() } }
+
+    fun askBle() { main.post { activity?.askBle() } }
     /** Animation zum Weckwort zeigen (nur sichtbar, wenn die App gerade im Vordergrund ist). */
     fun wakeAnimation(ms: Long = 6000) { main.post { activity?.showWakeAnimation(ms) } }
     fun hideWakeAnimation() { main.post { activity?.hideWakeAnimation() } }

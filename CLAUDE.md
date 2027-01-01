@@ -725,3 +725,12 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - **Geprüft (PC):** in Home Assistant 2026.2.3 mit echten Downloads, ARM64-Programme unter qemu. **Nicht geprüft:**
   am Gerät (proot, Tempo, Arbeitsspeicher), Stimme des Geräts, echte Sprecher, Darstellung der Seite in Home Assistant.
 - **Erkennung:** mit synthetischen portugiesischen Stimmen wurde mit beiden Motoren nur etwa jeder zweite Befehl richtig.
+
+## 01.01.2027 – Bluetooth-Sensoren über das Handy (Zweig `phone-bluetooth`, Erweiterung 0.27.0, ungetestet am Gerät)
+- `BleScan.kt` sucht, solange HA an `GET /ble/stream` hängt (Päckchen: Länge, Adresse, RSSI, Rohdaten); `ble.py` meldet sich in HA
+  als entfernter Empfänger an (`BaseHaRemoteScanner`, nur zuhören). Schalter `POST /ble?on=`, Status `ble{…}`, WS `hapocket/ble/get|set`.
+- Android: Erlaubnis Standort („Immer zulassen“) + Standort an. Dunkler Bildschirm → nur die Suche mit Filtern liefert (`filters()`;
+  fehlende Sensor-Arten dort ergänzen). Neustart der Suche alle 8 min.
+- Keine Änderung an Firmware oder C6-Protokoll; `BleLink` bleibt unberührt. **Zuerst prüfen: stört die Suche die C6-Verbindung?**
+- **Geprüft (PC):** HA 2026.2.3 mit nachgestellter App: BTHome-Thermometer wird gefunden, Werte stimmen, Aus/Ein/Entladen.
+  **Am Gerät prüfen:** Erlaubnis-Abfrage, echte Sensoren, 1 h mit dunklem Bildschirm, Akkuverbrauch.

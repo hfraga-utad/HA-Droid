@@ -16,11 +16,12 @@
   "iot_class": "local_polling",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.26.0",
+  "version": "0.27.0",
   "zeroconf": [
     "_hapocket._tcp.local."
   ],
   "after_dependencies": [
-    "backup"
+    "backup",
+    "bluetooth"
   ]
 }

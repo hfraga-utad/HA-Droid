@@ -226,6 +226,16 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
   motion wakes the display from standby. No pictures are stored or sent. Other apps can't use the camera meanwhile.
 - **Illuminance:** if the device has a light sensor, “Illuminance” (lx) appears in Home Assistant.
 
+### Bluetooth sensors through the phone (beta)
+
+Off by default. Turn on “HA-Pocket” → “Zigbee & MQTT” → **“Receive sensors”**. Android asks for the location because it counts
+Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Pocket never reads the location
+itself. Devices that are found appear under Settings → Devices & services.
+
+- Works: sensors that simply broadcast their values (Xiaomi, BTHome/Shelly BLU, SwitchBot, Govee, Ruuvi, iBeacon …).
+- Does not work: devices that need a permanent connection (locks, many motors).
+- With the screen off, Android only lets known kinds of sensors through.
+
 ## 8. Updates
 
 - **Home Assistant:** the device “HA-Pocket” has the update entry **“Home Assistant”**. Tap

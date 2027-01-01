@@ -525,8 +525,14 @@ class MainActivity : Activity() {
     }
 
     fun askCamera() {
-        if (!Motion.enabled(this) || Motion.hasPermission(this)) return
+        if (!Motion.enabled(this) || Motion.hasPermission(this)) { askBle(); return }
         requestPermissions(arrayOf(android.Manifest.permission.CAMERA), 4)
+    }
+
+    /** Bluetooth-Sensoren eingeschaltet, aber die Suche noch nicht erlaubt → Android fragen. */
+    fun askBle() {
+        if (!BleScan.enabled(this) || BleScan.hasPermission(this)) return
+        requestPermissions(BleScan.permissions(), 5)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -534,6 +540,10 @@ class MainActivity : Activity() {
         if (requestCode == 4) {
             if (Motion.hasPermission(this)) Motion.start(applicationContext)
             else AppLog.i(tr("Bewegungsmelder: ohne Kamera-Erlaubnis geht es nicht", "Motion detector: needs the camera permission"))
+            askBle()
+        }
+        if (requestCode == 5 && !BleScan.hasPermission(this)) {
+            AppLog.i(tr("Bluetooth-Sensoren: ohne die Standort-Erlaubnis liefert Android nichts", "Bluetooth sensors: Android returns nothing without the location permission"))
         }
         if (requestCode == 3) {
             if (WakeWord.hasMic(this)) WakeWord.start(applicationContext)

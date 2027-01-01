@@ -75,6 +75,7 @@ class LocalApi(
         stopping = true
         try { server?.close() } catch (_: Exception) {}
         Voice.detach()
+        BleScan.stop()
         try { nsdListener?.let { ctx.getSystemService(NsdManager::class.java).unregisterService(it) } } catch (_: Exception) {}
     }
 
@@ -212,6 +213,7 @@ class LocalApi(
             .put("wakeword_anim_custom", WakeAnimation.customFile(paths) != null)
             .put("clock", Clock.status(ctx))
             .put("motion", Motion.status(ctx))
+            .put("ble", BleScan.status(ctx))
             .put("light_available", LightSensor.available)
             .put("light_lux", LightSensor.rounded() ?: JSONObject.NULL)
             .put("battery_optimized", batteryOptimized())
@@ -310,6 +312,16 @@ class LocalApi(
                 reply(200, JSONObject().put("ok", true))
             }
             method == "GET" && path == "/clock" -> reply(200, Clock.status(ctx))
+            // Bluetooth-Sensoren: /ble?on=1|0; /ble/stream bleibt offen und liefert, was die Geräte aussenden
+            method == "POST" && path == "/ble" -> {
+                query["on"]?.let { BleScan.configure(ctx, it == "1") }
+                reply(200, BleScan.status(ctx))
+            }
+            method == "GET" && path == "/ble/stream" -> {
+                if (!BleScan.enabled(ctx)) { reply(409, JSONObject().put("error", "off")); return }
+                c.soTimeout = 0
+                BleScan.stream(ctx, c.getOutputStream())
+            }
             method == "POST" && path == "/motion" -> {
                 Motion.configure(ctx, query["on"]?.let { it == "1" }, query["sens"]?.toIntOrNull(), query["wake"]?.let { it == "1" })
                 reply(200, Motion.status(ctx))

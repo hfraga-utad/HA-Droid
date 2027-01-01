@@ -28,6 +28,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from . import ai_setup
+from .ble import PhoneBluetooth
 from .battery import ALLOWED_DOMAINS, BatteryGuard
 from .health import HealthCheck, async_backup_now, async_last_backup, backup_info
 from .lang import tr
@@ -45,7 +46,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.21.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.22.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -74,6 +75,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
         self.local_voice = LocalVoice(hass, self)
+        self.bluetooth = PhoneBluetooth(hass, self)
 
     def _read_token(self) -> str:
         with open(self.hass.config.path(TOKEN_FILE), encoding="utf-8") as f:
@@ -577,6 +579,26 @@ async def _ws_motion_get(hass: HomeAssistant, connection: websocket_api.ActiveCo
     await _mqtt_call(hass, connection, msg, "GET", "/status", view=_motion_view)
 
 
+# --- Bluetooth-Sensoren über das Handy (Reiter „Zigbee & MQTT“) ------------------------------------------
+
+def _ble_view(body: dict) -> dict:
+    return body.get("ble", body if "available" in body else {}) if isinstance(body, dict) else {}
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/ble/get"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_ble_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    await _mqtt_call(hass, connection, msg, "GET", "/status", view=_ble_view)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/ble/set", vol.Required("on"): bool})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_ble_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    await _mqtt_call(hass, connection, msg, "POST", "/ble", {"on": int(msg["on"])}, view=_ble_view)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/mqtt/set", vol.Required("lan"): bool})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -951,6 +973,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_clock_get)
         websocket_api.async_register_command(hass, _ws_clock_set)
         websocket_api.async_register_command(hass, _ws_clock_action)
+        websocket_api.async_register_command(hass, _ws_ble_get)
+        websocket_api.async_register_command(hass, _ws_ble_set)
         websocket_api.async_register_command(hass, _ws_motion_get)
         websocket_api.async_register_command(hass, _ws_motion_set)
         hass.http.register_view(AnimationView())
@@ -983,6 +1007,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.battery_guard.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.health.async_evaluate))
     coordinator.health.async_evaluate()
+    entry.async_on_unload(coordinator.async_add_listener(coordinator.bluetooth.async_evaluate))
+    entry.async_on_unload(coordinator.bluetooth.async_stop)
+    coordinator.bluetooth.async_evaluate()
     _apply_wear(entry)
     entry.async_on_unload(coordinator.wear.stop)
     entry.async_on_unload(coordinator.async_stop)

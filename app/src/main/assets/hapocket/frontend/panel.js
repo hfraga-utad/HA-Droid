@@ -80,6 +80,9 @@ const TEXT = {
     cTimers: "Timer", cTimersHint: "Per Sprache: „Stell einen Timer auf 5 Minuten“, „Wie lange läuft der Timer noch?“, „Brich den Timer ab“. Braucht den Sprachassistenten.",
     cShow: "Laufende Timer oben im Bild zeigen", cTimerSound: "Ton, wenn ein Timer abläuft", cNoTimers: "Gerade läuft kein Timer.",
     cTestTimer: "Timer-Ton probieren",
+    ble: "Bluetooth-Sensoren", bleHint: "Das Handy hört Bluetooth-Sensoren in seiner Nähe zu (Thermometer, Tür- und Bewegungsmelder) und reicht sie an Home Assistant weiter. Neue Geräte erscheinen unter Einstellungen → Geräte & Dienste. Geräte, die eine feste Verbindung brauchen, gehen nicht.",
+    bleOn: "Sensoren empfangen", bleState: "Zustand", bleRun: "{n} Geräte in den letzten 5 Minuten", bleWait: "startet …", bleOff: "aus",
+    bleErr: { no_bluetooth: "Dieses Gerät hat kein Bluetooth LE.", no_permission: "Android muss die Suche erst erlauben (zählt als Standort). HA-Pocket am Gerät öffnen und „Immer zulassen“ wählen.", bluetooth_off: "Bluetooth ist am Gerät ausgeschaltet.", location_off: "Der Standort ist am Gerät ausgeschaltet. Android liefert sonst keine Bluetooth-Sensoren.", other: "Die Suche startet nicht: {e}", background: "Für den Betrieb im Hintergrund in den Android-Einstellungen unter HA-Pocket → Berechtigungen → Standort „Immer zulassen“ wählen." },
     mot: "Bewegungsmelder (Kamera)", motHint: "Die Frontkamera erkennt, ob sich etwas bewegt – direkt auf dem Gerät. Es werden keine Bilder gespeichert oder gesendet, Home Assistant bekommt nur „Bewegung ja/nein“.",
     motOn: "Bewegungsmelder an", motSens: "Empfindlichkeit", motLevels: ["sehr wenig", "wenig", "normal", "viel", "sehr viel"],
     motWake: "Bei Bewegung aus dem Standby aufwachen", motState: "Zustand", motNow: "Bewegung", motQuiet: "keine Bewegung", motOff: "aus",
@@ -217,6 +220,9 @@ const TEXT = {
     cTimers: "Timers", cTimersHint: "By voice: “Set a timer for 5 minutes”, “How much time is left?”, “Cancel the timer”. Needs the voice assistant.",
     cShow: "Show running timers on screen", cTimerSound: "Sound when a timer ends", cNoTimers: "No timer running.",
     cTestTimer: "Try timer sound",
+    ble: "Bluetooth sensors", bleHint: "The phone listens to Bluetooth sensors near it (thermometers, door and motion sensors) and passes them on to Home Assistant. New devices appear under Settings → Devices & services. Devices that need a permanent connection do not work.",
+    bleOn: "Receive sensors", bleState: "State", bleRun: "{n} devices in the last 5 minutes", bleWait: "starting …", bleOff: "off",
+    bleErr: { no_bluetooth: "This device has no Bluetooth LE.", no_permission: "Android has to allow scanning first (it counts as location). Open HA-Pocket on the device and choose “Allow all the time”.", bluetooth_off: "Bluetooth is turned off on the device.", location_off: "Location is turned off on the device. Without it Android delivers no Bluetooth sensors.", other: "Scanning does not start: {e}", background: "To work in the background, choose “Allow all the time” in the Android settings under HA-Pocket → Permissions → Location." },
     mot: "Motion sensor (camera)", motHint: "The front camera detects movement – right on the device. No pictures are stored or sent; Home Assistant only gets “motion yes/no”.",
     motOn: "Motion sensor on", motSens: "Sensitivity", motLevels: ["very low", "low", "normal", "high", "very high"],
     motWake: "Wake from standby on motion", motState: "State", motNow: "Motion", motQuiet: "no motion", motOff: "off",
@@ -607,6 +613,12 @@ class HaPocketPanel extends HTMLElement {
             <div class="row first"><span id="z-state">–</span><button class="act ghost" id="restart">${t.restart}</button></div>
           </section>
           <section>
+            <h2><ha-icon icon="mdi:bluetooth"></ha-icon>${t.ble}</h2><p class="hint">${t.bleHint}</p>
+            <p class="bad" id="bl-msg" hidden></p>
+            <div class="row first"><span>${t.bleOn}</span>${sw("bl-on")}</div>
+            <div class="row"><span>${t.bleState}</span><b id="bl-state" style="font-weight:500">–</b></div>
+          </section>
+          <section>
             <h2><ha-icon icon="mdi:lan"></ha-icon>${t.mqtt}</h2><p class="hint">${t.mqttHint}</p>
             <p class="bad" id="m-need" hidden>${t.mqttNeed}</p>
             <div id="m-body">
@@ -780,6 +792,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#w-wake").addEventListener("change", (e) => this._wakeCall({ wake: e.target.checked }));
     this._all("input[name=w-sens]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ cutoff: parseFloat(r.value) })));
     this._$("#g-on").addEventListener("change", () => this._guardSave());
+    this._$("#bl-on").addEventListener("change", (e) => this._bleCall({ type: "hapocket/ble/set", on: e.target.checked }));
     this._$("#mo-on").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", enabled: e.target.checked }));
     this._$("#mo-wake").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", wake: e.target.checked }));
     this._all("input[name=mo-sens]").forEach((r) => r.addEventListener("change", () => this._motionCall({ type: "hapocket/motion/set", sensitivity: parseInt(r.value, 10) })));
@@ -823,6 +836,11 @@ class HaPocketPanel extends HTMLElement {
     this._all("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     this._all(".page").forEach((p) => p.classList.toggle("on", p.dataset.page === tab));
     if (tab === "zigbee" && this._hass) this._mqttCall({ type: "hapocket/mqtt/get" }, true);
+    clearInterval(this._blePoll);
+    if (tab === "zigbee" && this._hass) {
+      this._bleCall({ type: "hapocket/ble/get" }, true);
+      this._blePoll = setInterval(() => { if (this.isConnected) this._bleCall({ type: "hapocket/ble/get" }, true); }, 5000);
+    }
     if (tab === "battery" && this._hass) this._guardLoad();
     if (tab === "voice" && this._hass) this._wakeLoad();
     clearInterval(this._clockPoll);
@@ -847,6 +865,19 @@ class HaPocketPanel extends HTMLElement {
   }
 
   // --- Bewegungsmelder -------------------------------------------------------------------------------
+  async _bleCall(msg, quiet = false) {
+    const t = this._t;
+    try {
+      const b = await this._hass.callWS(msg);
+      this._$("#bl-on").checked = !!b.enabled; this._$("#bl-on").disabled = !b.available;
+      this._$("#bl-state").textContent = !b.enabled ? t.bleOff : b.running ? t.bleRun.replace("{n}", b.devices) : b.error ? "–" : t.bleWait;
+      const text = b.available === false ? t.bleErr.no_bluetooth : !b.enabled ? ""
+        : b.error ? (t.bleErr[b.error] || t.bleErr.other.replace("{e}", b.error)) : b.background === false ? t.bleErr.background : "";
+      this._$("#bl-msg").hidden = !text; this._$("#bl-msg").textContent = text;
+      if (!quiet) this._toast(t.saved);
+    } catch (err) { if (!quiet) this._toast(err?.message || t.failed); }
+  }
+
   async _motionCall(msg, quiet = false) {
     try {
       const m = await this._hass.callWS(msg);

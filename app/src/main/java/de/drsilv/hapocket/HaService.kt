@@ -497,6 +497,7 @@ class HaService : Service() {
         try { WakeWord.stop() } catch (_: Exception) {}
         try { WriteMeter.save(this) } catch (_: Exception) {}
         try { Motion.stop() } catch (_: Exception) {}
+        BleScan.stop()
         AppLog.unlistenStatus(statusListener)
         releaseLocks()
         super.onDestroy()
