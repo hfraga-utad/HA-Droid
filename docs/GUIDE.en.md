@@ -159,7 +159,8 @@ leave panel mode for a moment.
 In the **Display** section you switch on **standby**: after the chosen time without touch the screen
 turns black and very dim. It stays awake for touch – **a tap wakes it at once**. Instead of plain
 black you can pick a **heavily dimmed clock** with date and up to **three values of your choice**
-(indoor and outdoor temperature, for example). The labels are yours to choose. **Clock size** makes everything larger or smaller, and
+(indoor and outdoor temperature, for example). The labels are yours to choose. **Clock size** makes everything larger or smaller,
+**Clock font** lets you pick one of the phone's own fonts, and
 **Brightness in standby mode** sets how dark the screen gets.
 Automatic standby needs panel mode; **“Standby now”** works whenever HA-Pocket is open.
 

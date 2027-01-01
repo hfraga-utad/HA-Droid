@@ -173,6 +173,7 @@ Im Bereich **Display** schaltest du den **Standby** ein: Nach der eingestellten 
 wird der Bildschirm schwarz und ganz dunkel. Er bleibt dabei wach für Berührungen – **ein Antippen
 weckt ihn sofort**. Statt nur Schwarz kannst du eine **stark gedimmte Uhr** wählen, mit Datum und bis
 zu **drei Infos deiner Wahl** (zum Beispiel Temperatur innen und außen). Die Beschriftung ist frei. **Größe der Uhr** macht alles größer oder kleiner,
+**Schriftart der Uhr** wählt eine der Schriften des Geräts,
 **Helligkeit im Standby** bestimmt, wie dunkel das Bild wird.
 Automatisch geht es nur im Panel-Modus, **„Jetzt in den Standby“** immer, solange HA-Pocket offen ist.
 

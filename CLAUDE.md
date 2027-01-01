@@ -786,3 +786,5 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   while standby runs, and leaving the app ends it. Automatic standby (`armIdle`) stays limited to panel mode.
 - 0.1.115: reported as “dim stays after standby, back again after switching apps” = a low saved `screen_brightness` (panel mode only).
   `POST /screen?brightness=0` now clears it (WS `hapocket/screen/auto_brightness`). `leaveDark()` also sets the device's value once after standby.
+- 0.1.117/118: `standby_brightness` (1–100 %, was fixed at 1) and `standby_font`. `StandbyFonts.kt` bundles nothing: it reads the names from
+  Android's font lists and keeps only those whose digits look different. Check on a device that the list and the clock are right.

@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.118
+
+- **New: “Clock font”** for the standby clock (“Display”). The list shows the fonts your phone already has, so it differs between phones.
+
 ## 0.1.117
 
 - **New: “Brightness in standby mode”** (“Display”), 1 to 100 %. It stays at the darkest level until you change it.

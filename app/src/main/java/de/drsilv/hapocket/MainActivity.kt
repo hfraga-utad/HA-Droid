@@ -779,6 +779,7 @@ class MainActivity : Activity() {
         val now = java.util.Date()
         val loc = java.util.Locale.getDefault()
         standbyClock.text = java.text.SimpleDateFormat("HH:mm", loc).format(now)
+        standbyClock.typeface = StandbyFonts.typeface(Screen.standbyFont(this))
         standbyDate.text = java.text.SimpleDateFormat("EEEE, d. MMMM", loc).format(now)
         standbyDate.visibility = if (Screen.standbyDate(this)) View.VISIBLE else View.GONE
         val lines = Screen.standbyInfo(this)
@@ -792,8 +793,9 @@ class MainActivity : Activity() {
         // Quer auf kleinen Geräten begrenzt die Höhe: Uhr + Datum + Infos brauchen etwa das 2,3-Fache der Uhr
         val clockDp = minOf(minOf(wDp, hDp) * 0.2f, hDp / (if (lines.isEmpty()) 1.9f else 2.6f)).coerceIn(48f, 130f)
             .let { auto ->
-                // Gewählte Größe, aber nie breiter oder höher als der Bildschirm („00:00“ ist etwa 2,4-mal so breit wie die Schrift hoch)
-                val fits = minOf(wDp * 0.86f / 2.4f, hDp / (if (lines.isEmpty()) 1.7f else 2.4f))
+                // Gewählte Größe, aber nie breiter oder höher als der Bildschirm (wie breit „00:00“ ist, hängt von der Schriftart ab)
+                val ratio = standbyClock.paint.let { it.measureText("00:00") / it.textSize }.coerceIn(1.5f, 5f)
+                val fits = minOf(wDp * 0.86f / ratio, hDp / (if (lines.isEmpty()) 1.7f else 2.4f))
                 (auto * Screen.standbySize(this) / 100f).coerceAtMost(maxOf(auto, fits))
             }
         standbyClock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, clockDp)

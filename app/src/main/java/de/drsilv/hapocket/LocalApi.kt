@@ -192,6 +192,8 @@ class LocalApi(
             .put("standby_date", Screen.standbyDate(ctx))
             .put("standby_size", Screen.standbySize(ctx))
             .put("standby_brightness", Screen.standbyBrightness(ctx))
+            .put("standby_font", Screen.standbyFont(ctx))
+            .put("standby_fonts", org.json.JSONArray(StandbyFonts.all))
             .put("mqtt_available", Zigbee.enabled(paths))
             .put("mqtt_lan", Zigbee.mqttLan(paths))
             .put("mqtt_users", org.json.JSONArray(Zigbee.mqttUsers(paths)))
@@ -396,7 +398,7 @@ class LocalApi(
             }
             method == "POST" && path == "/standby/config" -> {
                 Screen.setStandbyConfig(ctx, query["auto"]?.let { it == "1" }, query["after"]?.toIntOrNull(), query["style"],
-                    query["date"]?.let { it == "1" }, query["size"]?.toIntOrNull(), query["brightness"]?.toIntOrNull())
+                    query["date"]?.let { it == "1" }, query["size"]?.toIntOrNull(), query["brightness"]?.toIntOrNull(), query["font"])
                 reply(200, status())
             }
             method == "POST" && path == "/standby/info" -> {
