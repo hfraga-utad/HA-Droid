@@ -84,7 +84,7 @@ async def check(session, ha):
     print("services that failed:", result["failed"] or "none")
     assert not {"holiday", "planner", "workday"} & set(result["failed"]), result
     await asyncio.sleep(5)
-    for question, bad, online in (("amanhã é feriado", "Não encontro", False), ("qual é o próximo feriado", "Não encontro", False), ("como está o tempo", "Não consigo", True),
+    for question, bad, online in (("amanhã é feriado ou não", "Não encontro", False), ("qual é o próximo feriado", "Não encontro", False), ("como está o tempo", "Não consigo", True),
                                   ("vai chover amanhã", "Não consigo", True), ("Quais são as principais notícias?", "Não consigo", True)):
         answer = (await call(type="conversation/process", text=question, language="pt"))["response"]
         text = answer["speech"]["plain"]["speech"]

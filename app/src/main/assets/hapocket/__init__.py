@@ -1373,6 +1373,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.bluetooth.async_evaluate()
     await coordinator.auto_update.async_start()
     coordinator.talk.async_update(entry)
+    entry.async_on_unload(hass.bus.async_listen("core_config_updated", callback(lambda _event: coordinator.talk.async_update(entry))))   # andere Sprache
     entry.async_on_unload(coordinator.async_add_listener(lambda: coordinator.talk.async_update(entry)))   # eine KI kann dazukommen
     entry.async_on_unload(coordinator.talk.async_stop)
     _apply_wear(entry)

@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.140
+
+- Voice questions need less computing time, which helps on slower phones: only the sentences for your language are loaded now, not all seven.
+
 ## 0.1.139
 
 - **Voice works again after an update or a restart of the phone.** Android 11 and newer mute the microphone when an app starts in the background, which is what happens then. Opening HA-Droid once now turns it back on, also for when the app is in the background later.

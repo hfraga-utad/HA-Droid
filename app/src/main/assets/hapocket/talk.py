@@ -80,6 +80,7 @@ class Talk:
         self.hass = hass
         self._on: set[str] = set()
         self._topics: set[str] = set()
+        self._language = ""
         self._off: list[Callable[[], None]] = []
 
     @callback
@@ -88,7 +89,10 @@ class Talk:
         other_ai = any(e.platform != "conversation" and e.domain == "conversation" and not e.disabled_by
                        for e in er.async_get(self.hass).entities.values())
         topics = self._on if other_ai else set(TOPICS)
-        if topics == self._topics:
+        # Nur die eingestellte Sprache: jeder Satz kostet bei jeder Frage Rechenzeit, auf schwachen Geräten spürbar
+        language = (self.hass.config.language or "").split("-")[0].lower()
+        language = language if language in TALK else "en"
+        if topics == self._topics and language == self._language:
             return
         self.async_stop()
         try:
@@ -97,11 +101,11 @@ class Talk:
             for topic in topics:
                 kinds: dict[str, str] = {}   # Satz → Frage, freie Sätze → „~“ und ihre Art
                 for question in TOPICS[topic]:
-                    kinds.update({s: question for texts in TALK.values() for s in texts[question]})
+                    kinds.update(dict.fromkeys(TALK[language][question], question))
                 for kind in LOOSE_TOPICS[topic]:
-                    kinds.update({s: f"~{kind}" for texts in LOOSE.values() for s in texts[kind]})
+                    kinds.update(dict.fromkeys(LOOSE[language][kind], f"~{kind}"))
                 self._off.append(_register(manager, list(kinds), self._answer(topic, kinds)))
-            self._topics = topics
+            self._topics, self._language = topics, language
         except Exception:  # noqa: BLE001 – künftige Version von Home Assistant: ohne diese Sätze läuft alles andere weiter
             _LOGGER.exception("Fragen nach Wetter und Feiertagen nicht verfügbar")
 
