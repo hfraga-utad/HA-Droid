@@ -532,5 +532,45 @@
   "quietTo": "tot",
   "quietSos": "In noodgevallen toch laden",
   "quietSosHint": "Bij 10 % laadt het tot 20 %. Zonder dit kan het apparaat uitgaan: Home Assistant en wekkers stoppen dan, en het stopcontact moet met de hand aan.",
-  "quietNeed": "Vereist de batterijbescherming met stopcontact hierboven."
+  "quietNeed": "Vereist de batterijbescherming met stopcontact hierboven.",
+  "svc": "Handige diensten",
+  "svcHint": "Gratis en zonder account. Verwijderen: Instellingen → Apparaten en diensten.",
+  "svcAsk": "Deze diensten nu instellen?",
+  "svcAskHint": "Plaats, land en taal zijn al bekend. Eén tik is genoeg, alles is gratis en zonder account.",
+  "svcAdd": "Instellen",
+  "svcLater": "Nu niet",
+  "svcLaterHint": "Later vind je dit onder ‘Android-instellingen’ → ‘Verbindingen’.",
+  "svcWait": "Bezig met instellen …",
+  "svcFailed": "Niet gelukt: {s}. Is het apparaat online?",
+  "svcNet": "Heeft internet nodig. De weerdienst krijgt de locatie bij benadering, het nieuws alleen land en taal.",
+  "svcList": {
+    "weather": [
+      "Naar het weer vragen",
+      "‘Hoe is het weer?’, ‘Gaat het morgen regenen?’ (Met.no, wereldwijd)"
+    ],
+    "holiday": [
+      "Feestdagen",
+      "Kalender van je land. ‘Is het morgen feestdag?’"
+    ],
+    "news": [
+      "Nieuws",
+      "‘Wat is het nieuws?’ leest vijf koppen voor (Google Nieuws)"
+    ],
+    "planner": [
+      "Kalender en taken",
+      "Opgeslagen op dit apparaat"
+    ],
+    "omie": [
+      "Stroomprijs (OMIE)",
+      "Marktprijs per kwartier, alleen nuttig met een dynamisch tarief"
+    ],
+    "workday": [
+      "Werkdag",
+      "Voor automatiseringen op werkdagen"
+    ],
+    "gdacs": [
+      "Rampen (GDACS)",
+      "Zware aardbevingen, overstromingen en stormen binnen 500 km"
+    ]
+  }
 }

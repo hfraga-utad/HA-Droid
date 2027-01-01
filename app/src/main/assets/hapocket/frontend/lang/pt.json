@@ -532,5 +532,45 @@
   "quietTo": "às",
   "quietSos": "Carregar na mesma em caso de emergência",
   "quietSosHint": "Aos 10 %, carrega até aos 20 %. Sem isto, o dispositivo pode desligar-se: o Home Assistant e os alarmes param, e tens de ligar a tomada à mão.",
-  "quietNeed": "Precisa da proteção da bateria com tomada, acima."
+  "quietNeed": "Precisa da proteção da bateria com tomada, acima.",
+  "svc": "Serviços úteis",
+  "svcHint": "Grátis e sem conta. Para remover: Configurações → Dispositivos e serviços.",
+  "svcAsk": "Ligar já estes serviços?",
+  "svcAskHint": "O local, o país e a língua já são conhecidos. Basta um toque: é tudo grátis e sem conta.",
+  "svcAdd": "Ligar",
+  "svcLater": "Agora não",
+  "svcLaterHint": "Encontras isto mais tarde em “Configurações Android” → “Conexões”.",
+  "svcWait": "A ligar …",
+  "svcFailed": "Não resultou: {s}. O dispositivo tem internet?",
+  "svcNet": "Precisa de internet. O serviço de meteorologia recebe a localização aproximada; as notícias, só o país e a língua.",
+  "svcList": {
+    "weather": [
+      "Perguntar pelo tempo",
+      "“Como está o tempo?”, “Vai chover amanhã?” (Met.no, mundial)"
+    ],
+    "holiday": [
+      "Feriados",
+      "Calendário do teu país. “Amanhã é feriado?”"
+    ],
+    "news": [
+      "Notícias",
+      "“Quais são as notícias?” lê cinco títulos em voz alta (Google Notícias)"
+    ],
+    "planner": [
+      "Calendário e tarefas",
+      "Guardados neste dispositivo"
+    ],
+    "omie": [
+      "Preço da eletricidade (OMIE)",
+      "Preço de mercado a cada quarto de hora; só interessa com tarifa indexada"
+    ],
+    "workday": [
+      "Dia útil",
+      "Para automações só em dias de trabalho"
+    ],
+    "gdacs": [
+      "Catástrofes (GDACS)",
+      "Sismos, cheias e tempestades graves num raio de 500 km"
+    ]
+  }
 }

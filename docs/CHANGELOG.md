@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.134
+
+- **Useful services with one tap.** After the first setup, HA-Droid asks once which ones you want: asking about the weather, public holidays, news, a calendar and a task list, and, if you need them, electricity prices (Portugal and Spain), workday and disaster alerts. All free and without an account. Already set up? You find them under “Android settings” → “Connections”.
+- **More questions by voice, without AI, in all seven languages:** “What’s the weather?”, “Will it rain tomorrow?”, “What’s the forecast?”, “Is tomorrow a holiday?”, “When is the next holiday?”, “What’s the news?”.
+
 ## 0.1.133
 
 - **Times without charging**, for example while you sleep: “Android settings” → “Battery” → “Never charge at these times”. In the two hours before, the device charges up to the upper limit. If the battery falls to 10 %, it charges to 20 % anyway, so the device does not switch off; you can turn that off. Needs battery protection with a switchable plug.

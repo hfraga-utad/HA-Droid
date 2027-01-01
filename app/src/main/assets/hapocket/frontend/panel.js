@@ -42,6 +42,7 @@ const TEXT = {
     written: "Heute geschrieben", stick: "Zigbee-Funkstick", connected: "Verbunden", disconnected: "Getrennt",
     screenTile: "Bildschirm", on: "An", offS: "Aus", standbyS: "Standby",
     updCore: "Der Motor: Automationen, Geräte, Verlauf", updApp: "Unsere App drumherum: Bildschirm, Sprache, Akku", updZ2m: "Verbindet deine Zigbee-Geräte", autoUpd: "Home Assistant nachts selbst aktualisieren", autoUpdHint: "Nur Home Assistant, nicht die App. Einmal pro Nacht um {t}, immer mit Backup vorher. Es steht dann einige Minuten still.", autoUpdStates: {"ok": "Nichts zu tun", "tonight": "{v} kommt heute Nacht", "wait": "{v} wartet auf die erste Korrektur", "battery": "{v} wartet: Gerät ans Ladegerät", "heat": "{v} wartet: Akku zu warm", "space": "{v} wartet: 4 GB freier Speicher nötig", "failed": "{v} hat nicht geklappt, weiter mit der nächsten Version"},
+    svc: "Nützliche Dienste", svcHint: "Kostenlos und ohne Konto. Entfernen: Einstellungen → Geräte & Dienste.", svcAsk: "Diese Dienste gleich einrichten?", svcAskHint: "Ort, Land und Sprache sind schon bekannt. Ein Tipp genügt, alles ist kostenlos und ohne Konto.", svcAdd: "Einrichten", svcLater: "Jetzt nicht", svcLaterHint: "Später findest du das unter „Android-Einstellungen“ → „Verbindungen“.", svcWait: "Wird eingerichtet …", svcFailed: "Nicht geklappt: {s}. Ist das Gerät im Internet?", svcNet: "Braucht Internet. Der Wetterdienst bekommt den ungefähren Standort, die Nachrichten nur Land und Sprache.", svcList: {"weather": ["Wetter fragen", "„Wie ist das Wetter?“, „Regnet es morgen?“ (Met.no, weltweit)"], "holiday": ["Feiertage", "Kalender deines Landes. „Ist morgen Feiertag?“"], "news": ["Nachrichten", "„Was sind die Nachrichten?“ liest fünf Schlagzeilen vor (Google News)"], "planner": ["Kalender und Aufgaben", "Liegen auf diesem Gerät"], "omie": ["Strompreis (OMIE)", "Börsenpreis je Viertelstunde, nur bei dynamischem Tarif sinnvoll"], "workday": ["Arbeitstag", "Für Automationen nur an Werktagen"], "gdacs": ["Katastrophen (GDACS)", "Schwere Erdbeben, Fluten und Stürme im Umkreis von 500 km"]},
     updates: "Updates", installed: "installiert", current: "aktuell", running: "läuft …",
     appNote: "Das App-Update muss am Gerät einmal bestätigt werden.",
     check: "Nach Updates suchen",
@@ -209,6 +210,7 @@ const TEXT = {
     written: "Written today", stick: "Zigbee radio", connected: "Connected", disconnected: "Disconnected",
     screenTile: "Screen", on: "On", offS: "Off", standbyS: "Standby",
     updCore: "The engine: automations, devices, history", updApp: "Our app around it: screen, voice, battery", updZ2m: "Connects your Zigbee devices", autoUpd: "Update Home Assistant by itself at night", autoUpdHint: "Only Home Assistant, not the app. Once a night at {t}, always with a backup first. It is down for a few minutes.", autoUpdStates: {"ok": "Nothing to do", "tonight": "{v} comes tonight", "wait": "{v} waits for its first fix", "battery": "{v} waits: plug in the device", "heat": "{v} waits: battery too warm", "space": "{v} waits: needs 4 GB of free storage", "failed": "{v} did not work, trying again with the next version"},
+    svc: "Useful services", svcHint: "Free and without an account. To remove one: Settings → Devices & services.", svcAsk: "Set up these services now?", svcAskHint: "Location, country and language are already known. One tap is enough, everything is free and needs no account.", svcAdd: "Set up", svcLater: "Not now", svcLaterHint: "You can find this later under “Android settings” → “Connections”.", svcWait: "Setting up …", svcFailed: "Did not work: {s}. Is the device online?", svcNet: "Needs internet. The weather service gets the approximate location, the news only country and language.", svcList: {"weather": ["Ask about the weather", "“What’s the weather?”, “Will it rain tomorrow?” (Met.no, worldwide)"], "holiday": ["Public holidays", "Calendar for your country. “Is tomorrow a holiday?”"], "news": ["News", "“What’s the news?” reads five headlines aloud (Google News)"], "planner": ["Calendar and tasks", "Stored on this device"], "omie": ["Electricity price (OMIE)", "Market price per quarter hour, only useful with a dynamic tariff"], "workday": ["Workday", "For automations on working days only"], "gdacs": ["Disasters (GDACS)", "Severe earthquakes, floods and storms within 500 km"]},
     updates: "Updates", installed: "installed", current: "up to date", running: "running …",
     appNote: "The app update has to be confirmed once on the device.",
     check: "Check for updates",
@@ -700,6 +702,14 @@ class HaPocketPanel extends HTMLElement {
           </section>
         </div>
 
+        <div class="page" data-page="welcome">
+          <section>
+            <h2><ha-icon icon="mdi:creation"></ha-icon>${t.svcAsk}</h2><p class="hint">${t.svcAskHint}</p>
+            <div class="svc"></div>
+            <p class="hint" style="margin:10px 0 0">${t.svcLaterHint}</p>
+          </section>
+        </div>
+
         <div class="page" data-page="devices">
           <section>
             <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
@@ -737,6 +747,10 @@ class HaPocketPanel extends HTMLElement {
             <h3><ha-icon icon="mdi:usb"></ha-icon>${t.espBuilds}</h3><p class="hint">${t.espFlashHint}</p>
             <div id="e-builds"></div>
             </div>
+          </section>
+          <section>
+            <h2><ha-icon icon="mdi:creation"></ha-icon>${t.svc}</h2><p class="hint">${t.svcHint}</p>
+            <div class="svc"></div>
           </section>
         </div>
 
@@ -1026,17 +1040,19 @@ class HaPocketPanel extends HTMLElement {
 
   _show(tab) {
     tab = { zigbee: "devices", esphome: "devices" }[tab] || tab;   // gemerkt von früher
-    if (!TEXT.de.tabs[tab]) tab = "overview";
+    if (!TEXT.de.tabs[tab] && tab !== "welcome") tab = "overview";
+    this._$("nav").hidden = tab === "welcome";
     this._tab = tab;
-    try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
+    if (tab !== "welcome") try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
     this._all("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
     const nav = this._$("nav"), cur = this._$(`nav [data-tab="${tab}"]`);   // schmal: Reiter in einer Zeile, den gewählten zeigen
-    nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+    if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     this._all(".page").forEach((p) => p.classList.toggle("on", p.dataset.page === tab));
     clearInterval(this._blePoll); clearInterval(this._clockPoll);
     if (!this._hass) return;
     const every = (ms, fn) => { fn(); return setInterval(() => { if (this.isConnected) fn(); }, ms); };
     if (tab === "overview") { this._bakCall(true); this._autoUpd(); }
+    if (tab === "devices") this._svcLoad();
     if (tab === "devices") {
       this._mqttCall({ type: "hapocket/mqtt/get" }, true);
       this._blePoll = every(5000, () => this._bleCall({ type: "hapocket/ble/get" }, true));
@@ -1197,6 +1213,7 @@ class HaPocketPanel extends HTMLElement {
   }
 
   async _load() {
+    this._svcLoad();   // nach der ersten Einrichtung: zuerst die Frage nach den Diensten
     try {
       const reg = await this._hass.callWS({ type: "config/entity_registry/list" });
       this._ids = {};
@@ -2193,6 +2210,62 @@ class HaPocketPanel extends HTMLElement {
   }
 
   // --- Speicher schonen -----------------------------------------------------------------------------------
+  // --- Nützliche Dienste: einmal nach der ersten Einrichtung (Seite „welcome“), sonst unter „Verbindungen“ ----
+  async _svcLoad() {
+    try { this._svc = await this._hass.callWS({ type: "hapocket/services" }); } catch (e) { return; }
+    if (this._svc.ask && this._tab !== "welcome") this._show("welcome");
+    this._svcFill();
+  }
+
+  _svcFill() {
+    const t = this._t, ask = this._tab === "welcome";
+    const box = this._$(`[data-page="${ask ? "welcome" : "devices"}"] .svc`);
+    const open = this._svc.services.filter((x) => !x.on);
+    box.replaceChildren(...this._svc.services.map((x, i) => {
+      const row = Object.assign(document.createElement("label"), { className: "row" + (i ? "" : " first") });
+      const text = Object.assign(document.createElement("span"), { textContent: t.svcList[x.id][0] });
+      text.append(Object.assign(document.createElement("small"), { textContent: t.svcList[x.id][1] }));
+      if (x.on) {
+        const ok = Object.assign(document.createElement("ha-icon"), { icon: "mdi:check-circle" });
+        ok.setAttribute("icon", "mdi:check-circle"); ok.setAttribute("aria-label", t.on);
+        ok.style.cssText = "flex:none;color:var(--success-color, #43a047)";
+        row.append(text, ok);
+      } else {
+        const c = Object.assign(document.createElement("input"), { type: "checkbox", value: x.id, checked: ask && x.suggested });
+        c.style.cssText = "flex:none;width:22px;height:22px;accent-color:var(--primary-color)";
+        c.addEventListener("change", () => { add.disabled = !box.querySelector("input:checked"); });
+        row.append(text, c);
+      }
+      return row;
+    }));
+    if (!open.length && !ask) return;
+    box.append(Object.assign(document.createElement("p"), { className: "hint", textContent: t.svcNet }));
+    const bar = Object.assign(document.createElement("div"), { className: "row" });
+    const acts = document.createElement("span"); acts.style.cssText = "flex:none;display:flex;gap:8px;margin-inline-start:auto";
+    const add = Object.assign(document.createElement("button"), { className: "act", textContent: t.svcAdd });
+    add.disabled = !box.querySelector("input:checked");
+    add.addEventListener("click", () => this._svcAdd([...box.querySelectorAll("input:checked")].map((c) => c.value), add));
+    if (ask) {
+      const later = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.svcLater });
+      later.addEventListener("click", () => this._svcAdd([], later));
+      acts.append(later);
+    }
+    acts.append(add); bar.append(document.createElement("span"), acts); box.append(bar);
+  }
+
+  async _svcAdd(ids, button) {
+    const t = this._t, ask = this._tab === "welcome";
+    button.disabled = true;
+    if (ids.length) { button.textContent = t.svcWait; this._toast(t.svcWait); }
+    try { this._svc = await this._hass.callWS({ type: "hapocket/services", add: ids }); }
+    catch (err) { this._toast(err?.message || t.failed); this._svcFill(); return; }
+    const failed = this._svc.failed.map((id) => t.svcList[id][0]).join(", ");
+    if (failed) this._toast(t.svcFailed.replace("{s}", failed)); else if (ids.length) this._toast(t.saved);
+    if (!ask) this._svcFill();
+    else if (failed) this._show("devices");   // dort steht, was noch fehlt
+    else { this._show("overview"); this._go("/"); }
+  }
+
   /** Home Assistant nachts selbst aktualisieren: lesen (ohne Wert) oder schalten */
   async _autoUpd(enabled) {
     const t = this._t;

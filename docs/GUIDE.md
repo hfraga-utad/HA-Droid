@@ -260,6 +260,17 @@ HA-Droid uses these names to fix slightly misheard ones, except for locks, alarm
 Simple commands like “turn on the light” are handled by Home Assistant itself without asking the AI – that
 is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
+### Weather, holidays and news
+
+Turn them on under **“Android settings” → “Connections” → “Useful services”** (a new installation asks once after the first setup). Then ask:
+
+- “What’s the weather?”, “What’s the forecast for tomorrow?”, “Will it rain today?”, “Do I need an umbrella tomorrow?”
+- “Is tomorrow a holiday?”, “When is the next holiday?”
+- “What’s the news?” – reads five headlines
+
+This needs no AI, but weather and news need internet. The weather comes from Met.no, which gets your approximate location. The headlines come from
+Google News, which gets your country and language, and only when you ask. To remove a service, use Settings → Devices & services.
+
 ### Timers and alarms (from 0.1.134)
 
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,

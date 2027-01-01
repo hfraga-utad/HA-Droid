@@ -16,6 +16,16 @@ function apply(el) {
     #sidebar-config .item-text::after { content:${JSON.stringify(name)}; font-size:var(--ha-font-size-m, 14px); }`;
 }
 
+// Nach der allerersten Einrichtung einmal fragen, welche Dienste dazukommen sollen (services.py)
+async function askServices(hass) {
+  if (window.__hapAsked || !hass?.user?.is_admin) return;
+  window.__hapAsked = true;
+  const r = await hass.callWS({ type: "hapocket/services" });
+  if (!r.ask || location.pathname.startsWith("/hapocket")) return;
+  history.pushState(null, "", "/hapocket");
+  window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+}
+
 // Die Datei kann mehrfach geladen werden (Home Assistant, Seite „Android-Einstellungen“, App)
 if (!window.__hapSidebar) customElements.whenDefined("ha-sidebar").then(() => {
   window.__hapSidebar = true;
@@ -23,6 +33,7 @@ if (!window.__hapSidebar) customElements.whenDefined("ha-sidebar").then(() => {
   const updated = proto.updated;
   proto.updated = function (...args) {
     updated?.apply(this, args);
+    askServices(this.hass).catch(() => { /* ältere Erweiterung oder gerade nicht verbunden */ });
     try { apply(this); } catch (e) { /* dann steht dort weiter „Einstellungen“ */ }
   };
 });

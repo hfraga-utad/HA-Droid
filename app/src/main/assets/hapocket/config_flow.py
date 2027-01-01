@@ -11,6 +11,7 @@ from homeassistant.components import onboarding
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 
 from .const import DOMAIN
+from .services import CONF_ASK
 
 
 class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -18,7 +19,7 @@ class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="HA-Droid", data={})
+            return self.async_create_entry(title="HA-Droid", data={CONF_ASK: True})
         return self.async_show_form(step_id="user")
 
     async def async_step_zeroconf(self, discovery_info: Any) -> ConfigFlowResult:
@@ -26,5 +27,5 @@ class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         # Neue Installation: gleich dabei, ohne Nachfrage. Später (z. B. bewusst entfernt) nur noch als Vorschlag.
         if not onboarding.async_is_onboarded(self.hass):
-            return self.async_create_entry(title="HA-Droid", data={})
+            return self.async_create_entry(title="HA-Droid", data={CONF_ASK: True})   # danach einmal fragen: services.py
         return await self.async_step_user()

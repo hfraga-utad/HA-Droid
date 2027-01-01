@@ -78,6 +78,20 @@ async def check(session, ha):
     assert (await call(type="hapocket/autoupdate"))["state"] in ("tonight", "ok")
     await call(type="hapocket/backup/now")
     assert (await call(type="hapocket/backup/list"))["backups"], "no backup in the list"
+    # Useful services: the local ones must work, the ones on the internet may be down for a moment
+    await call(type="config/core/update", country="PT", language="pt", latitude=41.15, longitude=-8.61, time_zone="Europe/Lisbon")
+    result = await call(type="hapocket/services", add=["weather", "holiday", "news", "planner", "omie", "workday", "gdacs"])
+    print("services that failed:", result["failed"] or "none")
+    assert not {"holiday", "planner", "workday"} & set(result["failed"]), result
+    await asyncio.sleep(5)
+    for question, bad, online in (("amanhã é feriado", "Não encontro", False), ("qual é o próximo feriado", "Não encontro", False), ("como está o tempo", "Não consigo", True),
+                                  ("vai chover amanhã", "Não consigo", True), ("quais são as notícias", "Não consigo", True)):
+        answer = (await call(type="conversation/process", text=question, language="pt"))["response"]
+        text = answer["speech"]["plain"]["speech"]
+        print(f"  {question} -> {text}")
+        if answer["response_type"] == "error" or bad in text:
+            assert online, f"{question}: {text}"
+            print(f"::warning::{question}: {text}")
     for _ in range(50):   # the recorder may take a moment; "nicht_moeglich" = its internals have changed
         state = (await call(type="hapocket/wear/get"))["commit_state"]
         if state != "warte": break

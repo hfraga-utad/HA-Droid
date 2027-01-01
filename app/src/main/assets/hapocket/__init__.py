@@ -36,6 +36,8 @@ from .heat import HeatWatch
 from .heat_alarm import ALARM_DOMAINS, alarm_entities, phone_entities, phones
 from .health import HealthCheck, async_backup_list, async_backup_now, async_last_backup, async_restore, backup_info
 from .lang import tr
+from .services import SERVICES, async_apply, async_asked, async_services
+from .talk import Talk
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
 from .link import async_local_session
 from .wakewords import WakeWordError, async_fetch, async_repo_words, async_shared_models, load_catalog
@@ -51,7 +53,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.35.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.36.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -112,6 +114,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
         self.auto_update = AutoUpdate(hass, self)
+        self.talk = Talk(hass)
         self.local_voice = LocalVoice(hass, self)
         self.bluetooth = PhoneBluetooth(hass, self)
 
@@ -753,6 +756,27 @@ def _ws_wear_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     connection.send_result(msg["id"], entry.runtime_data.wear.info())
 
 
+# --- Nützliche Dienste (nach der ersten Einrichtung und unter „Verbindungen“) -------------------------------
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/services",
+    vol.Optional("add"): [vol.In(list(SERVICES))],   # leere Liste = „Jetzt nicht“
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_services(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
+        return
+    failed: list[str] = []
+    if msg.get("add"):
+        failed = await async_apply(hass, entry, msg["add"])
+    elif "add" in msg:
+        async_asked(hass, entry)
+    connection.send_result(msg["id"], {**async_services(hass, entry), "failed": failed})
+
+
 # --- Home Assistant von selbst aktualisieren (Übersicht → „Updates“) ----------------------------------------
 
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/autoupdate", vol.Optional("enabled"): bool})
@@ -1235,6 +1259,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_wear_set)
         websocket_api.async_register_command(hass, _ws_backup_now)
         websocket_api.async_register_command(hass, _ws_autoupdate)
+        websocket_api.async_register_command(hass, _ws_services)
         websocket_api.async_register_command(hass, _ws_backup_list)
         websocket_api.async_register_command(hass, _ws_backup_restore)
         websocket_api.async_register_command(hass, _ws_remote_get)
@@ -1320,6 +1345,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(coordinator.bluetooth.async_stop)
     coordinator.bluetooth.async_evaluate()
     await coordinator.auto_update.async_start()
+    coordinator.talk.async_update(entry)
+    entry.async_on_unload(coordinator.talk.async_stop)
     _apply_wear(entry)
     entry.async_on_unload(coordinator.wear.stop)
     entry.async_on_unload(coordinator.async_stop)
@@ -1335,6 +1362,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: ConfigEntry) -> Non
     # Kein Neuladen: nur neu hinhören und die Zeilen frisch übertragen
     entry.runtime_data.async_watch_standby_info()
     entry.runtime_data.battery_guard.async_evaluate()
+    entry.runtime_data.talk.async_update(entry)
     _apply_wear(entry)
 
 

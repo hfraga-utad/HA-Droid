@@ -532,5 +532,45 @@
   "quietTo": "alle",
   "quietSos": "Carica comunque in caso di emergenza",
   "quietSosHint": "Al 10 % si carica fino al 20 %. Senza questo il dispositivo può spegnersi: Home Assistant e le sveglie si fermano e la presa va riaccesa a mano.",
-  "quietNeed": "Richiede la protezione della batteria con presa, qui sopra."
+  "quietNeed": "Richiede la protezione della batteria con presa, qui sopra.",
+  "svc": "Servizi utili",
+  "svcHint": "Gratuiti e senza account. Per rimuoverne uno: Impostazioni → Dispositivi e servizi.",
+  "svcAsk": "Attivare subito questi servizi?",
+  "svcAskHint": "Luogo, paese e lingua sono già noti. Basta un tocco: è tutto gratuito e senza account.",
+  "svcAdd": "Attiva",
+  "svcLater": "Non ora",
+  "svcLaterHint": "Lo ritrovi più tardi in “Impostazioni Android” → “Connessioni”.",
+  "svcWait": "Attivazione …",
+  "svcFailed": "Non riuscito: {s}. Il dispositivo è online?",
+  "svcNet": "Serve internet. Il servizio meteo riceve la posizione approssimativa; le notizie solo paese e lingua.",
+  "svcList": {
+    "weather": [
+      "Chiedere il tempo",
+      "“Che tempo fa?”, “Pioverà domani?” (Met.no, mondiale)"
+    ],
+    "holiday": [
+      "Festività",
+      "Calendario del tuo paese. “Domani è festa?”"
+    ],
+    "news": [
+      "Notizie",
+      "“Quali sono le notizie?” legge cinque titoli ad alta voce (Google News)"
+    ],
+    "planner": [
+      "Calendario e attività",
+      "Salvati su questo dispositivo"
+    ],
+    "omie": [
+      "Prezzo dell’elettricità (OMIE)",
+      "Prezzo di mercato ogni quarto d’ora, utile solo con tariffa dinamica"
+    ],
+    "workday": [
+      "Giorno lavorativo",
+      "Per automazioni solo nei giorni lavorativi"
+    ],
+    "gdacs": [
+      "Catastrofi (GDACS)",
+      "Terremoti, alluvioni e tempeste gravi entro 500 km"
+    ]
+  }
 }

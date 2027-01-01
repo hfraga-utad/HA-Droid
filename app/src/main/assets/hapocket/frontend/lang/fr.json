@@ -532,5 +532,45 @@
   "quietTo": "à",
   "quietSos": "Charger quand même en cas d’urgence",
   "quietSosHint": "À 10 %, il se charge jusqu’à 20 %. Sans cela, l’appareil peut s’éteindre : Home Assistant et les alarmes s’arrêtent, et il faut rallumer la prise à la main.",
-  "quietNeed": "Nécessite la protection de la batterie avec une prise, ci-dessus."
+  "quietNeed": "Nécessite la protection de la batterie avec une prise, ci-dessus.",
+  "svc": "Services utiles",
+  "svcHint": "Gratuits et sans compte. Pour en retirer un : Paramètres → Appareils et services.",
+  "svcAsk": "Activer ces services maintenant ?",
+  "svcAskHint": "Le lieu, le pays et la langue sont déjà connus. Un seul geste suffit, tout est gratuit et sans compte.",
+  "svcAdd": "Activer",
+  "svcLater": "Pas maintenant",
+  "svcLaterHint": "À retrouver plus tard dans « Paramètres Android » → « Connexions ».",
+  "svcWait": "Activation …",
+  "svcFailed": "Échec : {s}. L’appareil est-il en ligne ?",
+  "svcNet": "Nécessite Internet. Le service météo reçoit la position approximative ; les actualités, seulement le pays et la langue.",
+  "svcList": {
+    "weather": [
+      "Demander la météo",
+      "« Quel temps fait-il ? », « Va-t-il pleuvoir demain ? » (Met.no, mondial)"
+    ],
+    "holiday": [
+      "Jours fériés",
+      "Calendrier de votre pays. « Demain est férié ? »"
+    ],
+    "news": [
+      "Actualités",
+      "« Quelles sont les nouvelles ? » lit cinq titres à voix haute (Google Actualités)"
+    ],
+    "planner": [
+      "Agenda et tâches",
+      "Enregistrés sur cet appareil"
+    ],
+    "omie": [
+      "Prix de l’électricité (OMIE)",
+      "Prix du marché par quart d’heure, utile seulement avec un tarif dynamique"
+    ],
+    "workday": [
+      "Jour ouvré",
+      "Pour des automatisations les jours de travail seulement"
+    ],
+    "gdacs": [
+      "Catastrophes (GDACS)",
+      "Séismes, inondations et tempêtes graves dans un rayon de 500 km"
+    ]
+  }
 }

@@ -82,5 +82,7 @@
   "The update to {0} failed {1} nights in a row: {2}": "La actualización a {0} falló {1} noches: {2}",
   "The next version will be tried automatically again.": "La próxima versión se volverá a intentar automáticamente.",
   "Home Assistant was not updated": "Home Assistant no se actualizó",
-  "Start and end must be different.": "El inicio y el final deben ser distintos."
+  "Start and end must be different.": "El inicio y el final deben ser distintos.",
+  "Calendar": "Calendario",
+  "Tasks": "Tareas"
 }

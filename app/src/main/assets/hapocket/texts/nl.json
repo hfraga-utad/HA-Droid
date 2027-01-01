@@ -82,5 +82,7 @@
   "The update to {0} failed {1} nights in a row: {2}": "De update naar {0} is {1} nachten mislukt: {2}",
   "The next version will be tried automatically again.": "De volgende versie wordt weer automatisch geprobeerd.",
   "Home Assistant was not updated": "Home Assistant is niet bijgewerkt",
-  "Start and end must be different.": "Begin en einde moeten verschillen."
+  "Start and end must be different.": "Begin en einde moeten verschillen.",
+  "Calendar": "Kalender",
+  "Tasks": "Taken"
 }
