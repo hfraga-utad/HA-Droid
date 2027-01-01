@@ -1,0 +1,36 @@
+name: Newest Home Assistant
+
+# Once a week: does the integration still load in the newest Home Assistant? The beta appears about a week before a monthly
+# version, so problems show up before devices install it. If it fails, GitHub sends an e-mail.
+on:
+  schedule:
+    - cron: "23 5 * * 4"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tests/**", ".github/workflows/ha-latest.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [stable, beta]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: Install Home Assistant
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libturbojpeg0-dev libpcap-dev >/dev/null
+          pip install -q uv
+          if [ "${{ matrix.version }}" = beta ]; then uv pip install --system -q --prerelease=if-necessary-or-explicit "homeassistant>=2026.1.0b0"; else uv pip install --system -q homeassistant; fi
+          uv pip list --system | grep -i "^homeassistant "
+      - name: Start it with HA-Droid
+        run: python tests/ha_smoke.py

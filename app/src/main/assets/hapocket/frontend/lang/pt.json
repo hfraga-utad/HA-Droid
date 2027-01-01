@@ -12,7 +12,6 @@
   },
   "open": "Abrir",
   "view": "Ver",
-  "noUpd": "Está tudo atualizado.",
   "perDay2": "Média por dia",
   "adv": "Avançado",
   "wwAddHead": "Adicionar palavra de ativação",
@@ -508,5 +507,19 @@
   "cToneRing": "Toques de chamada",
   "resDel": "Apagar backup",
   "resDelAsk": "Apagar o backup de {d}? Desaparece de todos os sítios onde está guardado: {w}. Não dá para voltar atrás.",
-  "resDeleted": "Backup apagado"
+  "resDeleted": "Backup apagado",
+  "updCore": "O motor: automações, dispositivos, histórico",
+  "updApp": "A nossa app à volta dele: ecrã, voz, bateria",
+  "updZ2m": "Liga os teus dispositivos Zigbee",
+  "autoUpd": "Atualizar o Home Assistant sozinho à noite",
+  "autoUpdHint": "Só o Home Assistant, não a app. Uma vez por noite, às {t}, sempre com um backup antes. Fica parado alguns minutos.",
+  "autoUpdStates": {
+    "ok": "Nada a fazer",
+    "tonight": "{v} entra esta noite",
+    "wait": "{v} espera pela primeira correção",
+    "battery": "{v} à espera: liga o dispositivo ao carregador",
+    "heat": "{v} à espera: bateria demasiado quente",
+    "space": "{v} à espera: são precisos 4 GB livres",
+    "failed": "{v} não resultou, tenta de novo com a próxima versão"
+  }
 }

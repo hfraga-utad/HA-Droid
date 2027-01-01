@@ -31,6 +31,10 @@ class HaService : Service() {
         @Volatile var updateError: String? = null
             private set
 
+        /** Die neue Version startete nicht, die vorige läuft wieder (gilt bis zum nächsten Versuch). */
+        @Volatile var rolledBack = false
+            private set
+
         /** Pausen zwischen den Versuchen, wenn die Einrichtung scheitert (Sekunden), danach alle 15 min. */
         private val RETRY_S = longArrayOf(30, 60, 120, 300, 600)
         private const val STOP_WAIT_MS = 90_000L
@@ -109,7 +113,7 @@ class HaService : Service() {
         // Schnittstelle für die Home-Assistant-Erweiterung (Update, Sensoren, Knöpfe)
         api = LocalApi(
             applicationContext, paths,
-            onUpdate = { requestUpdate() },
+            onUpdate = { safe -> requestUpdate(safe) },
             onRestartZigbee = { zigbee?.restartZ2m() },
             updateRunning = { updating },
             updatePercent = { staged?.percent },
@@ -141,14 +145,15 @@ class HaService : Service() {
      * lange weiter. Erst wenn sie vollständig da ist, wird Home Assistant beendet und umgeschaltet
      * ([doUpdate]). Bricht der Download ab, ändert sich nichts; der nächste Versuch macht dort weiter.
      */
-    private fun requestUpdate() {
+    private fun requestUpdate(safe: Boolean = false) {
         synchronized(this) {
             if (updating || updateRequested) return
             if (worker?.isAlive != true) { AppLog.i(tr("Update: Home Assistant läuft nicht – bitte zuerst starten", "Update: Home Assistant is not running – please start it first")); return }
             updating = true
         }
         updateError = null
-        Thread({ prepareUpdate() }, "ha-update").start()
+        rolledBack = false
+        Thread({ prepareUpdate(safe) }, "ha-update").start()
     }
 
     private fun pauseHa() {
@@ -204,12 +209,17 @@ class HaService : Service() {
         return true
     }
 
-    private fun prepareUpdate() {
+    private fun prepareUpdate(safe: Boolean) {
         val swap = SystemSwap(paths.files)
         try {
             if (swap.fits(android.os.StatFs(paths.files.path).availableBytes)) {
                 AppLog.i(tr("Update: lade die neue Version, Home Assistant läuft solange weiter", "Update: downloading the new version, Home Assistant keeps running meanwhile"))
                 ImageInstaller.forUpdate(paths, swap).also { staged = it }.install()
+            } else if (safe) {
+                updating = false
+                updateError = tr("Zu wenig Speicher, um die vorige Version zur Sicherheit zu behalten.", "Not enough storage to keep the previous version as a safety net.")
+                AppLog.i(tr("Update: ausgelassen, zu wenig Platz für zwei Versionen", "Update: skipped, not enough space for two versions"))
+                return
             } else {
                 AppLog.i(tr("Update: zu wenig Platz für zwei Versionen – die alte wird beim Update ersetzt", "Update: not enough space for two versions – the old one is replaced during the update"))
                 swap.dropNew()
@@ -286,6 +296,7 @@ class HaService : Service() {
         stopGuests()
         swap.rollback()
         proot.writeHelperScripts()
+        rolledBack = true
         updateError = tr("Die neue Version ist nicht gestartet, die vorige läuft wieder.", "The new version did not start, the previous one is running again.")
         startGuests()
     }

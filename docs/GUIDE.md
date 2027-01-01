@@ -288,6 +288,10 @@ itself. Devices that are found appear under Settings → Devices & services.
 - **Home Assistant:** the device “HA-Droid” has the update entry **“Home Assistant”**. Tap
   “Install” – the app downloads the new version and restarts. It takes a few minutes; settings,
   devices and history are kept. Mosquitto is updated along with it.
+  - **By itself at night:** turn on “Android settings” → “Overview” → “Update Home Assistant by itself at night” (off by default).
+    Once a night at 04:10 it makes a backup and installs the new version; Home Assistant is down for a few minutes. It only runs when the
+    device is charging or has at least 50 % battery, is not too warm and has 4 GB of free storage. If the new version does not start,
+    the previous one runs again. New monthly versions (2027.1.0) wait for their first fix (2027.1.1). It keeps the backups from its last two updates.
 - **Zigbee2MQTT:** its own update entry **“Zigbee2MQTT”** once Zigbee is set up. The
   new version comes straight from the Zigbee2MQTT project, so it knows the newest devices. Before
   updating, HA-Droid makes a backup and saves the Zigbee2MQTT data. If the new version does not

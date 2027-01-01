@@ -31,7 +31,7 @@ async function loadLang(l) {
 const TEXT = {
   de: {
     tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Verbindungen", battery: "Akku", backup: "Backup", remote: "Fernzugriff", system: "Erweitert" }, tools: "Werkzeuge",
-    open: "Öffnen", view: "Ansehen", noUpd: "Alles ist aktuell.", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
+    open: "Öffnen", view: "Ansehen", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
     idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Vollbild.", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
     parts: "Hören, Antworten und Sprechen einzeln wählen", partsHint: "In Home Assistant unter Einstellungen → Sprachassistenten den Assistenten „{n}“ antippen.",
     nStick: "Der Zigbee-Funkstick ist getrennt.", nHeat: "Der Akku ist zu warm.",
@@ -41,6 +41,7 @@ const TEXT = {
     battery: "Akku", charging: "lädt", discharging: "auf Akku", free: "Freier Speicher",
     written: "Heute geschrieben", stick: "Zigbee-Funkstick", connected: "Verbunden", disconnected: "Getrennt",
     screenTile: "Bildschirm", on: "An", offS: "Aus", standbyS: "Standby",
+    updCore: "Der Motor: Automationen, Geräte, Verlauf", updApp: "Unsere App drumherum: Bildschirm, Sprache, Akku", updZ2m: "Verbindet deine Zigbee-Geräte", autoUpd: "Home Assistant nachts selbst aktualisieren", autoUpdHint: "Nur Home Assistant, nicht die App. Einmal pro Nacht um {t}, immer mit Backup vorher. Es steht dann einige Minuten still.", autoUpdStates: {"ok": "Nichts zu tun", "tonight": "{v} kommt heute Nacht", "wait": "{v} wartet auf die erste Korrektur", "battery": "{v} wartet: Gerät ans Ladegerät", "heat": "{v} wartet: Akku zu warm", "space": "{v} wartet: 4 GB freier Speicher nötig", "failed": "{v} hat nicht geklappt, weiter mit der nächsten Version"},
     updates: "Updates", installed: "installiert", current: "aktuell", running: "läuft …",
     appNote: "Das App-Update muss am Gerät einmal bestätigt werden.",
     check: "Nach Updates suchen",
@@ -196,7 +197,7 @@ const TEXT = {
   },
   en: {
     tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Connections", battery: "Battery", backup: "Backup", remote: "Remote access", system: "Advanced" }, tools: "Tools",
-    open: "Open", view: "View", noUpd: "Everything is up to date.", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
+    open: "Open", view: "View", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
     idle: "When nobody touches it", idleHint: "Applies in full screen.", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
     parts: "Choose listening, answering and speaking separately", partsHint: "In Home Assistant under Settings → Voice assistants, tap the “{n}” assistant.",
     nStick: "The Zigbee radio is disconnected.", nHeat: "The battery is too hot.",
@@ -206,6 +207,7 @@ const TEXT = {
     battery: "Battery", charging: "charging", discharging: "on battery", free: "Free storage",
     written: "Written today", stick: "Zigbee radio", connected: "Connected", disconnected: "Disconnected",
     screenTile: "Screen", on: "On", offS: "Off", standbyS: "Standby",
+    updCore: "The engine: automations, devices, history", updApp: "Our app around it: screen, voice, battery", updZ2m: "Connects your Zigbee devices", autoUpd: "Update Home Assistant by itself at night", autoUpdHint: "Only Home Assistant, not the app. Once a night at {t}, always with a backup first. It is down for a few minutes.", autoUpdStates: {"ok": "Nothing to do", "tonight": "{v} comes tonight", "wait": "{v} waits for its first fix", "battery": "{v} waits: plug in the device", "heat": "{v} waits: battery too warm", "space": "{v} waits: needs 4 GB of free storage", "failed": "{v} did not work, trying again with the next version"},
     updates: "Updates", installed: "installed", current: "up to date", running: "running …",
     appNote: "The app update has to be confirmed once on the device.",
     check: "Check for updates",
@@ -530,9 +532,9 @@ class HaPocketPanel extends HTMLElement {
           </div>
           <section>
             <h2><ha-icon icon="mdi:update"></ha-icon>${t.updates}</h2>
-            <p class="hint" id="u-none">${t.noUpd}</p>
-            ${[["core", "Home Assistant"], ["app", "HA-Droid App"], ["z2m", "Zigbee2MQTT"]].map(([k, n]) =>
-              `<div class="upd" id="u-${k}-row" hidden><div class="grow"><b>${n}</b><small id="u-${k}"></small></div><button class="act" id="u-${k}-b">${t.view}</button></div>`).join("")}
+            ${[["core", "Home Assistant", t.updCore], ["app", "HA-Droid", t.updApp], ["z2m", "Zigbee2MQTT", t.updZ2m]].map(([k, n, d]) =>
+              `<div class="upd" id="u-${k}-row"><div class="grow"><b>${n}</b><small>${d}</small><small id="u-${k}"></small></div><button class="act" id="u-${k}-b" hidden>${t.view}</button></div>` +
+              (k !== "core" ? "" : `<div class="row" id="u-auto-row" hidden style="border-top:none;padding-top:0"><span>${t.autoUpd}<small>${t.autoUpdHint.replace("{t}", "04:10")}</small><small id="u-auto-s" style="color:var(--primary-color)"></small></span>${sw("u-auto")}</div>`)).join("")}
             <div class="upd"><div class="grow"><small id="u-note" hidden>${t.appNote}</small></div><button class="act ghost" id="check">${t.check}</button></div>
           </section>
         </div>
@@ -907,6 +909,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#m-lan").addEventListener("change", (e) => this._mqttCall({ type: "hapocket/mqtt/set", lan: e.target.checked }));
     this._$("#e-on").addEventListener("change", (e) => this._espCall({ type: "hapocket/esphome/set", on: e.target.checked }));
     this._all('input[name="wrc"]').forEach((r) => r.addEventListener("change", () => this._wearCall({ type: "hapocket/wear/set", commit: Number(r.value) })));
+    this._$("#u-auto").addEventListener("change", (e) => this._autoUpd(e.target.checked));
     this._$("#wr-quiet").addEventListener("change", (e) => this._wearCall({ type: "hapocket/wear/set", quiet: e.target.checked }));
     this._$("#b-file").addEventListener("click", () => this._$("#b-pick").click());
     this._$("#b-pick").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) this._resUpload(f); });
@@ -1022,7 +1025,7 @@ class HaPocketPanel extends HTMLElement {
     clearInterval(this._blePoll); clearInterval(this._clockPoll);
     if (!this._hass) return;
     const every = (ms, fn) => { fn(); return setInterval(() => { if (this.isConnected) fn(); }, ms); };
-    if (tab === "overview") this._bakCall(true);
+    if (tab === "overview") { this._bakCall(true); this._autoUpd(); }
     if (tab === "devices") {
       this._mqttCall({ type: "hapocket/mqtt/get" }, true);
       this._blePoll = every(5000, () => this._bleCall({ type: "hapocket/ble/get" }, true));
@@ -1273,15 +1276,16 @@ class HaPocketPanel extends HTMLElement {
       const a = u?.attributes || {};
       const busy = a.in_progress === true || typeof a.in_progress === "number";
       const has = u?.state === "on";
-      this._$(`#u-${k}-row`).hidden = !has && !busy;
+      if (k === "z2m") this._$("#u-z2m-row").hidden = !u;   // nur, wenn Zigbee eingerichtet ist
       this._$(`#u-${k}`).textContent = has ? `${t.installed} ${a.installed_version} → ${a.latest_version}` : `${a.installed_version || "–"} · ${t.current}`;
-      this._$(`#u-${k}-b`).textContent = !busy ? t.view : a.update_percentage != null ? `${Math.round(a.update_percentage)} %` : t.running;
+      const b = this._$(`#u-${k}-b`);
+      b.hidden = !has && !busy;
+      b.textContent = !busy ? t.view : a.update_percentage != null ? `${Math.round(a.update_percentage)} %` : t.running;
     };
     upd(core, "core"); upd(app, "app"); upd(z2m, "z2m");
-    this._$("#u-none").hidden = updates > 0;
     this._$("#u-note").hidden = app?.state !== "on";
     const note = z2m?.attributes?.release_summary;
-    if (note) { this._$("#u-z2m-row").hidden = false; this._$("#u-z2m").textContent += ` · ${note}`; }
+    if (note) { this._$("#u-z2m").textContent += ` · ${note}`; }
     this._notices(noStick);
 
     // Display
@@ -2141,6 +2145,22 @@ class HaPocketPanel extends HTMLElement {
   }
 
   // --- Speicher schonen -----------------------------------------------------------------------------------
+  /** Home Assistant nachts selbst aktualisieren: lesen (ohne Wert) oder schalten */
+  async _autoUpd(enabled) {
+    const t = this._t;
+    let r;
+    try {
+      r = await this._hass.callWS({ type: "hapocket/autoupdate", ...(enabled === undefined ? {} : { enabled }) });
+      if (enabled !== undefined) this._toast(t.saved);
+    } catch (err) {
+      if (enabled !== undefined) { this._toast(err?.message || t.failed); this._$("#u-auto").checked = !enabled; }
+      return;
+    }
+    this._$("#u-auto-row").hidden = false;
+    this._$("#u-auto").checked = r.enabled;
+    this._$("#u-auto-s").textContent = r.enabled ? (t.autoUpdStates[r.state] || "").replace("{v}", r.latest) : "";
+  }
+
   async _wearCall(msg, quiet = false) {
     try { this._wear = await this._hass.callWS(msg); if (!quiet) this._toast(this._t.saved); }
     catch (err) { if (!quiet) this._toast(err?.message || this._t.failed); }

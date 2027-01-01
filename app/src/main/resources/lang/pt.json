@@ -172,5 +172,6 @@
   "Start": "Iniciar",
   "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "O HA-Droid antigo ainda está a funcionar. Para-o lá em “Avançado” ou desinstala-o – depois este continua sozinho.",
   "No browser found for the download": "Nenhum navegador encontrado para o download",
-  "Restoring the backup…": "A restaurar o backup…"
+  "Restoring the backup…": "A restaurar o backup…",
+  "Not enough storage to keep the previous version as a safety net.": "Não há espaço para guardar a versão anterior por segurança."
 }

@@ -12,7 +12,6 @@
   },
   "open": "Apri",
   "view": "Mostra",
-  "noUpd": "È tutto aggiornato.",
   "perDay2": "Media al giorno",
   "adv": "Avanzate",
   "wwAddHead": "Aggiungi parola di attivazione",
@@ -508,5 +507,19 @@
   "cToneRing": "Suonerie",
   "resDel": "Elimina backup",
   "resDelAsk": "Eliminare il backup del {d}? Viene rimosso ovunque sia salvato: {w}. Non si può annullare.",
-  "resDeleted": "Backup eliminato"
+  "resDeleted": "Backup eliminato",
+  "updCore": "Il motore: automazioni, dispositivi, cronologia",
+  "updApp": "La nostra app intorno: schermo, voce, batteria",
+  "updZ2m": "Collega i tuoi dispositivi Zigbee",
+  "autoUpd": "Aggiornare Home Assistant da solo di notte",
+  "autoUpdHint": "Solo Home Assistant, non l’app. Una volta a notte alle {t}, sempre con un backup prima. Resta fermo alcuni minuti.",
+  "autoUpdStates": {
+    "ok": "Niente da fare",
+    "tonight": "{v} arriva stanotte",
+    "wait": "{v} aspetta la prima correzione",
+    "battery": "{v} in attesa: collega il caricatore",
+    "heat": "{v} in attesa: batteria troppo calda",
+    "space": "{v} in attesa: servono 4 GB liberi",
+    "failed": "{v} non è riuscito, si riprova con la prossima versione"
+  }
 }

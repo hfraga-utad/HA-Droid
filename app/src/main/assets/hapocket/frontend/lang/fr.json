@@ -12,7 +12,6 @@
   },
   "open": "Ouvrir",
   "view": "Voir",
-  "noUpd": "Tout est à jour.",
   "perDay2": "Moyenne par jour",
   "adv": "Avancé",
   "wwAddHead": "Ajouter un mot d’activation",
@@ -508,5 +507,19 @@
   "cToneRing": "Sonneries",
   "resDel": "Supprimer la sauvegarde",
   "resDelAsk": "Supprimer la sauvegarde du {d} ? Elle sera supprimée partout où elle est enregistrée : {w}. C’est irréversible.",
-  "resDeleted": "Sauvegarde supprimée"
+  "resDeleted": "Sauvegarde supprimée",
+  "updCore": "Le moteur : automatisations, appareils, historique",
+  "updApp": "Notre application autour : écran, voix, batterie",
+  "updZ2m": "Connecte vos appareils Zigbee",
+  "autoUpd": "Mettre à jour Home Assistant tout seul la nuit",
+  "autoUpdHint": "Seulement Home Assistant, pas l’application. Une fois par nuit à {t}, toujours après une sauvegarde. Arrêt de quelques minutes.",
+  "autoUpdStates": {
+    "ok": "Rien à faire",
+    "tonight": "{v} arrive cette nuit",
+    "wait": "{v} attend sa première correction",
+    "battery": "{v} en attente : branchez l’appareil",
+    "heat": "{v} en attente : batterie trop chaude",
+    "space": "{v} en attente : 4 Go libres nécessaires",
+    "failed": "{v} n’a pas fonctionné, nouvel essai avec la prochaine version"
+  }
 }

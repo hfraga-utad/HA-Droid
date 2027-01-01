@@ -4,6 +4,12 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.132
+
+- **Home Assistant can update itself at night.** Off by default: “Android settings” → “Overview” → “Updates”. It tries once a night at 04:10, makes a backup first, and only runs with enough battery and storage and a cool device. If the new version does not start, the previous one comes back. New monthly versions wait for their first fix.
+- “Updates” now shows what is what: Home Assistant is the engine, HA-Droid is the app around it. The app itself still needs one tap to update.
+- The app looks for new versions once a day (before: every 6 hours). “Check for updates” still looks right away.
+
 ## 0.1.131
 
 - **Less writing to the storage:** Home Assistant's history is now written every 60 seconds unless you chose something else (before: 30). New choices: 2 and 5 minutes (“Advanced” → “Save storage”). Longer would not help, because Home Assistant writes everything every 5 minutes for its statistics anyway.

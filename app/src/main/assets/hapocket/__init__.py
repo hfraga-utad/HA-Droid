@@ -29,6 +29,7 @@ from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from . import ai_setup
+from .autoupdate import CONF_AUTO_UPDATE, AutoUpdate
 from .ble import PhoneBluetooth
 from .battery import ALLOWED_DOMAINS, BatteryGuard
 from .heat import HeatWatch
@@ -50,7 +51,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.33.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.34.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -110,6 +111,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self.heat = HeatWatch(hass, self)
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
+        self.auto_update = AutoUpdate(hass, self)
         self.local_voice = LocalVoice(hass, self)
         self.bluetooth = PhoneBluetooth(hass, self)
 
@@ -751,6 +753,21 @@ def _ws_wear_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     connection.send_result(msg["id"], entry.runtime_data.wear.info())
 
 
+# --- Home Assistant von selbst aktualisieren (Übersicht → „Updates“) ----------------------------------------
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/autoupdate", vol.Optional("enabled"): bool})
+@websocket_api.require_admin
+@callback
+def _ws_autoupdate(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    entry = _entry(hass)
+    if entry is None or getattr(entry, "runtime_data", None) is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
+        return
+    if "enabled" in msg:
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_AUTO_UPDATE: msg["enabled"]})
+    connection.send_result(msg["id"], entry.runtime_data.auto_update.info())
+
+
 # --- Backup (Reiter „Backup“) -------------------------------------------------------------------------------
 
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/backup/get"})
@@ -1187,6 +1204,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_wear_get)
         websocket_api.async_register_command(hass, _ws_wear_set)
         websocket_api.async_register_command(hass, _ws_backup_now)
+        websocket_api.async_register_command(hass, _ws_autoupdate)
         websocket_api.async_register_command(hass, _ws_backup_list)
         websocket_api.async_register_command(hass, _ws_backup_restore)
         websocket_api.async_register_command(hass, _ws_remote_get)
@@ -1268,6 +1286,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     entry.async_on_unload(coordinator.async_add_listener(coordinator.bluetooth.async_evaluate))
     entry.async_on_unload(coordinator.bluetooth.async_stop)
     coordinator.bluetooth.async_evaluate()
+    await coordinator.auto_update.async_start()
     _apply_wear(entry)
     entry.async_on_unload(coordinator.wear.stop)
     entry.async_on_unload(coordinator.async_stop)

@@ -29,7 +29,8 @@ import java.security.SecureRandom
 class LocalApi(
     private val ctx: Context,
     private val paths: Paths,
-    private val onUpdate: () -> Unit,
+    /** true = nur, wenn die vorige Version zum Zurückschalten liegen bleiben kann (automatisches Update) */
+    private val onUpdate: (Boolean) -> Unit,
     private val onRestartZigbee: () -> Unit,
     private val updateRunning: () -> Boolean,
     private val updatePercent: () -> Int?,
@@ -39,7 +40,7 @@ class LocalApi(
     companion object {
         const val PORT = 8765
         const val TOKEN_FILE = ".hapocket_token"   // liegt in /config, die Erweiterung liest es dort
-        private const val CHECK_EVERY_MS = 6 * 60 * 60 * 1000L
+        private const val CHECK_EVERY_MS = 24 * 60 * 60 * 1000L
     }
 
     private var server: ServerSocket? = null
@@ -111,7 +112,7 @@ class LocalApi(
     private fun installedVersion(): String =
         try { paths.installedMarker.readLines().getOrNull(1)?.trim().orEmpty() } catch (_: Exception) { "" }
 
-    /** Fragt alle paar Stunden beim Server nach der neuesten Home-Assistant-Version (kleine Abfrage). */
+    /** Fragt einmal am Tag beim Server nach der neuesten Home-Assistant-Version (kleine Abfrage). */
     private fun checkLoop() {
         Thread.sleep(60_000)
         while (!stopping) {
@@ -158,6 +159,7 @@ class LocalApi(
             .put("update_running", updateRunning())
             .put("update_percent", updatePercent() ?: JSONObject.NULL)
             .put("update_error", HaService.updateError ?: JSONObject.NULL)
+            .put("update_rolled_back", HaService.rolledBack)
             .put("app_installed", AppUpdater.installedName(ctx))
             .put("app_latest", if (AppUpdater.latestCode > 0) AppUpdater.latestName else AppUpdater.installedName(ctx))
             .put("app_update_running", AppUpdater.busy)
@@ -303,7 +305,7 @@ class LocalApi(
             method == "POST" && path == "/update" -> {
                 AppLog.i(tr("Erweiterung: Update von Home Assistant angefordert", "Integration: Home Assistant update requested"))
                 reply(200, JSONObject().put("ok", true))
-                Thread({ onUpdate() }, "ha-update-req").start()
+                Thread({ onUpdate(query["safe"] == "1") }, "ha-update-req").start()
             }
             method == "POST" && path == "/app/update" -> {
                 AppLog.i(tr("Erweiterung: App-Update von Home Assistant angefordert", "Integration: app update requested by Home Assistant"))

@@ -74,5 +74,12 @@
   "Home Assistant reports: {0}": "Home Assistant segnala: {0}",
   "This backup no longer exists": "Questo backup non esiste più",
   "HA-Droid before restoring": "HA-Droid prima del ripristino",
-  "this device": "questo dispositivo"
+  "this device": "questo dispositivo",
+  "HA-Droid before automatic update": "HA-Droid prima dell’aggiornamento automatico",
+  "Home Assistant was updated from {0} to {1} during the night. If something no longer works, restore the backup from before under “Android settings” → “Backup”.": "Home Assistant è stato aggiornato da {0} a {1} durante la notte. Se qualcosa non funziona più, ripristina il backup precedente in “Impostazioni Android” → “Backup”.",
+  "Home Assistant is up to date": "Home Assistant è aggiornato",
+  "Home Assistant {0} did not start, the previous version is running again.": "Home Assistant {0} non si è avviato, è di nuovo attiva la versione precedente.",
+  "The update to {0} failed {1} nights in a row: {2}": "L’aggiornamento a {0} non è riuscito per {1} notti: {2}",
+  "The next version will be tried automatically again.": "La prossima versione verrà riprovata automaticamente.",
+  "Home Assistant was not updated": "Home Assistant non è stato aggiornato"
 }

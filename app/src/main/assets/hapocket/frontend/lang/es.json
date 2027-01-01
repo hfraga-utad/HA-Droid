@@ -12,7 +12,6 @@
   },
   "open": "Abrir",
   "view": "Ver",
-  "noUpd": "Todo está actualizado.",
   "perDay2": "Media por día",
   "adv": "Avanzado",
   "wwAddHead": "Añadir palabra de activación",
@@ -508,5 +507,19 @@
   "cToneRing": "Tonos de llamada",
   "resDel": "Eliminar copia",
   "resDelAsk": "¿Eliminar la copia del {d}? Se borra de todos los sitios donde está guardada: {w}. No se puede deshacer.",
-  "resDeleted": "Copia eliminada"
+  "resDeleted": "Copia eliminada",
+  "updCore": "El motor: automatizaciones, dispositivos, historial",
+  "updApp": "Nuestra app alrededor: pantalla, voz, batería",
+  "updZ2m": "Conecta tus dispositivos Zigbee",
+  "autoUpd": "Actualizar Home Assistant solo por la noche",
+  "autoUpdHint": "Solo Home Assistant, no la app. Una vez por noche, a las {t}, siempre con una copia antes. Se detiene unos minutos.",
+  "autoUpdStates": {
+    "ok": "Nada que hacer",
+    "tonight": "{v} llega esta noche",
+    "wait": "{v} espera su primera corrección",
+    "battery": "{v} en espera: conecta el cargador",
+    "heat": "{v} en espera: batería demasiado caliente",
+    "space": "{v} en espera: hacen falta 4 GB libres",
+    "failed": "{v} no funcionó, se probará con la próxima versión"
+  }
 }

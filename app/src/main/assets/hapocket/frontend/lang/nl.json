@@ -12,7 +12,6 @@
   },
   "open": "Openen",
   "view": "Bekijken",
-  "noUpd": "Alles is up-to-date.",
   "perDay2": "Gemiddeld per dag",
   "adv": "Geavanceerd",
   "wwAddHead": "Activeringswoord toevoegen",
@@ -508,5 +507,19 @@
   "cToneRing": "Beltonen",
   "resDel": "Back-up verwijderen",
   "resDelAsk": "De back-up van {d} verwijderen? Hij verdwijnt overal waar hij staat: {w}. Dit kan niet ongedaan worden gemaakt.",
-  "resDeleted": "Back-up verwijderd"
+  "resDeleted": "Back-up verwijderd",
+  "updCore": "De motor: automatiseringen, apparaten, geschiedenis",
+  "updApp": "Onze app eromheen: scherm, spraak, batterij",
+  "updZ2m": "Verbindt je Zigbee-apparaten",
+  "autoUpd": "Home Assistant ’s nachts zelf bijwerken",
+  "autoUpdHint": "Alleen Home Assistant, niet de app. Eén keer per nacht om {t}, altijd eerst een back-up. Het ligt dan een paar minuten stil.",
+  "autoUpdStates": {
+    "ok": "Niets te doen",
+    "tonight": "{v} komt vannacht",
+    "wait": "{v} wacht op de eerste correctie",
+    "battery": "{v} wacht: sluit de lader aan",
+    "heat": "{v} wacht: batterij te warm",
+    "space": "{v} wacht: 4 GB vrije opslag nodig",
+    "failed": "{v} is niet gelukt, volgende poging met de volgende versie"
+  }
 }

@@ -172,5 +172,6 @@
   "Start": "Start",
   "The old HA-Droid is still running. Stop it there under “Advanced” or uninstall it – this one then continues by itself.": "De oude HA-Droid draait nog. Stop hem daar onder ‘Geavanceerd’ of verwijder hem; daarna gaat deze vanzelf verder.",
   "No browser found for the download": "Geen browser gevonden voor de download",
-  "Restoring the backup…": "Back-up terugzetten…"
+  "Restoring the backup…": "Back-up terugzetten…",
+  "Not enough storage to keep the previous version as a safety net.": "Niet genoeg opslag om de vorige versie voor de zekerheid te bewaren."
 }
