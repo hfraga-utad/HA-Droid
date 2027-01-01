@@ -50,7 +50,26 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.29.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.30.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+
+
+CONF_HIDDEN = "entities_hidden"
+HIDE = {"binary_sensor", "button", "number", "select", "sensor", "switch", "assist_satellite"}   # nicht: update, stt, tts
+
+
+def _hide_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Blendet die Einträge aus vorhandenen Installationen einmal aus (neue sind es von Anfang an, siehe PocketEntity).
+
+    Sonst steht HA-Droid auf der Startseite wie ein Gerät im Haus. Bedient wird es auf der eigenen Seite; in Automationen
+    und Karten bleiben die Einträge nutzbar. Nur einmal: Wer danach etwas wieder einblendet, behält es.
+    """
+    if entry.data.get(CONF_HIDDEN):
+        return
+    registry = er.async_get(hass)
+    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
+        if item.domain in HIDE and item.hidden_by is None:
+            registry.async_update_entity(item.entity_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
+    hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_HIDDEN: True})
 
 
 def panel_title(language: str) -> str:
@@ -1197,6 +1216,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if old := registry.async_get_entity_id("light", DOMAIN, f"{DOMAIN}_screen"):   # bis 0.1.122 war der Bildschirm eine Lampe
         registry.async_remove(old)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _hide_entities(hass, entry)
     try:
         await _async_register_panel(hass)
     except Exception as err:  # noqa: BLE001 – die Seite ist ein Extra, der Rest soll trotzdem laufen

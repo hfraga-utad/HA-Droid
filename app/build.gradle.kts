@@ -6,17 +6,17 @@ plugins {
 }
 
 android {
-    namespace = "app.hadroid"
+    namespace = "app.ha.droid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.hadroid"
+        applicationId = "app.ha.droid"
         minSdk = 26
         // Bewusst 28: Ab 29 verbietet Android, Programme aus dem App-Speicher
         // auszuführen. Das Linux (proot) braucht genau das. Termux macht es genauso.
         targetSdk = 28
         // Bau-Nummer + 100: das Repo wurde am 28.11.2026 neu angelegt (Zählung begann wieder bei 1),
-        // vorher verteilte Versionen gingen bis 0.1.72. Muss zu update.json im Workflow passen.
+        // vorher verteilte Versionen gingen bis 0.1.72. Muss zu latest.json im Workflow passen.
         val buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt() + 100
         versionCode = buildNo
         versionName = "0.1.$buildNo"

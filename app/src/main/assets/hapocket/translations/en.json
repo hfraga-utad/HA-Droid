@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "Android battery optimization is on for HA-Droid",
-      "description": "Android may stop or throttle HA-Droid while the device sleeps. Home Assistant is then unreachable at times and automations don't run.\n\nFix: Open “Android settings” in the sidebar → “System” → “Advanced” → “Allow running in the background” (on the phone itself) and choose “Don't optimize” or “No restrictions”. On Samsung, Xiaomi and Huawei also allow autostart."
+      "description": "Android may stop or throttle HA-Droid while the device sleeps. Home Assistant is then unreachable at times and automations don't run.\n\nFix: Open “Android settings” in the sidebar → “Advanced” → “Allow running in the background” (on the phone itself) and choose “Don't optimize” or “No restrictions”. On Samsung, Xiaomi and Huawei also allow autostart."
     },
     "wifi_on_zigbee_channel": {
       "title": "Wi-Fi transmits on the Zigbee channel",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "No backup outside this device",
-      "description": "Backups are only stored on this device (or its SD card). If it is lost or broken, all settings are gone.\n\nFix: Page “Android settings” → tab “System” → “Backup” → “Set up OneDrive”, or pick a cloud location under Settings → System → Backups and tick it for automatic backups."
+      "description": "Backups are only stored on this device (or its SD card). If it is lost or broken, all settings are gone.\n\nFix: Page “Android settings” → tab “Backup” → “Set up OneDrive”, or pick a cloud location under Settings → System → Backups and tick it for automatic backups."
     },
     "local_voice_none": {
       "title": "Local voice does not work here",

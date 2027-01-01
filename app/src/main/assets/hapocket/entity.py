@@ -10,6 +10,7 @@ from .const import DOMAIN
 
 class PocketEntity(CoordinatorEntity):
     _attr_has_entity_name = True
+    _attr_entity_registry_visible_default = False   # nicht auf der Startseite; siehe _hide_entities
 
     def __init__(self, coordinator, key: str) -> None:
         super().__init__(coordinator)

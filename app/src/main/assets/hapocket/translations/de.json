@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "Android-Akku-Optimierung ist für HA-Droid an",
-      "description": "Android darf HA-Droid im Tiefschlaf beenden oder bremsen. Dann ist Home Assistant zeitweise nicht erreichbar und Automationen laufen nicht.\n\nAbhilfe: In der Seitenleiste „Android-Einstellungen“ → „System“ → „Erweitert“ → „Hintergrundbetrieb erlauben“ (am Gerät selbst) und „Nicht optimieren“ bzw. „Keine Beschränkungen“ wählen. Bei Samsung, Xiaomi und Huawei zusätzlich den Autostart erlauben."
+      "description": "Android darf HA-Droid im Tiefschlaf beenden oder bremsen. Dann ist Home Assistant zeitweise nicht erreichbar und Automationen laufen nicht.\n\nAbhilfe: In der Seitenleiste „Android-Einstellungen“ → „Erweitert“ → „Hintergrundbetrieb erlauben“ (am Gerät selbst) und „Nicht optimieren“ bzw. „Keine Beschränkungen“ wählen. Bei Samsung, Xiaomi und Huawei zusätzlich den Autostart erlauben."
     },
     "wifi_on_zigbee_channel": {
       "title": "WLAN funkt auf dem Zigbee-Kanal",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "Kein Backup außerhalb des Geräts",
-      "description": "Backups liegen nur auf diesem Gerät (oder seiner SD-Karte). Geht es verloren oder kaputt, sind alle Einstellungen weg.\n\nAbhilfe: Seite „Android-Einstellungen“ → Reiter „System“ → „Backup“ → „OneDrive einrichten“, oder unter Einstellungen → System → Backups einen Cloud-Speicherort wählen und bei den automatischen Backups anhaken."
+      "description": "Backups liegen nur auf diesem Gerät (oder seiner SD-Karte). Geht es verloren oder kaputt, sind alle Einstellungen weg.\n\nAbhilfe: Seite „Android-Einstellungen“ → Reiter „Backup“ → „OneDrive einrichten“, oder unter Einstellungen → System → Backups einen Cloud-Speicherort wählen und bei den automatischen Backups anhaken."
     },
     "local_voice_none": {
       "title": "Lokale Sprache geht hier nicht",

@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "L’optimisation de la batterie d’Android est active pour HA-Droid",
-      "description": "Android peut arrêter ou ralentir HA-Droid pendant que l’appareil dort. Home Assistant est alors parfois injoignable et les automatisations ne s’exécutent pas.\n\nSolution : ouvrez « Paramètres Android » dans le menu latéral → « Système » → « Avancé » → « Autoriser l’exécution en arrière-plan » (sur le téléphone lui-même) et choisissez « Ne pas optimiser » ou « Sans restriction ». Sur Samsung, Xiaomi et Huawei, autorisez aussi le démarrage automatique."
+      "description": "Android peut arrêter ou ralentir HA-Droid pendant que l’appareil dort. Home Assistant est alors parfois injoignable et les automatisations ne s’exécutent pas.\n\nSolution : ouvrez « Paramètres Android » dans le menu latéral → « Avancé » → « Autoriser l’exécution en arrière-plan » (sur le téléphone lui-même) et choisissez « Ne pas optimiser » ou « Sans restriction ». Sur Samsung, Xiaomi et Huawei, autorisez aussi le démarrage automatique."
     },
     "wifi_on_zigbee_channel": {
       "title": "Le Wi-Fi émet sur le canal Zigbee",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "Aucune sauvegarde hors de cet appareil",
-      "description": "Les sauvegardes ne sont que sur cet appareil (ou sa carte SD). S’il est perdu ou cassé, tous les réglages sont perdus.\n\nSolution : page « Paramètres Android » → onglet « Système » → « Sauvegarde » → « Configurer OneDrive », ou choisissez un emplacement en ligne sous Paramètres → Système → Sauvegardes et cochez-le pour les sauvegardes automatiques."
+      "description": "Les sauvegardes ne sont que sur cet appareil (ou sa carte SD). S’il est perdu ou cassé, tous les réglages sont perdus.\n\nSolution : page « Paramètres Android » → onglet « Sauvegarde » → « Configurer OneDrive », ou choisissez un emplacement en ligne sous Paramètres → Système → Sauvegardes et cochez-le pour les sauvegardes automatiques."
     },
     "local_voice_none": {
       "title": "La voix locale ne fonctionne pas ici",

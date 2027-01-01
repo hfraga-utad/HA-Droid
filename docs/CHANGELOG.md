@@ -4,9 +4,16 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.127
+
+- **The internal name is now `app.ha.droid`, for good.** Versions up to 0.1.126 do not update to this one: it installs as a new app. [How to move your data](https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md#moving-from-01126-or-older).
+- **New tabs “Battery”, “Backup” and “Remote access”** in the Android settings. “System” is now **“Advanced”**, with saving storage and the tools.
+- **HA-Droid no longer shows up as a device on the home page** of Home Assistant. Its entries are hidden there, and still work in automations and on your own dashboards. To get one back: open the HA-Droid device, tap the entry and turn on “Visible”.
+- **About 170 MB less storage.** After installing the official Home Assistant, the app removes files that never do anything on the device: debugging data for developers and second compressed copies of web files. Nothing else is touched. Existing installations are cleaned once at the next start.
+
 ## 0.1.126
 
-- **New internal name: `app.hadroid`.** The old one belonged to the original project and is registered to its author, which could block installing later on. **Android treats this as a new app, so it does not update the old one.** Your data moves with a Home Assistant backup: [how to move](https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md#moving-from-01125-or-older).
+- **New internal name: `app.hadroid`.** The old one belonged to the original project and is registered to its author, which could block installing later on. **Android treats this as a new app, so it does not update the old one.** Your data moves with a Home Assistant backup: [how to move](https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.md#moving-from-01126-or-older).
 - The new app waits while the old one is still running and says so.
 - **Choosing files** now works inside the app: upload a backup, your own wake word or an animation. Downloads open in the browser.
 

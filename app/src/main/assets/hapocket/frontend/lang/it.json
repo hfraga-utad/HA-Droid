@@ -5,7 +5,10 @@
     "voice": "Voce",
     "clock": "Sveglia e timer",
     "devices": "Dispositivi",
-    "system": "Sistema"
+    "battery": "Batteria",
+    "backup": "Backup",
+    "remote": "Accesso remoto",
+    "system": "Avanzate"
   },
   "open": "Apri",
   "view": "Mostra",
@@ -486,5 +489,6 @@
   "remServerPh": "vuoto = Tailscale",
   "remSave": "Salva",
   "remSaved": "Salvato; vale dal prossimo accesso",
-  "remSafe": "Dalla tailnet si raggiunge solo Home Assistant (con il suo accesso). MQTT, Zigbee2MQTT ed ESPHome restano bloccati."
+  "remSafe": "Dalla tailnet si raggiunge solo Home Assistant (con il suo accesso). MQTT, Zigbee2MQTT ed ESPHome restano bloccati.",
+  "tools": "Strumenti"
 }

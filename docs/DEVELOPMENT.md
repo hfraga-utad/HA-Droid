@@ -17,6 +17,7 @@
 | File | Task |
 | --- | --- |
 | `ImageInstaller.kt`, `SystemSwap.kt` | download and unpack the image; swap in a new version and roll back if it does not start |
+| `Slim.kt` | removes source maps and duplicate `.br` files from the image, nothing that has a function |
 | `Proot.kt` | start command for the Linux, replacement files for blocked `/proc` entries |
 | `HaService.kt` | the service: set up, start, watch, update |
 | `MainActivity.kt` | start screen, “Advanced” menu, web view, full screen, standby |
@@ -30,9 +31,9 @@
 
 ## Names
 
-- The app is `app.hadroid` since 0.1.126. Never change it again: Android treats another name as another app, and people lose their data.
-- Up to 0.1.125 it was `de.drsilv.hapocket`. `OldApp.kt` waits while that one is still running, because both use the same ports.
-  Those versions look for `version.json` in the release. The file is now `update.json`, so they do not offer an update they cannot install.
+- The app is `app.ha.droid` since 0.1.127. Never change it again: Android treats another name as another app, and people lose their data.
+- Up to 0.1.125 it was `de.drsilv.hapocket`, in 0.1.126 `app.hadroid`. `OldApp.kt` waits while one of them is still running, because both use the same ports.
+  Those versions look for `version.json` or `update.json` in the release. The file is now `latest.json`, so they do not offer an update they cannot install.
 - The integration domain `hapocket` and some file names stay. Home Assistant treats another domain as another integration, so people
   would lose entities and automations, also when they restore a backup.
 
@@ -78,8 +79,8 @@
 
 ```
 adb logcat -s HADroid                                               # live log
-adb shell run-as app.hadroid cat files/logs/hapocket.log     # the app's log
-adb shell run-as app.hadroid files/bin/ha-shell              # shell in the Linux
+adb shell run-as app.ha.droid cat files/logs/hapocket.log     # the app's log
+adb shell run-as app.ha.droid files/bin/ha-shell              # shell in the Linux
 ```
 
 Xiaomi blocks `adb install` unless “Install via USB” is on, and needs “Autostart” plus “No restrictions” for the battery.

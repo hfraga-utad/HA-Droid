@@ -5,7 +5,10 @@
     "voice": "Spraak",
     "clock": "Wekker en timer",
     "devices": "Apparaten",
-    "system": "Systeem"
+    "battery": "Batterij",
+    "backup": "Back-up",
+    "remote": "Op afstand",
+    "system": "Geavanceerd"
   },
   "open": "Openen",
   "view": "Bekijken",
@@ -486,5 +489,6 @@
   "remServerPh": "leeg = Tailscale",
   "remSave": "Opslaan",
   "remSaved": "Opgeslagen; geldt vanaf de volgende keer inloggen",
-  "remSafe": "Vanuit het tailnet is alleen Home Assistant bereikbaar (met eigen login). MQTT, Zigbee2MQTT en ESPHome blijven geblokkeerd."
+  "remSafe": "Vanuit het tailnet is alleen Home Assistant bereikbaar (met eigen login). MQTT, Zigbee2MQTT en ESPHome blijven geblokkeerd.",
+  "tools": "Hulpmiddelen"
 }

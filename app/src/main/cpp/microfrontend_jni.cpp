@@ -40,7 +40,7 @@ void InitConfig(FrontendConfig* cfg) {
 
 extern "C" {
 
-JNIEXPORT jlong JNICALL Java_app_hadroid_MicroFrontend_nativeCreate(JNIEnv*, jclass) {
+JNIEXPORT jlong JNICALL Java_app_ha_droid_MicroFrontend_nativeCreate(JNIEnv*, jclass) {
   auto* h = static_cast<Handle*>(std::calloc(1, sizeof(Handle)));
   if (h == nullptr) return 0;
   InitConfig(&h->cfg);
@@ -53,7 +53,7 @@ JNIEXPORT jlong JNICALL Java_app_hadroid_MicroFrontend_nativeCreate(JNIEnv*, jcl
 
 // Nimmt genau einen Schritt Ton (160 Werte = 10 ms) und schreibt, sobald ein Fenster voll ist,
 // 40 Merkmale nach out. Rückgabe: Anzahl geschriebener Merkmale (0 oder 40).
-JNIEXPORT jint JNICALL Java_app_hadroid_MicroFrontend_nativeProcess(
+JNIEXPORT jint JNICALL Java_app_ha_droid_MicroFrontend_nativeProcess(
     JNIEnv* env, jclass, jlong handle, jshortArray samples, jint count, jfloatArray out) {
   auto* h = reinterpret_cast<Handle*>(handle);
   if (h == nullptr || samples == nullptr || out == nullptr) return -1;
@@ -75,7 +75,7 @@ JNIEXPORT jint JNICALL Java_app_hadroid_MicroFrontend_nativeProcess(
   return 0;
 }
 
-JNIEXPORT void JNICALL Java_app_hadroid_MicroFrontend_nativeDestroy(JNIEnv*, jclass, jlong handle) {
+JNIEXPORT void JNICALL Java_app_ha_droid_MicroFrontend_nativeDestroy(JNIEnv*, jclass, jlong handle) {
   auto* h = reinterpret_cast<Handle*>(handle);
   if (h == nullptr) return;
   FrontendFreeStateContents(&h->st);

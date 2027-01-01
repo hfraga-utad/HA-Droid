@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "De batterijoptimalisatie van Android staat aan voor HA-Droid",
-      "description": "Android kan HA-Droid stoppen of afremmen terwijl het apparaat slaapt. Home Assistant is dan soms onbereikbaar en automatiseringen worden niet uitgevoerd.\n\nOplossing: open ‘Android-instellingen’ in de zijbalk → ‘Systeem’ → ‘Geavanceerd’ → ‘Op de achtergrond laten werken’ (op het apparaat zelf) en kies ‘Niet optimaliseren’ of ‘Geen beperkingen’. Sta op Samsung, Xiaomi en Huawei ook automatisch starten toe."
+      "description": "Android kan HA-Droid stoppen of afremmen terwijl het apparaat slaapt. Home Assistant is dan soms onbereikbaar en automatiseringen worden niet uitgevoerd.\n\nOplossing: open ‘Android-instellingen’ in de zijbalk → ‘Geavanceerd’ → ‘Op de achtergrond laten werken’ (op het apparaat zelf) en kies ‘Niet optimaliseren’ of ‘Geen beperkingen’. Sta op Samsung, Xiaomi en Huawei ook automatisch starten toe."
     },
     "wifi_on_zigbee_channel": {
       "title": "Wifi zendt op het Zigbee-kanaal",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "Geen back-up buiten dit apparaat",
-      "description": "Back-ups staan alleen op dit apparaat (of op de SD-kaart erin). Raakt het kwijt of gaat het stuk, dan ben je alle instellingen kwijt.\n\nOplossing: pagina ‘Android-instellingen’ → tabblad ‘Systeem’ → ‘Back-up’ → ‘OneDrive instellen’, of kies een cloudlocatie onder Instellingen → Systeem → Back-ups en vink die aan voor automatische back-ups."
+      "description": "Back-ups staan alleen op dit apparaat (of op de SD-kaart erin). Raakt het kwijt of gaat het stuk, dan ben je alle instellingen kwijt.\n\nOplossing: pagina ‘Android-instellingen’ → tabblad ‘Back-up’ → ‘OneDrive instellen’, of kies een cloudlocatie onder Instellingen → Systeem → Back-ups en vink die aan voor automatische back-ups."
     },
     "local_voice_none": {
       "title": "Lokale spraak werkt hier niet",

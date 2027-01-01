@@ -45,7 +45,7 @@ built-in Linux environment instead (“Home Assistant Container”).
 4. Home Assistant opens by itself when it is ready.
 
 Everything you rarely need (stop, log, flashing, help) is under **“Advanced”**: on the start screen, in Home Assistant under
-**“Android settings” → “System” → “Advanced”**, and as a button on the HA-Droid notification.
+**“Android settings” → “Advanced”**, and as a button on the HA-Droid notification.
 
 ## 3. Keep the device awake
 
@@ -139,9 +139,9 @@ A phone can be dropped or die. Set up a backup **off the device**:
 After moving to a new device: install HA-Droid, restore the backup in Home Assistant, flash the
 ESP again.
 
-### Moving from 0.1.125 or older
+### Moving from 0.1.126 or older
 
-From 0.1.126 on, HA-Droid has a different internal name. Android treats it as a new app, so it does not install over the old one.
+From 0.1.127 on, HA-Droid has a different internal name. Android treats it as a new app, so it does not install over the old one.
 
 1. In the **old** app, open Home Assistant → Settings → System → Backups and make a backup of everything.
 2. Open `http://127.0.0.1:8123` in Chrome on the same device and **download** the backup there. Also save the **encryption key**.
@@ -188,7 +188,7 @@ the tablet to sleep and wake it again.
 ### Battery protection
 
 A device that is always on the charger sits at 100 % all the time – that ages the battery quickly
-and can make it swell. Under **System → Battery protection** you choose a **switchable plug** (or USB relay) on
+and can make it swell. On the **Battery** tab you choose a **switchable plug** (or USB relay) on
 the charger and two limits, for example 30 % and 80 %. HA-Droid then switches the charger by
 itself – no automation needed.
 

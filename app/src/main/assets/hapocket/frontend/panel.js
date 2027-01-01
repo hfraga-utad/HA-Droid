@@ -30,7 +30,7 @@ async function loadLang(l) {
 
 const TEXT = {
   de: {
-    tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", system: "System" },
+    tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", battery: "Akku", backup: "Backup", remote: "Fernzugriff", system: "Erweitert" }, tools: "Werkzeuge",
     open: "Öffnen", view: "Ansehen", noUpd: "Alles ist aktuell.", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
     idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Vollbild.", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
     parts: "Hören, Antworten und Sprechen einzeln wählen", partsHint: "In Home Assistant unter Einstellungen → Sprachassistenten den Assistenten „{n}“ antippen.",
@@ -192,7 +192,7 @@ const TEXT = {
     remSafe: "Aus dem Tailnet erreichbar ist nur Home Assistant (mit Anmeldung). MQTT, Zigbee2MQTT und ESPHome bleiben gesperrt.",
   },
   en: {
-    tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Devices", system: "System" },
+    tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Devices", battery: "Battery", backup: "Backup", remote: "Remote access", system: "Advanced" }, tools: "Tools",
     open: "Open", view: "View", noUpd: "Everything is up to date.", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
     idle: "When nobody touches it", idleHint: "Applies in full screen.", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
     parts: "Choose listening, answering and speaking separately", partsHint: "In Home Assistant under Settings → Voice assistants, tap the “{n}” assistant.",
@@ -729,9 +729,9 @@ class HaPocketPanel extends HTMLElement {
           </section>
         </div>
 
-        <div class="page" data-page="system">
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${t.guard}<span class="use" id="use-guard"></span></h2><p class="hint">${t.guardHint}</p>
+        <div class="page" data-page="battery">
+          <section>
+            <h2><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${t.guard}<span class="use" id="use-guard"></span></h2><p class="hint">${t.guardHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("g-level", "mdi:battery", t.guardNow)}${tile("g-sw", "mdi:power-socket-de", t.guardSwitch)}
             </div>
@@ -746,8 +746,8 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" style="margin:12px 0 0">${t.guardNote}</p>
             <datalist id="switches"></datalist>
           </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:thermometer-alert"></ha-icon>${t.heat}<span class="use" id="use-heat"></span></h2><p class="hint">${t.heatHint}</p>
+          <section>
+            <h2><ha-icon icon="mdi:thermometer-alert"></ha-icon>${t.heat}<span class="use" id="use-heat"></span></h2><p class="hint">${t.heatHint}</p>
             <div class="tiles" style="margin-bottom:8px">${tile("h-temp", "mdi:thermometer", t.heatNow)}</div>
             <p id="h-state" style="margin:6px 0 2px;font-weight:500"></p>
             <ul class="hint" style="margin:6px 0 4px;padding-inline-start:20px">${t.heatSteps.map((s) => `<li>${s}</li>`).join("")}</ul>
@@ -761,8 +761,11 @@ class HaPocketPanel extends HTMLElement {
             <div class="row" id="ha-stoprow" hidden><span></span><button class="act" id="ha-stop">${t.haStop}</button></div>
             <p class="hint" style="margin:12px 0 0">${t.haNote}</p>
           </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:backup-restore"></ha-icon>${t.bak}<span class="use" id="use-bak"></span></h2><p class="hint">${t.bakHint}</p>
+        </div>
+
+        <div class="page" data-page="backup">
+          <section>
+            <h2><ha-icon icon="mdi:backup-restore"></ha-icon>${t.bak}<span class="use" id="use-bak"></span></h2><p class="hint">${t.bakHint}</p>
             <div class="row first"><span>${t.bakLast}</span><b id="b-last" style="font-weight:500">–</b></div>
             <p class="bad" id="b-warn" hidden>${t.bakWarn}</p>
             <p class="hint" id="b-ok" hidden>${t.bakOk}</p>
@@ -779,8 +782,11 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" id="b-sd-msg"></p>
             </div>
           </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:earth"></ha-icon>${t.rem}<span class="use" id="use-rem"></span></h2><p class="hint">${t.remHint}</p>
+        </div>
+
+        <div class="page" data-page="remote">
+          <section>
+            <h2><ha-icon icon="mdi:earth"></ha-icon>${t.rem}<span class="use" id="use-rem"></span></h2><p class="hint">${t.remHint}</p>
             <div class="row first"><span>${t.remOn}</span>${sw("r-on")}</div>
             <div class="row"><span>${t.remState}<small id="r-detail"></small></span><b id="r-state" style="font-weight:500">–</b></div>
             <div class="row" id="r-addr-row" hidden><span>${t.remAddr}<small>${t.remAddrHint}</small></span><b id="r-addr" style="font-weight:500;user-select:all"></b></div>
@@ -798,8 +804,11 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span></span><span><button class="act ghost" id="r-save">${t.remSave}</button> <button class="act ghost" id="r-logout">${t.remLogout}</button></span></div>
             </div>
           </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:harddisk"></ha-icon>${t.wear}<span class="use" id="use-wear"></span></h2><p class="hint">${t.wearHint}</p>
+        </div>
+
+        <div class="page" data-page="system">
+          <section>
+            <h2><ha-icon icon="mdi:harddisk"></ha-icon>${t.wear}<span class="use" id="use-wear"></span></h2><p class="hint">${t.wearHint}</p>
             <div class="row first"><span>${t.written}</span><b id="t-wr" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.perDay2}</span><b id="t-wr-d" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.wearCommit}<small id="wr-state"></small></span><div class="choice" id="wr-commit">
@@ -808,8 +817,8 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span>${t.wearQuiet}<small id="wr-hidden"></small></span>${sw("wr-quiet")}</div>
             <p class="hint">${t.wearQuietHint}</p>
           </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:tools"></ha-icon>${t.adv}</h2><p class="hint">${t.advHint}</p>
+          <section>
+            <h2><ha-icon icon="mdi:tools"></ha-icon>${t.tools}</h2><p class="hint">${t.advHint}</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px">${Object.entries(t.acts).map(([k, v]) => `<button class="act ghost" data-open="${k}">${v}</button>`).join("")}</div>
             <div class="row"><span><small>${t.stopHint}</small></span><button class="act ghost" id="ha-off">${t.stopHa}</button></div>
           </section>
@@ -987,7 +996,7 @@ class HaPocketPanel extends HTMLElement {
   connectedCallback() { if (this._built) { clearInterval(this._clock); this._clock = setInterval(() => this._preview(), 10000); } }
 
   _show(tab) {
-    tab = { zigbee: "devices", esphome: "devices", battery: "system", remote: "system", backup: "system" }[tab] || tab;   // gemerkt von früher
+    tab = { zigbee: "devices", esphome: "devices" }[tab] || tab;   // gemerkt von früher
     if (!TEXT.de.tabs[tab]) tab = "overview";
     this._tab = tab;
     try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
@@ -1004,12 +1013,10 @@ class HaPocketPanel extends HTMLElement {
       this._blePoll = every(5000, () => this._bleCall({ type: "hapocket/ble/get" }, true));
       this._clockPoll = every(4000, () => this._espCall({ type: "hapocket/esphome/get" }, true));
     }
-    if (tab === "system") {
-      this._guardLoad();
-      this._bakCall(true);
-      this._wearCall({ type: "hapocket/wear/get" }, true);
-      this._clockPoll = every(3000, () => this._remCall({ type: "hapocket/remote/get" }, true));
-    }
+    if (tab === "battery") this._guardLoad();
+    if (tab === "backup") this._bakCall(true);
+    if (tab === "system") this._wearCall({ type: "hapocket/wear/get" }, true);
+    if (tab === "remote") this._clockPoll = every(3000, () => this._remCall({ type: "hapocket/remote/get" }, true));
     if (tab === "voice") this._wakeLoad();
     if (tab === "display") {
       this._sizeCall({});
@@ -1171,7 +1178,7 @@ class HaPocketPanel extends HTMLElement {
       o.value = s.entity_id; o.label = s.attributes.friendly_name || s.entity_id;
       sws.appendChild(o);
     }
-    if (this._tab === "system") this._guardLoad();
+    if (this._tab === "battery") this._guardLoad();
     if (this._tab === "voice") this._wakeLoad();
   }
 
@@ -1256,9 +1263,9 @@ class HaPocketPanel extends HTMLElement {
   // Hinweise oben in der Übersicht, jeder führt dorthin, wo man ihn behebt
   _notices(noStick) {
     const t = this._t, list = [];
-    if (this._state("overheating")?.state === "on") list.push([t.nHeat, "system", "use-heat"]);
+    if (this._state("overheating")?.state === "on") list.push([t.nHeat, "battery", "use-heat"]);
     if (noStick) list.push([t.nStick, "devices"]);
-    if (this._bak?.available && !this._bak.offsite) list.push([t.bakWarn, "system", "use-bak"]);
+    if (this._bak?.available && !this._bak.offsite) list.push([t.bakWarn, "backup"]);
     const box = this._$("#notices"), key = list.map((n) => n[0]).join("|");
     box.hidden = !list.length;
     if (box.dataset.key === key) return;
@@ -1268,8 +1275,8 @@ class HaPocketPanel extends HTMLElement {
       const b = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.open });
       b.addEventListener("click", () => {
         this._show(tab);
-        const sec = use && this._$(`#${use}`).closest(".fold");
-        if (sec) { this._fold(sec, true); sec.scrollIntoView({ block: "start", behavior: "smooth" }); }
+        const sec = use && this._$(`#${use}`).closest("section");
+        if (sec) { sec.scrollIntoView({ block: "start", behavior: "smooth" }); }
       });
       row.append(Object.assign(document.createElement("span"), { textContent: text }), b);
       box.append(row);
@@ -1913,7 +1920,7 @@ class HaPocketPanel extends HTMLElement {
     catch (err) { this._$("#g-phase").textContent = err?.message || this._t.missing; }
     clearInterval(this._guardTimer);
     this._guardTimer = setInterval(async () => {
-      if (this._tab !== "system" || !this.isConnected) { clearInterval(this._guardTimer); return; }
+      if (this._tab !== "battery" || !this.isConnected) { clearInterval(this._guardTimer); return; }
       try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(false); } catch (e) { /* nächstes Mal */ }
       this._heatSet({}, true);
       this._haCall({});

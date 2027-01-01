@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "L’ottimizzazione della batteria di Android è attiva per HA-Droid",
-      "description": "Android può fermare o rallentare HA-Droid mentre il dispositivo dorme. Home Assistant a volte non è quindi raggiungibile e le automazioni non vengono eseguite.\n\nSoluzione: apri “Impostazioni Android” nel menu laterale → “Sistema” → “Avanzate” → “Consenti l’esecuzione in background” (sul telefono stesso) e scegli “Non ottimizzare” o “Nessuna restrizione”. Su Samsung, Xiaomi e Huawei consenti anche l’avvio automatico."
+      "description": "Android può fermare o rallentare HA-Droid mentre il dispositivo dorme. Home Assistant a volte non è quindi raggiungibile e le automazioni non vengono eseguite.\n\nSoluzione: apri “Impostazioni Android” nel menu laterale → “Avanzate” → “Consenti l’esecuzione in background” (sul telefono stesso) e scegli “Non ottimizzare” o “Nessuna restrizione”. Su Samsung, Xiaomi e Huawei consenti anche l’avvio automatico."
     },
     "wifi_on_zigbee_channel": {
       "title": "Il Wi-Fi trasmette sul canale Zigbee",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "Nessun backup fuori da questo dispositivo",
-      "description": "I backup sono solo su questo dispositivo (o sulla sua scheda SD). Se si perde o si rompe, perdi tutte le impostazioni.\n\nSoluzione: pagina “Impostazioni Android” → scheda “Sistema” → “Backup” → “Configura OneDrive”, oppure scegli una destinazione cloud in Impostazioni → Sistema → Backup e selezionala per i backup automatici."
+      "description": "I backup sono solo su questo dispositivo (o sulla sua scheda SD). Se si perde o si rompe, perdi tutte le impostazioni.\n\nSoluzione: pagina “Impostazioni Android” → scheda “Backup” → “Configura OneDrive”, oppure scegli una destinazione cloud in Impostazioni → Sistema → Backup e selezionala per i backup automatici."
     },
     "local_voice_none": {
       "title": "La voce locale qui non funziona",

@@ -153,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "La optimización de batería de Android está activa para HA-Droid",
-      "description": "Android puede detener o frenar HA-Droid mientras el dispositivo duerme. Entonces Home Assistant no está accesible a ratos y las automatizaciones no se ejecutan.\n\nSolución: abre «Configuración de Android» en el menú lateral → «Sistema» → «Avanzado» → «Permitir funcionar en segundo plano» (en el propio teléfono) y elige «No optimizar» o «Sin restricciones». En Samsung, Xiaomi y Huawei, permite también el inicio automático."
+      "description": "Android puede detener o frenar HA-Droid mientras el dispositivo duerme. Entonces Home Assistant no está accesible a ratos y las automatizaciones no se ejecutan.\n\nSolución: abre «Configuración de Android» en el menú lateral → «Avanzado» → «Permitir funcionar en segundo plano» (en el propio teléfono) y elige «No optimizar» o «Sin restricciones». En Samsung, Xiaomi y Huawei, permite también el inicio automático."
     },
     "wifi_on_zigbee_channel": {
       "title": "El Wi-Fi transmite en el canal de Zigbee",
@@ -165,7 +165,7 @@
     },
     "no_offsite_backup": {
       "title": "No hay copias fuera de este dispositivo",
-      "description": "Las copias de seguridad solo están en este dispositivo (o en su tarjeta SD). Si se pierde o se estropea, perderás toda la configuración.\n\nSolución: página «Configuración de Android» → pestaña «Sistema» → «Copia de seguridad» → «Configurar OneDrive», o elige un destino en la nube en Configuración → Sistema → Copias de seguridad y márcalo para las copias automáticas."
+      "description": "Las copias de seguridad solo están en este dispositivo (o en su tarjeta SD). Si se pierde o se estropea, perderás toda la configuración.\n\nSolución: página «Configuración de Android» → pestaña «Copias» → «Configurar OneDrive», o elige un destino en la nube en Configuración → Sistema → Copias de seguridad y márcalo para las copias automáticas."
     },
     "local_voice_none": {
       "title": "La voz local no funciona aquí",
