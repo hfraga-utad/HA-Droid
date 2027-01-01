@@ -4,6 +4,11 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.141
+
+- Voice after an update or restart, second part: a recording that began muted stayed muted even with the app open. HA-Droid now opens the microphone again within seconds.
+- If the microphone stays silent, the “Voice” tab now tells the cause apart: app in the background, another app using the microphone, or microphone access turned off in Android.
+
 ## 0.1.140
 
 - Voice questions need less computing time, which helps on slower phones: only the sentences for your language are loaded now, not all seven.

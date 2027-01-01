@@ -154,11 +154,18 @@ object WakeWord {
 
     /** Sagen, was los ist: auf der Seite „Sprache“ und, wenn die App nicht zu sehen ist, als Benachrichtigung. */
     private fun muted(ctx: Context) {
+        val am = ctx.getSystemService(AudioManager::class.java)
+        val others = try { am.activeRecordingConfigurations.size > 1 } catch (_: Exception) { false }
+        // Die App ist zu sehen und trotzdem Stille: dann liegt es nicht am Hintergrund
+        lastError = when {
+            !Screen.visible -> tr("Android schaltet das Mikrofon stumm. Öffne HA-Droid einmal auf dem Gerät.", "Android is muting the microphone. Open HA-Droid once on the device.")
+            others -> tr("Eine andere App benutzt gerade das Mikrofon. Beende sie, dann hört HA-Droid wieder zu.", "Another app is using the microphone. Close it, and HA-Droid will listen again.")
+            else -> tr("Das Mikrofon ist gesperrt. Prüfe in den Schnelleinstellungen von Android den Schalter „Mikrofonzugriff“.", "The microphone is blocked. Check the “Mic access” switch in Android’s quick settings.")
+        }
+        if (muted) return
         muted = true
-        lastError = tr("Android schaltet das Mikrofon stumm. Öffne HA-Droid einmal auf dem Gerät.", "Android is muting the microphone. Open HA-Droid once on the device.")
         AppLog.i(tr("Weckwort: Android liefert nur Stille vom Mikrofon", "Wake word: Android only delivers silence from the microphone"))
-        val mode = ctx.getSystemService(AudioManager::class.java).mode
-        if (Screen.visible || mode != AudioManager.MODE_NORMAL) return   // beim Telefonieren ist das richtig so
+        if (Screen.visible || am.mode != AudioManager.MODE_NORMAL) return   // beim Telefonieren ist das richtig so
         try {
             val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
             nm.createNotificationChannel(android.app.NotificationChannel(MUTED_CHANNEL, tr("Mikrofon", "Microphone"), android.app.NotificationManager.IMPORTANCE_DEFAULT))
@@ -204,10 +211,11 @@ object WakeWord {
         if (oww == null && frontend == 0L) throw IllegalStateException(tr("Ton-Aufbereitung ließ sich nicht starten", "Could not start audio processing"))
 
         val minBuf = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val rec = AudioRecord(
+        fun open() = AudioRecord(
             source(ctx), RATE,
             AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, RATE), // 0,5 s Puffer
         )
+        var rec = open()
         try {
             if (rec.state != AudioRecord.STATE_INITIALIZED) throw IllegalStateException(tr("Mikrofon ließ sich nicht öffnen", "Could not open the microphone"))
             val micro2 = if (oww == null) MicroNet(interp) else null
@@ -231,13 +239,26 @@ object WakeWord {
 
             var muteCheck = 0
             var mutedSince = 0L
+            var reopenAt = 0L
             while (!stopping) {
                 // Liefert Android nur Stille? (Dienst im Hintergrund gestartet, oder eine andere App hat Vorrang)
                 if (++muteCheck >= 200) {                       // alle 2 s
                     muteCheck = 0
                     if (!silenced(rec)) { if (mutedSince != 0L) { mutedSince = 0L; unmuted(ctx) } }
-                    else if (mutedSince == 0L) mutedSince = System.currentTimeMillis()
-                    else if (!muted && System.currentTimeMillis() - mutedSince > MUTED_AFTER_MS) muted(ctx)
+                    else {
+                        val t = System.currentTimeMillis()
+                        if (mutedSince == 0L) mutedSince = t
+                        // Eine im Hintergrund begonnene Aufnahme bleibt stumm, auch wenn die App längst zu sehen ist: neu öffnen
+                        if (Screen.visible && t >= reopenAt) {
+                            reopenAt = t + 15_000
+                            AppLog.i(tr("Weckwort: Mikrofon ist stumm – wird neu geöffnet", "Wake word: microphone is muted – opening it again"))
+                            try { rec.stop() } catch (_: Exception) {}
+                            rec.release()
+                            rec = open()
+                            if (rec.state != AudioRecord.STATE_INITIALIZED) throw IllegalStateException(tr("Mikrofon ließ sich nicht öffnen", "Could not open the microphone"))
+                            rec.startRecording()
+                        } else if (t - mutedSince > MUTED_AFTER_MS) muted(ctx)
+                    }
                 }
                 var got = 0
                 while (got < STEP && !stopping) {

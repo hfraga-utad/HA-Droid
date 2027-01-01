@@ -177,5 +177,7 @@
   "Android is muting the microphone. Open HA-Droid once on the device.": "O Android está a silenciar o microfone. Abre o HA-Droid uma vez no dispositivo.",
   "Microphone": "Microfone",
   "HA-Droid is not listening right now": "O HA-Droid não está a ouvir",
-  "Tap to turn the microphone back on.": "Toca para voltar a ligar o microfone."
+  "Tap to turn the microphone back on.": "Toca para voltar a ligar o microfone.",
+  "Another app is using the microphone. Close it, and HA-Droid will listen again.": "Outra app está a usar o microfone. Fecha-a e o HA-Droid volta a ouvir.",
+  "The microphone is blocked. Check the “Mic access” switch in Android’s quick settings.": "O microfone está bloqueado. Vê o botão “Acesso ao microfone” nas definições rápidas do Android."
 }
