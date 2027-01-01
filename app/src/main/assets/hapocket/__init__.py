@@ -30,6 +30,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from . import ai_setup
 from .ble import PhoneBluetooth
 from .battery import ALLOWED_DOMAINS, BatteryGuard
+from .heat import HeatWatch
 from .health import HealthCheck, async_backup_now, async_last_backup, backup_info
 from .lang import tr
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
@@ -47,7 +48,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.23.1"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.24.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -73,6 +74,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         self._info_sent: str | None = None
         self._unsub_info = None
         self.battery_guard = BatteryGuard(hass, self)
+        self.heat = HeatWatch(hass, self)
         self.health = HealthCheck(hass, self)
         self.wear = WearControl(hass)
         self.local_voice = LocalVoice(hass, self)
@@ -839,6 +841,24 @@ def _ws_battery_set(hass: HomeAssistant, connection: websocket_api.ActiveConnect
     connection.send_result(msg["id"], guard.status())
 
 
+def _heat_view(body: dict) -> dict:
+    return body.get("heat", body if "state" in body else {}) if isinstance(body, dict) else {}
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/heat",
+    vol.Optional("on"): bool,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_heat(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Hitzeschutz lesen oder ein-/ausschalten."""
+    if "on" in msg:
+        await _mqtt_call(hass, connection, msg, "POST", "/heat", {"on": int(msg["on"])}, view=_heat_view)
+    else:
+        await _mqtt_call(hass, connection, msg, "GET", "/status", view=_heat_view)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/get"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1026,6 +1046,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_remote_logout)
         websocket_api.async_register_command(hass, _ws_battery_get)
         websocket_api.async_register_command(hass, _ws_battery_set)
+        websocket_api.async_register_command(hass, _ws_heat)
         websocket_api.async_register_command(hass, _ws_wake_get)
         websocket_api.async_register_command(hass, _ws_wake_set)
         websocket_api.async_register_command(hass, _ws_wake_test)
@@ -1074,6 +1095,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.async_watch_standby_info()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.battery_guard.async_evaluate))
     coordinator.battery_guard.async_evaluate()
+    entry.async_on_unload(coordinator.async_add_listener(coordinator.heat.async_evaluate))
+    coordinator.heat.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.health.async_evaluate))
     coordinator.health.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.bluetooth.async_evaluate))

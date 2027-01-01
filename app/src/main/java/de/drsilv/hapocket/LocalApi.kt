@@ -166,6 +166,7 @@ class LocalApi(
             .put("battery_level", level ?: JSONObject.NULL)
             .put("battery_temperature", temp?.let { it / 10.0 } ?: JSONObject.NULL)
             .put("charging", plugged)
+            .put("heat", Heat.status(ctx))
             .put("zigbee_enabled", Zigbee.enabled(paths))
             .put("zigbee_bluetooth", EspBridge.bleMac(ctx) != null)
             .put("z2m_installed", Z2mUpdate.installed(paths) ?: JSONObject.NULL)
@@ -321,6 +322,10 @@ class LocalApi(
                 if (!BleScan.enabled(ctx)) { reply(409, JSONObject().put("error", "off")); return }
                 c.soTimeout = 0
                 BleScan.stream(ctx, c.getOutputStream())
+            }
+            method == "POST" && path == "/heat" -> {
+                query["on"]?.let { Heat.setEnabled(ctx, it == "1") }
+                reply(200, Heat.status(ctx))
             }
             method == "POST" && path == "/motion" -> {
                 Motion.configure(ctx, query["on"]?.let { it == "1" }, query["sens"]?.toIntOrNull(), query["wake"]?.let { it == "1" })

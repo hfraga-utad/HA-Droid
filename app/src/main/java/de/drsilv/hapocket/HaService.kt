@@ -76,7 +76,7 @@ class HaService : Service() {
     private var zigbee: Zigbee? = null
 
     @Synchronized private fun startZigbeeIfEnabled() {
-        if (stopping || !Zigbee.enabled(paths) || !paths.installedMarker.exists()) return
+        if (stopping || resting || !Zigbee.enabled(paths) || !paths.installedMarker.exists()) return
         val z = zigbee ?: Zigbee(applicationContext, paths).also { zigbee = it }
         if (z.running) z.restartZ2m() else z.start()
     }
@@ -115,12 +115,14 @@ class HaService : Service() {
         WakeWord.start(applicationContext)
         try { Motion.init(applicationContext) } catch (e: Exception) { AppLog.e(tr("Bewegungsmelder: Start fehlgeschlagen", "Motion detector: start failed"), e) }
         try { LightSensor.start(applicationContext) } catch (e: Exception) { AppLog.e(tr("Helligkeit: Sensor nicht verfügbar", "Brightness: sensor not available"), e) }
+        Heat.start(applicationContext) { on -> rest(on) }
         try { Clock.schedule(applicationContext) } catch (e: Exception) { AppLog.e(tr("Wecker: Planen fehlgeschlagen", "Alarm: scheduling failed"), e) }
     }
 
     private var api: LocalApi? = null
     @Volatile private var updateRequested = false
     @Volatile private var paused = false   // aus, solange die Installation der neuen App-Version bestätigt wird
+    @Volatile private var resting = false  // aus, bis der Akku abgekühlt ist (Heat)
     @Volatile private var updating = false
 
     /**
@@ -143,14 +145,44 @@ class HaService : Service() {
         if (updating || stopping || worker?.isAlive != true) return
         paused = true
         AppLog.setStatus(tr("App-Update: Home Assistant wird sauber beendet…", "App update: shutting down Home Assistant cleanly…"))
+        askHaToStop { paused }
+    }
+
+    /** Home Assistant sauber beenden; wartet, solange [wanted] gilt, höchstens [PAUSE_WAIT_MS]. */
+    private fun askHaToStop(wanted: () -> Boolean) {
         val asked = HashSet<Int>()
         val end = System.currentTimeMillis() + PAUSE_WAIT_MS
-        while (paused && !stopping && System.currentTimeMillis() < end) {
+        while (wanted() && !stopping && System.currentTimeMillis() < end) {
             val pids = haPids()
             if (pids.isEmpty()) break
             pids.filter { asked.add(it) }.forEach { android.os.Process.sendSignal(it, 15) }
             Thread.sleep(300)
         }
+    }
+
+    /** Hitzeschutz: alles anhalten, was das Gerät heizt, oder nach dem Abkühlen wieder starten. */
+    private fun rest(on: Boolean): Boolean {
+        if (!on) {
+            if (!resting) return true
+            resting = false
+            AppLog.i(tr("Hitzeschutz: abgekühlt – alles startet wieder", "Heat protection: cooled down – everything is starting again"))
+            if (stopping) return true
+            startGuests()
+            try { EspHome.startIfEnabled(applicationContext, paths) } catch (e: Exception) { AppLog.e(tr("ESPHome: Start fehlgeschlagen", "ESPHome: start failed"), e) }
+            WakeWord.start(applicationContext)
+            Motion.start(applicationContext)
+            return true
+        }
+        if (updating) return false   // das Umschalten auf eine neue Version nicht unterbrechen; gleich noch einmal
+        resting = true
+        AppLog.setStatus(tr("Zu heiß – Home Assistant pausiert, bis das Gerät abgekühlt ist", "Too hot – Home Assistant is paused until the device has cooled down"))
+        try { WakeWord.stop() } catch (_: Exception) {}
+        try { Motion.stop() } catch (_: Exception) {}
+        try { EspHome.stopAll() } catch (_: Exception) {}
+        askHaToStop { resting }
+        stopGuests()
+        if (Screen.canTurnOff(applicationContext)) Screen.turnOff(applicationContext) else if (Screen.visible) Screen.requestStandby(true)
+        return true
     }
 
     private fun prepareUpdate() {
@@ -314,7 +346,7 @@ class HaService : Service() {
 
             var crashes = 0
             while (!stopping) {
-                while (paused && !stopping) Thread.sleep(300)
+                while ((paused || resting) && !stopping) Thread.sleep(300)
                 if (stopping) break
                 if (updateRequested) {
                     updateRequested = false
@@ -333,6 +365,7 @@ class HaService : Service() {
                 if (stopping) break
                 if (updateRequested) continue
                 if (paused) { AppLog.i(tr("Home Assistant beendet (Code $code), warte auf die Installation der neuen App-Version", "Home Assistant exited (code $code), waiting for the new app version to be installed")); continue }
+                if (resting) { AppLog.i(tr("Home Assistant beendet (Code $code), wartet auf das Abkühlen", "Home Assistant exited (code $code), waiting for the device to cool down")); continue }
                 val ranFor = (System.currentTimeMillis() - started) / 1000
                 if (code == 100) { // HA möchte neu starten (Oberfläche: "Home Assistant neu starten")
                     AppLog.i(tr("Home Assistant startet auf eigenen Wunsch neu", "Home Assistant requested a restart"))
@@ -493,6 +526,7 @@ class HaService : Service() {
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        Heat.stop()
         try { api?.stop() } catch (_: Exception) {}
         try { WakeWord.stop() } catch (_: Exception) {}
         try { WriteMeter.save(this) } catch (_: Exception) {}

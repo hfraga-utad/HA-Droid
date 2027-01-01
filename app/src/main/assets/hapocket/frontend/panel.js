@@ -106,13 +106,19 @@ const TEXT = {
     voiceNeedsWake: "Dafür muss „Auf das Weckwort hören“ eingeschaltet sein – nur dann ist das Mikrofon offen.",
     voiceTap: "Unter der Animation steht, was verstanden wurde und was geantwortet wird. Antippen bricht ab; mit dem Weckwort lässt sich eine Antwort auch per Stimme unterbrechen.",
     voiceVol: "Lautstärke", voiceVolHint: "Für Töne und Antworten. Danach gilt wieder die Lautstärke des Geräts.", voiceVolDevice: "Wie am Gerät",
+    heat: "Hitzeschutz",
+    heatHint: "HA-Pocket misst alle 10 Sekunden die Akkutemperatur und greift in Stufen ein. Ist der Akku wieder auf 40 °C, läuft alles von selbst weiter.",
+    heatSteps: ["42 °C: Hinweis", "45 °C: Laden stoppen (braucht den Akkuschutz mit Steckdose oben)", "48 °C für 1 min: Home Assistant und alles andere pausieren"],
+    heatOn: "Hitzeschutz einschalten", heatNow: "Temperatur jetzt",
+    heatState: { ok: "Alles in Ordnung", warm: "Der Akku ist warm", hot: "Heiß – das Laden ist gestoppt", rest: "Zu heiß – pausiert" },
+    heatNoPlug: "Ohne Steckdose kann HA-Pocket das Laden nicht stoppen, nur warnen.",
     guard: "Akkuschutz",
     guardHint: "Ein Gerät, das dauerhaft am Ladegerät hängt, steht ständig bei 100 % – das lässt den Akku schnell altern und kann ihn aufblähen. Mit einer schaltbaren Steckdose oder einem USB-Relais am Ladegerät lädt HA-Pocket nur noch zwischen zwei Grenzen.",
     guardOn: "Akkuschutz einschalten", guardEntity: "Steckdose am Ladegerät", guardSearch: "Schalter suchen (Name oder ID)",
     guardLow: "Laden ab", guardHigh: "Laden bis", guardSave: "Speichern",
     guardNow: "Akku jetzt", guardSwitch: "Steckdose",
     phase: { off: "Akkuschutz ist aus", charging: "Lädt bis zur oberen Grenze", discharging: "Läuft auf Akku bis zur unteren Grenze",
-             holding: "Wartet", failsafe: "Akkustand unbekannt – zur Sicherheit wird geladen" },
+             heat: "Zu heiß – lädt erst wieder, wenn der Akku abgekühlt ist", holding: "Wartet", failsafe: "Akkustand unbekannt – zur Sicherheit wird geladen" },
     problem: { switch_unavailable: "Die Steckdose ist gerade nicht erreichbar.",
                on_not_charging: "Die Steckdose ist an, aber das Gerät lädt nicht. Ist es die richtige Steckdose?",
                off_still_charging: "Die Steckdose ist aus, aber das Gerät lädt weiter. Hängt das Ladegerät woanders?" },
@@ -253,13 +259,19 @@ const TEXT = {
     voiceNeedsWake: "This needs “Listen for the wake word” switched on – only then is the microphone open.",
     voiceTap: "Below the animation you see what was understood and what is being answered. A tap cancels; saying the wake word interrupts an answer too.",
     voiceVol: "Volume", voiceVolHint: "For tones and answers. Afterwards the device volume applies again.", voiceVolDevice: "As on the device",
+    heat: "Heat protection",
+    heatHint: "HA-Pocket measures the battery temperature every 10 seconds and steps in gradually. Once the battery is back at 40 °C, everything carries on by itself.",
+    heatSteps: ["42 °C: notification", "45 °C: stop charging (needs battery protection with a plug above)", "48 °C for 1 min: pause Home Assistant and everything else"],
+    heatOn: "Enable heat protection", heatNow: "Temperature now",
+    heatState: { ok: "All good", warm: "The battery is warm", hot: "Hot – charging is stopped", rest: "Too hot – paused" },
+    heatNoPlug: "Without a plug, HA-Pocket cannot stop charging, only warn you.",
     guard: "Battery protection",
     guardHint: "A device that is always on the charger sits at 100 % all the time – that ages the battery quickly and can make it swell. With a switchable plug or USB relay on the charger, HA-Pocket only charges between two limits.",
     guardOn: "Enable battery protection", guardEntity: "Plug on the charger", guardSearch: "Search switch (name or ID)",
     guardLow: "Charge from", guardHigh: "Charge up to", guardSave: "Save",
     guardNow: "Battery now", guardSwitch: "Plug",
     phase: { off: "Battery protection is off", charging: "Charging up to the upper limit", discharging: "Running on battery down to the lower limit",
-             holding: "Waiting", failsafe: "Battery level unknown – charging to be safe" },
+             heat: "Too hot – charging resumes once the battery has cooled down", holding: "Waiting", failsafe: "Battery level unknown – charging to be safe" },
     problem: { switch_unavailable: "The plug cannot be reached right now.",
                on_not_charging: "The plug is on but the device is not charging. Is it the right plug?",
                off_still_charging: "The plug is off but the device keeps charging. Is the charger plugged in elsewhere?" },
@@ -654,6 +666,14 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" style="margin:12px 0 0">${t.guardNote}</p>
             <datalist id="switches"></datalist>
           </section>
+          <section>
+            <h2><ha-icon icon="mdi:thermometer-alert"></ha-icon>${t.heat}</h2><p class="hint">${t.heatHint}</p>
+            <div class="tiles" style="margin-bottom:8px">${tile("h-temp", "mdi:thermometer", t.heatNow)}</div>
+            <p id="h-state" style="margin:6px 0 2px;font-weight:500"></p>
+            <ul class="hint" style="margin:6px 0 4px;padding-inline-start:20px">${t.heatSteps.map((s) => `<li>${s}</li>`).join("")}</ul>
+            <p class="hint" id="h-noplug" hidden>${t.heatNoPlug}</p>
+            <div class="row first"><span>${t.heatOn}</span>${sw("h-on")}</div>
+          </section>
         </div>
 
         <div class="page" data-page="zigbee">
@@ -852,6 +872,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#w-wake").addEventListener("change", (e) => this._wakeCall({ wake: e.target.checked }));
     this._all("input[name=w-sens]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ cutoff: parseFloat(r.value) })));
     this._$("#g-on").addEventListener("change", () => this._guardSave());
+    this._$("#h-on").addEventListener("change", (e) => this._heatSet({ on: e.target.checked }));
     this._$("#bl-on").addEventListener("change", (e) => this._bleCall({ type: "hapocket/ble/set", on: e.target.checked }));
     this._$("#mo-on").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", enabled: e.target.checked }));
     this._$("#mo-wake").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", wake: e.target.checked }));
@@ -1790,12 +1811,14 @@ class HaPocketPanel extends HTMLElement {
   _ownIds() { return new Set(Object.values(this._ids || {})); }
 
   async _guardLoad() {
+    this._heatSet({}, true);
     try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(true); }
     catch (err) { this._$("#g-phase").textContent = err?.message || this._t.missing; }
     clearInterval(this._guardTimer);
     this._guardTimer = setInterval(async () => {
       if (this._tab !== "battery" || !this.isConnected) { clearInterval(this._guardTimer); return; }
       try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(false); } catch (e) { /* nächstes Mal */ }
+      this._heatSet({}, true);
     }, 15000);
   }
 
@@ -1826,6 +1849,27 @@ class HaPocketPanel extends HTMLElement {
     this._$("#g-phase").textContent = t.phase[g.phase] || "";
     const p = this._$("#g-problem");
     p.hidden = !g.problem; p.textContent = g.problem ? t.problem[g.problem] || g.problem : "";
+  }
+
+  // Hitzeschutz: lesen ({}), einstellen ({on})
+  async _heatSet(change, quiet = false) {
+    const t = this._t;
+    try {
+      const h = await this._hass.callWS({ type: "hapocket/heat", ...change });
+      this._heat = h;
+      if (!quiet) this._toast(t.saved);
+    } catch (err) { if (!quiet) this._toast(err?.message || t.failed); }
+    this._heatFill();
+  }
+
+  _heatFill() {
+    const t = this._t, h = this._heat || {}, known = h.state !== undefined;
+    this._$("#h-temp").textContent = this._ids ? this._val("battery_temperature") : "–";
+    const bad = ["hot", "rest"].includes(h.state);
+    this._$("#h-temp-ic").className = "ic " + (bad ? "bad" : h.state === "ok" ? "good" : "");
+    this._$("#h-state").textContent = known && h.enabled ? t.heatState[h.state] || "" : "";
+    this._$("#h-on").checked = !!h.enabled; this._$("#h-on").disabled = !known;
+    this._$("#h-noplug").hidden = !h.enabled || !this._guard || !!(this._guard.enabled && this._guard.entity);
   }
 
   async _guardSave() {

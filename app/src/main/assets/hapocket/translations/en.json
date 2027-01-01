@@ -53,6 +53,9 @@
       }
     },
     "binary_sensor": {
+      "overheating": {
+        "name": "Overheating"
+      },
       "charging": {
         "name": "Charging"
       },

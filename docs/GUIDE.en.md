@@ -175,6 +175,14 @@ itself – no automation needed.
 - If the device does not charge although the plug is on, you get a warning (wrong plug?).
 - If your device has its own charge protection (“only up to 60 %”), set the upper limit below it.
 
+**Heat protection** (same page, on by default) watches the battery temperature and steps in gradually:
+
+- 42 °C: a notification on the device, in Home Assistant and on phones with the Home Assistant app.
+- 45 °C: charging stops. This needs battery protection with a switchable plug; without one, unplug the charger.
+- 48 °C for a minute: Home Assistant, wake word, camera, Zigbee and ESPHome pause. Everything starts again at 40 °C.
+
+It depends on the device still working and does not replace a smoke detector. Do not keep using a swollen battery.
+
 ### Voice assistant with wake word (beta)
 
 The device can listen for a wake word and then answer your question – like a smart speaker. You set

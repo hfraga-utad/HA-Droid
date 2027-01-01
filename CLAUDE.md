@@ -759,3 +759,13 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   (“BytesRequired number of elements overflowed”) before `resizeInput()` could run. `OpenWakeWord.withInputShape()` now writes the
   size into the model bytes first. Python interpreters allocate later, so tests in Python alone do not show this.
 - Checked on a PC only. A downloaded word with the same name as a built-in one (e.g. “Alexa”) replaces the built-in one.
+
+## 2027-01-01 – Heat protection (0.1.110, integration 0.29.0, untested on a device)
+- `HeatLogic.kt` (levels, unit tests) and `Heat.kt` (reads the battery every 10 s, notification) run in the app, so they work without
+  Home Assistant. 42 warm, 45 hot, 48 for 60 s rest, back to normal at 40 °C. Status `heat{enabled,state,resting}`, `POST /heat?on=`.
+- `battery.py` switches the plug off while hot; this wins over every other rule, also if the app stops answering. Only with battery protection on.
+- `HaService.rest()` stops Home Assistant (SIGTERM), Zigbee, remote access, ESPHome, wake word and camera, and starts them again. Not during an HA update.
+- `heat.py`: message in Home Assistant and to `notify` of the mobile app. Binary sensor `overheating`.
+- **Turning the phone off** (accessibility service tapping the power menu) was considered and dropped: the user did not want the extra permission.
+- **Check on a device:** nothing was ever really hot. `adb shell dumpsys battery set temp 460` (then 490 for over a minute, then 390,
+  finally `dumpsys battery reset`) → plug off, message, pause, everything back.

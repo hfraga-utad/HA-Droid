@@ -8,11 +8,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .entity import PocketEntity
+from .heat import STOP_CHARGING, heat_state
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     c = entry.runtime_data
-    entities: list[BinarySensorEntity] = [PocketCharging(c, "charging")]
+    entities: list[BinarySensorEntity] = [PocketCharging(c, "charging"), PocketHeat(c, "overheating")]
     if (c.data or {}).get("zigbee_enabled"):
         entities.append(PocketEspLink(c, "esp_connected"))
     if ((c.data or {}).get("motion") or {}).get("available"):
@@ -27,6 +28,16 @@ class PocketCharging(PocketEntity, BinarySensorEntity):
     def is_on(self) -> bool | None:
         v = self.data.get("charging")
         return None if v is None else bool(v)
+
+
+class PocketHeat(PocketEntity, BinarySensorEntity):
+    """Akku zu heiß (Hitzeschutz) – für eigene Automationen."""
+
+    _attr_device_class = BinarySensorDeviceClass.HEAT
+
+    @property
+    def is_on(self) -> bool | None:
+        return heat_state(self.data) in STOP_CHARGING if self.data.get("heat") else None
 
 
 class PocketEspLink(PocketEntity, BinarySensorEntity):

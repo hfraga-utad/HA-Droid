@@ -188,6 +188,14 @@ Ladegerät dann selbst – eine eigene Automation brauchst du nicht.
 - Lädt das Gerät trotz eingeschalteter Steckdose nicht, erscheint eine Warnung (falsche Steckdose?).
 - Hat dein Gerät einen eigenen Ladeschutz (etwa „nur bis 60 %“), lege die obere Grenze darunter.
 
+Der **Hitzeschutz** (gleiche Seite, ab Werk an) misst die Akkutemperatur und greift in Stufen ein:
+
+- 42 °C: Hinweis am Gerät, in Home Assistant und auf Handys mit der App „Home Assistant“.
+- 45 °C: Das Laden stoppt. Das braucht den Akkuschutz mit schaltbarer Steckdose, sonst bitte das Ladegerät abziehen.
+- 48 °C für eine Minute: Home Assistant, Weckwort, Kamera, Zigbee und ESPHome pausieren. Bei 40 °C startet alles wieder.
+
+Er hängt davon ab, dass das Gerät noch funktioniert, und ersetzt keinen Rauchmelder. Einen aufgeblähten Akku nicht weiter benutzen.
+
 ### Sprachassistent mit Weckwort (Beta)
 
 Das Gerät kann auf ein Weckwort hören und dann deine Frage beantworten – wie ein smarter Lautsprecher.

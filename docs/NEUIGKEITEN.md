@@ -4,6 +4,11 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.110
+
+- **New: heat protection** (on by default, “HA-Pocket” → “Battery”): the app watches the battery temperature. At 42 °C it warns you, at 45 °C it stops charging (with battery protection and a switchable plug), and if it stays at 48 °C, Home Assistant and everything else pause until the battery is back at 40 °C.
+- The warnings also go to phones with the Home Assistant app, and there is a new “Overheating” entity for your own automations.
+
 ## 0.1.109
 
 - The release page lists all changes since the fork. The app itself is unchanged.

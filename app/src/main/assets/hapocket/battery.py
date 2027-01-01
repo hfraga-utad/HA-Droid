@@ -9,6 +9,7 @@ Regeln:
 - Akku >= obere Grenze   → Steckdose aus
 - dazwischen             → bleibt, wie es ist
 - Akkustand unbekannt oder App nicht erreichbar → Steckdose an (lieber laden als leer)
+- Akku zu heiß (Hitzeschutz, heat.py) → Steckdose aus, egal bei welchem Stand, bis er abgekühlt ist
 - Ausgeschaltet wird der Akkuschutz mit eingeschalteter Steckdose verlassen.
 
 Passt das Laden nicht zur Steckdose (an, aber es lädt nicht – oder aus, aber es lädt weiter), steht
@@ -25,6 +26,7 @@ from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant, callback
 
 from .const import CONF_BATTERY_GUARD, DOMAIN
+from .heat import STOP_CHARGING, heat_state
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -69,7 +71,8 @@ class BatteryGuard:
         self._notified: str | None = None    # Problem, zu dem gerade eine Benachrichtigung steht
         self._gone_since: float | None = None  # seit wann die Steckdose nicht erreichbar ist
         self.problem: str | None = None      # Kurzschlüssel für die Seite
-        self.phase = "off"                   # off | charging | discharging | holding | failsafe
+        self.phase = "off"                   # off | charging | discharging | holding | failsafe | heat
+        self._hot = False                    # bleibt beim letzten bekannten Stand, wenn die App nicht antwortet
 
     @property
     def options(self) -> dict:
@@ -91,6 +94,8 @@ class BatteryGuard:
     @callback
     def async_evaluate(self) -> None:
         """Nach jedem Abruf des Gerätezustands (alle 30 s) und nach geänderten Einstellungen."""
+        if self.coordinator.last_update_success:
+            self._hot = heat_state(self.coordinator.data) in STOP_CHARGING
         opts = self.options
         if not opts["enabled"] or not opts["entity"]:
             if self._was_enabled and opts["entity"]:
@@ -120,7 +125,9 @@ class BatteryGuard:
         charging = data.get("charging") if self.coordinator.last_update_success else None
         is_on = target.state == "on"
 
-        if level is None:
+        if self._hot:
+            want, self.phase = False, "heat"
+        elif level is None:
             want, self.phase = True, "failsafe"
         elif level <= opts["low"]:
             want, self.phase = True, "charging"
@@ -133,7 +140,7 @@ class BatteryGuard:
         if want != self._want:
             self._want, self._want_since = want, time.monotonic()
         if want != is_on:
-            self._set(entity_id, want)
+            self._set(entity_id, want, force=self._hot)
 
         # Passt das Laden zur Steckdose?
         self.problem = None
