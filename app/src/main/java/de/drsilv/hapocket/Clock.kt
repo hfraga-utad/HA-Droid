@@ -198,7 +198,7 @@ object Clock {
     // ---- Klingeln ----------------------------------------------------------------------------------------
 
     @Volatile var ringing: String? = null; private set      // Titel, solange es klingelt
-    @Volatile var ringKind: String? = null; private set     // "timer" | "alarm"
+    @Volatile var ringKind: String? = null; private set     // "timer" | "alarm" | "heat"
     @Volatile var ringSince = 0L; private set
     @Volatile private var ringUntil = 0L                    // spätestens dann verschwindet auch die Benachrichtigung
     private var thread: HandlerThread? = null
@@ -210,9 +210,11 @@ object Clock {
     @Synchronized
     fun ring(ctx: Context, kind: String, title: String, test: Boolean = false) {
         val app = ctx.applicationContext
+        val heat = kind == Heat.KIND                        // Hitzealarm: sofort und mit voller Lautstärke
+        if (ringKind == Heat.KIND && ringing != null && !heat) { AppLog.i(tr("Klingeln: Hitzealarm geht vor ($title)", "Ringing: heat alarm takes priority ($title)")); return }
         stopSound(app)
         ringing = title; ringKind = kind; ringSince = System.currentTimeMillis()
-        val maxMs = if (test) 8000L else if (kind == "timer") TIMER_RING_MAX_MS else RING_MAX_MS
+        val maxMs = if (test && heat) 10_000L else if (test) 8000L else if (kind == "timer") TIMER_RING_MAX_MS else RING_MAX_MS
         ringUntil = ringSince + maxMs
         if (!test) AppLog.i(tr("Klingeln: $title", "Ringing: $title"))
         // Vor dem Aufwecken: nur bei dunklem Bildschirm öffnet Android das Klingel-Bild von selbst
@@ -229,12 +231,12 @@ object Clock {
         try {
             if (savedVolume < 0) savedVolume = am.getStreamVolume(AudioManager.STREAM_ALARM)
             val max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
-            am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, Math.round(max * volume(app) / 100f)), 0)
+            am.setStreamVolume(AudioManager.STREAM_ALARM, Math.max(1, Math.round(max * (if (heat) 100 else volume(app)) / 100f)), 0)
         } catch (_: Exception) {}
         val t = HandlerThread("clock-ring").apply { start() }
         thread = t
         val h = Handler(t.looper); handler = h
-        val rampMs = ramp(app) * 1000L
+        val rampMs = if (heat) 0L else ramp(app) * 1000L
         val start = System.currentTimeMillis()
         fun level(): Float = if (rampMs <= 0) 1f else (0.06f + 0.94f * ((System.currentTimeMillis() - start).toFloat() / rampMs)).coerceAtMost(1f)
         if (sound(app) == "alarm") {
@@ -293,6 +295,7 @@ object Clock {
         } else {
             AppLog.i(if (auto) tr("Klingeln: nach längerer Zeit von selbst beendet", "Ringing: stopped by itself after a while") else tr("Klingeln: gestoppt", "Ringing: stopped"))
         }
+        if (kind == Heat.KIND) Voice.refreshHa()             // Sirenen und Lichter auch gleich aus
         Screen.timersChanged()
     }
 
@@ -326,7 +329,7 @@ object Clock {
             nm.notify(NOTIF_ID, Notification.Builder(app, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_hapocket)
                 .setContentTitle(title)
-                .setContentText(if (ringKind == "timer") tr("Timer abgelaufen", "Timer finished") else tr("Wecker klingelt", "Alarm ringing"))
+                .setContentText(if (ringKind == Heat.KIND) tr("Hitzealarm", "Heat alarm") else if (ringKind == "timer") tr("Timer abgelaufen", "Timer finished") else tr("Wecker klingelt", "Alarm ringing"))
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setContentIntent(open)

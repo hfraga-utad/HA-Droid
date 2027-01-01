@@ -32,6 +32,17 @@ class HeatLogicTest {
         assertEquals(OK, hold(40f))
     }
 
+    @Test fun alarmBei50NachZwanzigSekunden() {
+        assertEquals(HOT, hold(50f, 20))
+        assertEquals(HOT, hold(49.9f))       // unterbrochen: von vorn
+        assertEquals(HOT, hold(50f, 20))
+        assertEquals(ALARM, hold(50f))
+        assertEquals(ALARM, hold(44f, 600))
+        assertEquals(OK, hold(40f))
+        hold(49f, 70); assertEquals(REST, h.level)
+        assertEquals(ALARM, hold(51f, 30))
+    }
+
     @Test fun fastLeerDarfWiederLaden() {
         hold(49f, 70); assertEquals(REST, h.level)
         assertEquals(REST, hold(44f, 60, battery = 10))

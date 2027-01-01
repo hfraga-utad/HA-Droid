@@ -9,17 +9,17 @@ from __future__ import annotations
 import logging
 
 from homeassistant.components import persistent_notification
-from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.core import Event, HomeAssistant, callback
 
 from .const import DOMAIN
+from .heat_alarm import STOP_ACTION, HeatAlarm, phone_entities, phones
 from .lang import tr
 
 _LOGGER = logging.getLogger(__name__)
 
 NOTIFICATION_ID = f"{DOMAIN}_heat"
-LEVELS = ("ok", "warm", "hot", "rest")
-STOP_CHARGING = ("hot", "rest")
+LEVELS = ("ok", "warm", "hot", "rest", "alarm")
+STOP_CHARGING = ("hot", "rest", "alarm")
 
 
 def heat_state(data: dict | None) -> str:
@@ -33,12 +33,32 @@ class HeatWatch:
         self.hass = hass
         self.coordinator = coordinator
         self._last = "ok"
+        self._ringing = False
+        self.alarm = HeatAlarm(hass, coordinator.entry)
+
+    async def async_phone_action(self, event: Event) -> None:
+        """„Stopp“ in der Mitteilung auf einem Handy: Die App beendet den Alarm, alles andere folgt ihr."""
+        if event.data.get("action") != STOP_ACTION:
+            return
+        self.alarm.async_stop()
+        try:
+            await self.coordinator.async_call("POST", "/heat", {"stop": 1})
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Hitzealarm: App nicht erreichbar: %s", err)
+        await self.coordinator.async_refresh()
 
     @callback
     def async_evaluate(self) -> None:
         if not self.coordinator.last_update_success:
             return
         data = self.coordinator.data or {}
+        heat = data.get("heat") or {}
+        ringing = bool(heat.get("alarm"))
+        if ringing and not self._ringing:
+            self.alarm.async_start(data.get("battery_temperature"), bool(heat.get("alarm_test")))
+        elif self._ringing and not ringing:
+            self.alarm.async_stop()
+        self._ringing = ringing
         state, before = heat_state(data), self._last
         if state == before:
             return
@@ -51,7 +71,8 @@ class HeatWatch:
             return
         title, text = self._text(state, data)
         persistent_notification.async_create(self.hass, text, title=title, notification_id=NOTIFICATION_ID)
-        if LEVELS.index(state) > LEVELS.index(before):
+        # Beim Alarm läuten die Handys schon selbst (heat_alarm.py)
+        if state != "alarm" and LEVELS.index(state) > LEVELS.index(before):
             self._push(title, text)
 
     def _text(self, state: str, data: dict) -> tuple[str, str]:
@@ -67,21 +88,21 @@ class HeatWatch:
             return (tr(self.hass, f"Der Akku ist heiß{at}", f"The battery is hot{at}"),
                     tr(self.hass, "Das Laden wird gestoppt, bis er abgekühlt ist.", "Charging is stopped until it has cooled down.")
                     if plug else tr(self.hass, "Bitte das Ladegerät abziehen.", "Please unplug the charger."))
+        if state == "rest":
+            return (tr(self.hass, f"Der Akku ist sehr heiß{at}", f"The battery is very hot{at}"),
+                    tr(self.hass, "Weckwort, Kamera und ESPHome pausieren, bis das Gerät abgekühlt ist.",
+                       "Wake word, camera and ESPHome are paused until the device has cooled down."))
         return (tr(self.hass, f"Der Akku ist zu heiß{at}", f"The battery is too hot{at}"),
-                tr(self.hass, "Home Assistant pausiert jetzt, bis das Gerät abgekühlt ist. Bitte nachsehen.",
-                   "Home Assistant now pauses until the device has cooled down. Please check on it."))
+                tr(self.hass, "Home Assistant pausiert gleich, bis das Gerät abgekühlt ist. Bitte nachsehen.",
+                   "Home Assistant is about to pause until the device has cooled down. Please check on it."))
 
     def _push(self, title: str, text: str) -> None:
         """An alle Handys mit der App „Home Assistant“; gibt es keine, passiert nichts."""
-        reg = er.async_get(self.hass)
-        targets = [e.entity_id for e in reg.entities.values()
-                   if e.platform == "mobile_app" and e.domain == "notify" and not e.disabled]
-        if targets:
+        if targets := phone_entities(self.hass):
             self._call("send_message", {"entity_id": targets, "title": title, "message": text})
             return
-        for name in self.hass.services.async_services_for_domain("notify"):
-            if name.startswith("mobile_app_"):
-                self._call(name, {"title": title, "message": text})
+        for name in phones(self.hass):
+            self._call(name, {"title": title, "message": text})
 
     def _call(self, service: str, data: dict) -> None:
         async def _send() -> None:

@@ -8,3 +8,4 @@ CONF_STANDBY_ITEMS = "standby_items"  # [{"entity": …, "label": …}], höchst
 CONF_STANDBY_DATE = "standby_date"
 CONF_BATTERY_GUARD = "battery_guard"  # {"enabled", "entity", "low", "high"}
 SATELLITE_ID = "hapocket_assistant"  # Sprachassistent: Kennung für die Auswahl-Einträge
+CONF_HEAT_ALARM = "heat_alarm"  # {"entities": [siren/media_player/light]}

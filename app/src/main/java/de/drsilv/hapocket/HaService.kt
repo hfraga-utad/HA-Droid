@@ -115,7 +115,7 @@ class HaService : Service() {
         WakeWord.start(applicationContext)
         try { Motion.init(applicationContext) } catch (e: Exception) { AppLog.e(tr("Bewegungsmelder: Start fehlgeschlagen", "Motion detector: start failed"), e) }
         try { LightSensor.start(applicationContext) } catch (e: Exception) { AppLog.e(tr("Helligkeit: Sensor nicht verfügbar", "Brightness: sensor not available"), e) }
-        Heat.start(applicationContext) { on -> rest(on) }
+        Heat.start(applicationContext) { step -> rest(step) }
         try { Clock.schedule(applicationContext) } catch (e: Exception) { AppLog.e(tr("Wecker: Planen fehlgeschlagen", "Alarm: scheduling failed"), e) }
     }
 
@@ -160,28 +160,36 @@ class HaService : Service() {
         }
     }
 
-    /** Hitzeschutz: alles anhalten, was das Gerät heizt, oder nach dem Abkühlen wieder starten. */
-    private fun rest(on: Boolean): Boolean {
-        if (!on) {
-            if (!resting) return true
+    /**
+     * Hitzeschutz ([Heat]): 1 = Weckwort, Kamera und ESPHome anhalten, 2 = auch Home Assistant mit Zigbee und
+     * Fernzugriff, 0 = alles wieder starten. false: geht gerade nicht, gleich noch einmal.
+     */
+    private fun rest(step: Int): Boolean {
+        if (step < 2 && resting) {
             resting = false
+            if (!stopping) startGuests()
+        }
+        if (step == 0) {
             AppLog.i(tr("Hitzeschutz: abgekühlt – alles startet wieder", "Heat protection: cooled down – everything is starting again"))
             if (stopping) return true
-            startGuests()
             try { EspHome.startIfEnabled(applicationContext, paths) } catch (e: Exception) { AppLog.e(tr("ESPHome: Start fehlgeschlagen", "ESPHome: start failed"), e) }
             WakeWord.start(applicationContext)
             Motion.start(applicationContext)
             return true
         }
-        if (updating) return false   // das Umschalten auf eine neue Version nicht unterbrechen; gleich noch einmal
-        resting = true
-        AppLog.setStatus(tr("Zu heiß – Home Assistant pausiert, bis das Gerät abgekühlt ist", "Too hot – Home Assistant is paused until the device has cooled down"))
+        if (step == 2 && updating) return false   // das Umschalten auf eine neue Version nicht unterbrechen
         try { WakeWord.stop() } catch (_: Exception) {}
         try { Motion.stop() } catch (_: Exception) {}
         try { EspHome.stopAll() } catch (_: Exception) {}
-        askHaToStop { resting }
-        stopGuests()
-        if (Screen.canTurnOff(applicationContext)) Screen.turnOff(applicationContext) else if (Screen.visible) Screen.requestStandby(true)
+        if (step == 2) {
+            resting = true
+            AppLog.setStatus(tr("Zu heiß – Home Assistant pausiert, bis das Gerät abgekühlt ist", "Too hot – Home Assistant is paused until the device has cooled down"))
+            askHaToStop { resting }
+            stopGuests()
+        }
+        if (Clock.ringing == null) {              // sonst wäre „Stopp“ nicht mehr zu sehen
+            if (Screen.canTurnOff(applicationContext)) Screen.turnOff(applicationContext) else if (Screen.visible) Screen.requestStandby(true)
+        }
         return true
     }
 

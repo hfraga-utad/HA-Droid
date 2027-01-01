@@ -179,7 +179,13 @@ itself – no automation needed.
 
 - 42 °C: a notification on the device, in Home Assistant and on phones with the Home Assistant app.
 - 45 °C: charging stops. This needs battery protection with a switchable plug; without one, unplug the charger.
-- 48 °C for a minute: Home Assistant, wake word, camera, Zigbee and ESPHome pause. Everything starts again at 40 °C.
+- 48 °C for a minute: wake word, camera and ESPHome pause.
+- 50 °C for 20 seconds: **alarm**. The device rings, phones with the Home Assistant app ring even if muted, and the sirens, speakers
+  and lights you chose join in for up to 90 seconds. “Stop” on the device, on the page or on a phone ends it. About 2½ minutes
+  later Home Assistant pauses too.
+
+Everything starts again at 40 °C. Try it once with **Test alarm**. Android phones play it at their alarm volume; on an iPhone, allow
+critical notifications in the Home Assistant app. “Stop” on a phone needs a connection to Home Assistant.
 
 It depends on the device still working and does not replace a smoke detector. Do not keep using a swollen battery.
 

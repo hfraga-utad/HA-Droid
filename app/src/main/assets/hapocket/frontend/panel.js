@@ -108,10 +108,14 @@ const TEXT = {
     voiceVol: "Lautstärke", voiceVolHint: "Für Töne und Antworten. Danach gilt wieder die Lautstärke des Geräts.", voiceVolDevice: "Wie am Gerät",
     heat: "Hitzeschutz",
     heatHint: "HA-Pocket misst alle 10 Sekunden die Akkutemperatur und greift in Stufen ein. Ist der Akku wieder auf 40 °C, läuft alles von selbst weiter.",
-    heatSteps: ["42 °C: Hinweis", "45 °C: Laden stoppen (braucht den Akkuschutz mit Steckdose oben)", "48 °C für 1 min: Home Assistant und alles andere pausieren"],
+    heatSteps: ["42 °C: Hinweis", "45 °C: Laden stoppen (braucht den Akkuschutz mit Steckdose oben)", "48 °C für 1 min: Weckwort, Kamera und ESPHome pausieren", "50 °C für 20 s: Alarm, danach pausiert auch Home Assistant"],
     heatOn: "Hitzeschutz einschalten", heatNow: "Temperatur jetzt",
-    heatState: { ok: "Alles in Ordnung", warm: "Der Akku ist warm", hot: "Heiß – das Laden ist gestoppt", rest: "Zu heiß – pausiert" },
+    heatState: { ok: "Alles in Ordnung", warm: "Der Akku ist warm", hot: "Heiß – das Laden ist gestoppt", rest: "Sehr heiß – Teile pausieren", alarm: "Zu heiß – Alarm!" },
     heatNoPlug: "Ohne Steckdose kann HA-Pocket das Laden nicht stoppen, nur warnen.",
+    ha: "Alarm bei 50 °C", haHint: "Dieses Gerät klingelt laut, ebenso alle Handys mit der App „Home Assistant“, auch wenn sie lautlos sind. Dazu kannst du Sirenen, Lautsprecher und blinkende Lichter wählen.",
+    haPhones: "Handys mit der App", haNoPhone: "Noch kein Handy verbunden: App „Home Assistant“ installieren, anmelden und Benachrichtigungen erlauben.",
+    haNone: "Keine Sirenen, Lautsprecher oder Lichter gefunden.", haTest: "Probealarm (10 s)", haTestHint: "Laut! Löst alles aus, was oben gewählt ist.", haStop: "Alarm stoppen", haTested: "Probealarm läuft",
+    haNote: "Der Alarm ersetzt keinen Rauchmelder: Brennt das Gerät schon, kann es niemanden mehr warnen.",
     guard: "Akkuschutz",
     guardHint: "Ein Gerät, das dauerhaft am Ladegerät hängt, steht ständig bei 100 % – das lässt den Akku schnell altern und kann ihn aufblähen. Mit einer schaltbaren Steckdose oder einem USB-Relais am Ladegerät lädt HA-Pocket nur noch zwischen zwei Grenzen.",
     guardOn: "Akkuschutz einschalten", guardEntity: "Steckdose am Ladegerät", guardSearch: "Schalter suchen (Name oder ID)",
@@ -261,10 +265,14 @@ const TEXT = {
     voiceVol: "Volume", voiceVolHint: "For tones and answers. Afterwards the device volume applies again.", voiceVolDevice: "As on the device",
     heat: "Heat protection",
     heatHint: "HA-Pocket measures the battery temperature every 10 seconds and steps in gradually. Once the battery is back at 40 °C, everything carries on by itself.",
-    heatSteps: ["42 °C: notification", "45 °C: stop charging (needs battery protection with a plug above)", "48 °C for 1 min: pause Home Assistant and everything else"],
+    heatSteps: ["42 °C: notification", "45 °C: stop charging (needs battery protection with a plug above)", "48 °C for 1 min: pause wake word, camera and ESPHome", "50 °C for 20 s: alarm, then Home Assistant pauses too"],
     heatOn: "Enable heat protection", heatNow: "Temperature now",
-    heatState: { ok: "All good", warm: "The battery is warm", hot: "Hot – charging is stopped", rest: "Too hot – paused" },
+    heatState: { ok: "All good", warm: "The battery is warm", hot: "Hot – charging is stopped", rest: "Very hot – partly paused", alarm: "Too hot – alarm!" },
     heatNoPlug: "Without a plug, HA-Pocket cannot stop charging, only warn you.",
+    ha: "Alarm at 50 °C", haHint: "This device rings loudly, and so do all phones with the Home Assistant app, even if they are muted. You can also choose sirens, speakers and flashing lights.",
+    haPhones: "Phones with the app", haNoPhone: "No phone connected yet: install the Home Assistant app, sign in and allow notifications.",
+    haNone: "No sirens, speakers or lights found.", haTest: "Test alarm (10 s)", haTestHint: "Loud! Sets off everything chosen above.", haStop: "Stop alarm", haTested: "Test alarm is running",
+    haNote: "The alarm does not replace a smoke detector: if the device is already burning, it cannot warn anyone.",
     guard: "Battery protection",
     guardHint: "A device that is always on the charger sits at 100 % all the time – that ages the battery quickly and can make it swell. With a switchable plug or USB relay on the charger, HA-Pocket only charges between two limits.",
     guardOn: "Enable battery protection", guardEntity: "Plug on the charger", guardSearch: "Search switch (name or ID)",
@@ -673,6 +681,13 @@ class HaPocketPanel extends HTMLElement {
             <ul class="hint" style="margin:6px 0 4px;padding-inline-start:20px">${t.heatSteps.map((s) => `<li>${s}</li>`).join("")}</ul>
             <p class="hint" id="h-noplug" hidden>${t.heatNoPlug}</p>
             <div class="row first"><span>${t.heatOn}</span>${sw("h-on")}</div>
+            <h3 style="margin:18px 0 4px">${t.ha}</h3><p class="hint">${t.haHint}</p>
+            <div class="row first"><span>${t.haPhones}</span><b id="ha-phones" style="flex:none">–</b></div>
+            <p class="hint" id="ha-nophone" hidden>${t.haNoPhone}</p>
+            <div id="ha-list" style="max-height:264px;overflow-y:auto;margin:6px 0"></div>
+            <div class="row"><span><small>${t.haTestHint}</small></span><button class="act" id="ha-test">${t.haTest}</button></div>
+            <div class="row" id="ha-stoprow" hidden><span></span><button class="act" id="ha-stop">${t.haStop}</button></div>
+            <p class="hint" style="margin:12px 0 0">${t.haNote}</p>
           </section>
         </div>
 
@@ -873,6 +888,10 @@ class HaPocketPanel extends HTMLElement {
     this._all("input[name=w-sens]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ cutoff: parseFloat(r.value) })));
     this._$("#g-on").addEventListener("change", () => this._guardSave());
     this._$("#h-on").addEventListener("change", (e) => this._heatSet({ on: e.target.checked }));
+    this._$("#ha-test").addEventListener("click", () => this._haCall({ action: "test" }, this._t.haTested));
+    this._$("#ha-stop").addEventListener("click", () => this._haCall({ action: "stop" }, this._t.saved));
+    this._$("#ha-list").addEventListener("change", () =>
+      this._haCall({ entities: [...this._$("#ha-list").querySelectorAll("input:checked")].map((i) => i.value) }, this._t.saved));
     this._$("#bl-on").addEventListener("change", (e) => this._bleCall({ type: "hapocket/ble/set", on: e.target.checked }));
     this._$("#mo-on").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", enabled: e.target.checked }));
     this._$("#mo-wake").addEventListener("change", (e) => this._motionCall({ type: "hapocket/motion/set", wake: e.target.checked }));
@@ -1812,6 +1831,7 @@ class HaPocketPanel extends HTMLElement {
 
   async _guardLoad() {
     this._heatSet({}, true);
+    this._haCall({});
     try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(true); }
     catch (err) { this._$("#g-phase").textContent = err?.message || this._t.missing; }
     clearInterval(this._guardTimer);
@@ -1819,6 +1839,7 @@ class HaPocketPanel extends HTMLElement {
       if (this._tab !== "battery" || !this.isConnected) { clearInterval(this._guardTimer); return; }
       try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(false); } catch (e) { /* nächstes Mal */ }
       this._heatSet({}, true);
+      this._haCall({});
     }, 15000);
   }
 
@@ -1862,10 +1883,45 @@ class HaPocketPanel extends HTMLElement {
     this._heatFill();
   }
 
+  // Hitzealarm: lesen ({}), Geräte wählen ({entities}), {action: "test"|"stop"}
+  async _haCall(change, done) {
+    try {
+      const a = await this._hass.callWS({ type: "hapocket/heat_alarm", ...change });
+      this._$("#ha-phones").textContent = a.phones;
+      this._$("#ha-nophone").hidden = a.phones > 0;
+      this._$("#ha-stoprow").hidden = !a.ringing;
+      this._haList(a.entities || []);
+      if (done) this._toast(done);
+    } catch (err) { if (done) this._toast(err?.message || this._t.failed); }
+  }
+
+  _haList(chosen) {
+    const order = { siren: 0, media_player: 1, light: 2 }, icon = { siren: "mdi:bullhorn", media_player: "mdi:speaker", light: "mdi:lightbulb" };
+    const dom = (id) => id.split(".")[0], own = this._ownIds();
+    const ids = Object.keys(this._hass.states).filter((id) => dom(id) in order && !own.has(id));
+    const name = (id) => this._hass.states[id]?.attributes.friendly_name || id;
+    for (const id of chosen) if (!ids.includes(id)) ids.push(id);          // gerade nicht da, aber gewählt
+    ids.sort((a, b) => order[dom(a)] - order[dom(b)] || name(a).localeCompare(name(b)));
+    const list = this._$("#ha-list"), key = ids.map((id) => id + name(id)).join("|");
+    if (list.dataset.key !== key || !ids.length) {
+      list.dataset.key = key; list.textContent = ids.length ? "" : this._t.haNone;
+      for (const id of ids) {
+        const row = document.createElement("label");
+        row.style.cssText = "display:flex;align-items:center;gap:10px;padding:9px 2px;cursor:pointer";
+        const box = Object.assign(document.createElement("input"), { type: "checkbox", value: id });
+        box.style.cssText = "flex:none;width:20px;height:20px";
+        const ic = document.createElement("ha-icon"); ic.setAttribute("icon", icon[dom(id)]);
+        const text = document.createElement("span"); text.textContent = name(id); text.style.cssText = "min-width:0;overflow-wrap:anywhere";
+        row.append(box, ic, text); list.append(row);
+      }
+    }
+    list.querySelectorAll("input").forEach((i) => (i.checked = chosen.includes(i.value)));
+  }
+
   _heatFill() {
     const t = this._t, h = this._heat || {}, known = h.state !== undefined;
     this._$("#h-temp").textContent = this._ids ? this._val("battery_temperature") : "–";
-    const bad = ["hot", "rest"].includes(h.state);
+    const bad = ["hot", "rest", "alarm"].includes(h.state);
     this._$("#h-temp-ic").className = "ic " + (bad ? "bad" : h.state === "ok" ? "good" : "");
     this._$("#h-state").textContent = known && h.enabled ? t.heatState[h.state] || "" : "";
     this._$("#h-on").checked = !!h.enabled; this._$("#h-on").disabled = !known;

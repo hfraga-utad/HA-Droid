@@ -13,19 +13,26 @@ import org.json.JSONObject
 
 /**
  * Hitzeschutz: liest alle 10 s die Akkutemperatur und handelt in Stufen ([HeatLogic]): Hinweis → Laden stoppen
- * (die Erweiterung schaltet die Steckdose) → alles anhalten, was heizt. Ausschalten kann eine App das Gerät nicht.
+ * (die Erweiterung schaltet die Steckdose) → Weckwort, Kamera und ESPHome anhalten → Alarm am Gerät, in Home Assistant
+ * und auf den Handys, danach pausiert auch Home Assistant. Ausschalten kann eine App das Gerät nicht.
  * Läuft in der App, damit er auch ohne Home Assistant wirkt.
  */
 object Heat {
     private const val CHANNEL = "heat"
     private const val NOTIF_ID = 31
     private const val TICK_MS = 10_000L
-    private const val PUSH_MS = 15_000L          // so lange hat Home Assistant noch für Steckdose und Nachricht
+    /** So lange läuft Home Assistant nach dem Alarm weiter: Abruf bis 30 s + 90 s Alarm (heat.py) + Reserve. */
+    private const val ALARM_RUN_MS = 150_000L
 
     private val logic = HeatLogic()
     @Volatile private var thread: Thread? = null
     @Volatile private var temp: Float? = null
-    @Volatile var resting = false; private set
+    /** 0 = alles läuft, 1 = Weckwort/Kamera/ESPHome aus, 2 = auch Home Assistant aus */
+    @Volatile private var step = 0
+    @Volatile private var alarmAt = 0L
+    @Volatile private var testing = false
+    private val ringing get() = Clock.ringing != null && Clock.ringKind == KIND
+    const val KIND = "heat"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("hapocket", Context.MODE_PRIVATE)
     fun enabled(ctx: Context) = prefs(ctx).getBoolean("heat", true)
@@ -35,12 +42,14 @@ object Heat {
     fun status(ctx: Context): JSONObject = JSONObject()
         .put("enabled", enabled(ctx))
         .put("state", logic.level.name.lowercase())
-        .put("resting", resting)
+        .put("resting", step == 2)
+        .put("alarm", ringing)
+        .put("alarm_test", ringing && testing)
 
-    /** [rest] hält alles an (true) oder startet es wieder (false); liefert false, wenn das gerade nicht geht. */
-    fun start(ctx: Context, rest: (Boolean) -> Boolean) {
+    /** [rest] bringt das Gerät auf die Stufe 0–2 ([step]); liefert false, wenn das gerade nicht geht. */
+    fun start(ctx: Context, rest: (Int) -> Boolean) {
         stop()
-        logic.reset(); resting = false
+        logic.reset(); step = 0
         val app = ctx.applicationContext
         thread = Thread({
             while (thread === Thread.currentThread()) {
@@ -57,7 +66,7 @@ object Heat {
 
     fun stop() { val t = thread; thread = null; t?.interrupt() }
 
-    private fun tick(ctx: Context, rest: (Boolean) -> Boolean) {
+    private fun tick(ctx: Context, rest: (Int) -> Boolean) {
         val bat = ctx.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val t = bat?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE)?.takeIf { it != Int.MIN_VALUE }?.let { it / 10f }
         val l = bat?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -70,14 +79,28 @@ object Heat {
         if (level != before) {
             AppLog.i(tr("Hitzeschutz: Akku $t °C, Stufe $before → $level", "Heat protection: battery $t °C, level $before → $level"))
             notify(ctx, level)
+            if (level == HeatLogic.Level.ALARM) { alarmAt = now; alarm(ctx, test = false) }
+            else if (before == HeatLogic.Level.ALARM && ringing && !testing) Clock.stop(ctx, auto = true)
             Voice.refreshHa()                    // Home Assistant soll gleich reagieren, nicht erst beim nächsten Abruf
         }
-        val want = level >= HeatLogic.Level.REST
-        if (want != resting) {
-            if (want) Thread.sleep(PUSH_MS)
-            if (rest(want)) resting = want
+        val want = when {
+            level < HeatLogic.Level.REST -> 0
+            level == HeatLogic.Level.ALARM && now - alarmAt >= ALARM_RUN_MS -> 2
+            else -> 1
         }
+        if (want != step && rest(want)) step = want
     }
+
+    /** Klingelt am Gerät. Dass Alarm ist, sieht die Erweiterung im Status und löst Sirenen, Lichter und Handys aus. */
+    fun alarm(ctx: Context, test: Boolean) {
+        if (test && logic.level == HeatLogic.Level.ALARM) return      // der echte Alarm geht vor
+        testing = test
+        Clock.ring(ctx, KIND, if (test) tr("Hitzealarm (Test)", "Heat alarm (test)")
+            else tr("Akku zu heiß (${temp ?: "?"} °C) – Ladegerät abziehen, nachsehen!", "Battery too hot (${temp ?: "?"} °C) – unplug the charger and check!"), test = test)
+        Voice.refreshHa()
+    }
+
+    fun stopAlarm(ctx: Context) { if (ringing) Clock.stop(ctx) }
 
     private fun notify(ctx: Context, level: HeatLogic.Level) {
         try {
@@ -90,8 +113,10 @@ object Heat {
                     tr("Bitte für Luft sorgen: aus der Sonne nehmen, Hülle ab.", "Please give it some air: out of the sun, case off.")
                 HeatLogic.Level.HOT -> tr("Der Akku ist heiß$t", "The battery is hot$t") to
                     tr("Ladegerät abziehen, wenn es noch lädt.", "Unplug the charger if it is still charging.")
+                HeatLogic.Level.REST -> tr("Der Akku ist sehr heiß$t", "The battery is very hot$t") to
+                    tr("Ladegerät abziehen. Weckwort, Kamera und ESPHome pausieren.", "Unplug the charger. Wake word, camera and ESPHome are paused.")
                 else -> tr("Der Akku ist zu heiß$t", "The battery is too hot$t") to
-                    tr("Ladegerät abziehen. Home Assistant pausiert, bis das Gerät abgekühlt ist.", "Unplug the charger. Home Assistant is paused until the device has cooled down.")
+                    tr("Ladegerät abziehen und nachsehen! Home Assistant pausiert gleich, bis das Gerät abgekühlt ist.", "Unplug the charger and check! Home Assistant is about to pause until the device has cooled down.")
             }
             val b = Notification.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_hapocket)

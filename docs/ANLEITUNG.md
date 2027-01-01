@@ -192,7 +192,13 @@ Der **Hitzeschutz** (gleiche Seite, ab Werk an) misst die Akkutemperatur und gre
 
 - 42 °C: Hinweis am Gerät, in Home Assistant und auf Handys mit der App „Home Assistant“.
 - 45 °C: Das Laden stoppt. Das braucht den Akkuschutz mit schaltbarer Steckdose, sonst bitte das Ladegerät abziehen.
-- 48 °C für eine Minute: Home Assistant, Weckwort, Kamera, Zigbee und ESPHome pausieren. Bei 40 °C startet alles wieder.
+- 48 °C für eine Minute: Weckwort, Kamera und ESPHome pausieren.
+- 50 °C für 20 Sekunden: **Alarm**. Das Gerät klingelt, Handys mit der App „Home Assistant“ läuten auch lautlos, und die gewählten
+  Sirenen, Lautsprecher und Lichter machen bis zu 90 Sekunden mit. „Stopp“ am Gerät, auf der Seite oder am Handy beendet ihn.
+  Etwa 2½ Minuten später pausiert auch Home Assistant.
+
+Bei 40 °C startet alles wieder. Am besten einmal mit **Probealarm** testen. Android-Handys läuten mit ihrer Wecker-Lautstärke; am
+iPhone in der App „Home Assistant“ kritische Mitteilungen erlauben. „Stopp“ am Handy braucht eine Verbindung zu Home Assistant.
 
 Er hängt davon ab, dass das Gerät noch funktioniert, und ersetzt keinen Rauchmelder. Einen aufgeblähten Akku nicht weiter benutzen.
 

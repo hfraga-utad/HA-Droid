@@ -762,10 +762,19 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 
 ## 2027-01-01 – Heat protection (0.1.110, integration 0.29.0, untested on a device)
 - `HeatLogic.kt` (levels, unit tests) and `Heat.kt` (reads the battery every 10 s, notification) run in the app, so they work without
-  Home Assistant. 42 warm, 45 hot, 48 for 60 s rest, back to normal at 40 °C. Status `heat{enabled,state,resting}`, `POST /heat?on=`.
+  Home Assistant. 42 warm, 45 hot, 48 for 60 s rest, 50 for 20 s alarm, back to normal at 40 °C. Status `heat{enabled,state,resting}`, `POST /heat?on=`.
 - `battery.py` switches the plug off while hot; this wins over every other rule, also if the app stops answering. Only with battery protection on.
 - `HaService.rest()` stops Home Assistant (SIGTERM), Zigbee, remote access, ESPHome, wake word and camera, and starts them again. Not during an HA update.
 - `heat.py`: message in Home Assistant and to `notify` of the mobile app. Binary sensor `overheating`.
 - **Turning the phone off** (accessibility service tapping the power menu) was considered and dropped: the user did not want the extra permission.
 - **Check on a device:** nothing was ever really hot. `adb shell dumpsys battery set temp 460` (then 490 for over a minute, then 390,
   finally `dumpsys battery reset`) → plug off, message, pause, everything back.
+
+## 2027-01-01 – Heat alarm (0.1.111, integration 0.30.0, untested on a device)
+- `HaService.rest(step)`: 1 (from 48 °C) stops wake word, camera, ESPHome; 2 stops Home Assistant too, 150 s after the alarm (`ALARM_RUN_MS`).
+  Keep that longer than one 30 s poll + `RUN_S` (90 s) in `heat_alarm.py`, otherwise sirens stay on with nobody to turn them off.
+- The app decides: `Clock.ring("heat")` → status `heat.alarm`/`alarm_test`. `heat_alarm.py` follows that flag: sirens, speakers
+  (`frontend/alarm.mp3`), blinking lights, phones (`alarm_stream`, every 15 s), then restores everything. `POST /heat?test=1|stop=1`,
+  WS `hapocket/heat_alarm`. “Stop” on a phone arrives as event `mobile_app_notification_action`.
+- Only 45 °C comes from sources (usual limit for charging Li-ion); the other values are our own choice with a margin.
+- **Check on a device:** test alarm (sound, full screen with “Stop”), muted phone, real siren/speaker, `dumpsys battery set temp 510`.

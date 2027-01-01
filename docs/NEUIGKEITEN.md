@@ -4,6 +4,11 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.111
+
+- **New: heat alarm at 50 °C:** the device rings loudly, and so do all phones with the Home Assistant app, even if they are muted. You can add sirens, speakers and flashing lights under “HA-Pocket” → “Battery”, with a test button. “Stop” on the device, on the page or on a phone ends it everywhere.
+- **Changed:** at 48 °C only wake word, camera and ESPHome pause. Home Assistant keeps running until the alarm has been sent, and pauses after that.
+
 ## 0.1.110
 
 - **New: heat protection** (on by default, “HA-Pocket” → “Battery”): the app watches the battery temperature. At 42 °C it warns you, at 45 °C it stops charging (with battery protection and a switchable plug), and if it stays at 48 °C, Home Assistant and everything else pause until the battery is back at 40 °C.

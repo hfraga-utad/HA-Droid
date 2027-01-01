@@ -325,6 +325,8 @@ class LocalApi(
             }
             method == "POST" && path == "/heat" -> {
                 query["on"]?.let { Heat.setEnabled(ctx, it == "1") }
+                if (query["test"] == "1") Heat.alarm(ctx, test = true)
+                if (query["stop"] == "1") Heat.stopAlarm(ctx)
                 reply(200, Heat.status(ctx))
             }
             method == "POST" && path == "/motion" -> {

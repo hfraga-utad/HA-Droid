@@ -31,6 +31,7 @@ from . import ai_setup
 from .ble import PhoneBluetooth
 from .battery import ALLOWED_DOMAINS, BatteryGuard
 from .heat import HeatWatch
+from .heat_alarm import ALARM_DOMAINS, alarm_entities, phone_entities, phones
 from .health import HealthCheck, async_backup_now, async_last_backup, backup_info
 from .lang import tr
 from .localvoice import PARTS as LOCAL_VOICE_PARTS, LocalVoice, LocalVoiceError
@@ -38,7 +39,7 @@ from .link import async_local_session
 from .wakewords import WakeWordError, async_fetch, async_repo_words, async_shared_models, load_catalog
 from .wear import COMMIT_CHOICES, DEFAULT_COMMIT, DEFAULT_QUIET, WearControl
 from .const import (
-    API_URL, CONF_BATTERY_GUARD, CONF_STANDBY_DATE, CONF_STANDBY_INFO, CONF_STANDBY_ITEMS, DOMAIN, TOKEN_FILE,
+    API_URL, CONF_BATTERY_GUARD, CONF_HEAT_ALARM, CONF_STANDBY_DATE, CONF_STANDBY_INFO, CONF_STANDBY_ITEMS, DOMAIN, TOKEN_FILE,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.24.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.25.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -859,6 +860,37 @@ async def _ws_heat(hass: HomeAssistant, connection: websocket_api.ActiveConnecti
         await _mqtt_call(hass, connection, msg, "GET", "/status", view=_heat_view)
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/heat_alarm",
+    vol.Optional("entities"): [str],
+    vol.Optional("action"): vol.In(["test", "stop"]),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Hitzealarm: Geräte lesen oder wählen, Probealarm auslösen, Alarm stoppen."""
+    entry = _entry(hass)
+    if entry is None or getattr(entry, "runtime_data", None) is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        return
+    coordinator: PocketCoordinator = entry.runtime_data
+    if "entities" in msg:
+        chosen = [e for e in dict.fromkeys(msg["entities"]) if e.split(".")[0] in ALARM_DOMAINS][:50]
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_HEAT_ALARM: {"entities": chosen}})
+    if action := msg.get("action"):
+        try:
+            await coordinator.async_call("POST", "/heat", {action: 1})
+        except Exception as err:  # noqa: BLE001
+            connection.send_error(msg["id"], "app_unreachable", tr(hass, f"HA-Pocket-App nicht erreichbar: {err}", f"HA-Pocket app not reachable: {err}"))
+            return
+        await coordinator.async_refresh()
+    connection.send_result(msg["id"], {
+        "entities": alarm_entities(entry),
+        "phones": len(phones(hass)) or len(phone_entities(hass)),
+        "ringing": bool(((coordinator.data or {}).get("heat") or {}).get("alarm")),
+    })
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/get"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1047,6 +1079,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_battery_get)
         websocket_api.async_register_command(hass, _ws_battery_set)
         websocket_api.async_register_command(hass, _ws_heat)
+        websocket_api.async_register_command(hass, _ws_heat_alarm)
         websocket_api.async_register_command(hass, _ws_wake_get)
         websocket_api.async_register_command(hass, _ws_wake_set)
         websocket_api.async_register_command(hass, _ws_wake_test)
@@ -1097,6 +1130,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator.battery_guard.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.heat.async_evaluate))
     coordinator.heat.async_evaluate()
+    entry.async_on_unload(coordinator.heat.alarm.async_stop)
+    entry.async_on_unload(hass.bus.async_listen("mobile_app_notification_action", coordinator.heat.async_phone_action))
     entry.async_on_unload(coordinator.async_add_listener(coordinator.health.async_evaluate))
     coordinator.health.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.bluetooth.async_evaluate))
