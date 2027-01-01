@@ -126,7 +126,7 @@ class Proot(
         val script = File(p.bin, "ha-shell")
         script.writeText(
             "#!/system/bin/sh\n" +
-            "# Startet einen Befehl im HA-Pocket-Linux. Ohne Argumente: Shell.\n" +
+            "# Startet einen Befehl im HA-Droid-Linux. Ohne Argumente: Shell.\n" +
             "if [ \$# -eq 0 ]; then set -- /bin/sh -l; fi\n" +
             env +
             "exec $base \"\$@\"\n"

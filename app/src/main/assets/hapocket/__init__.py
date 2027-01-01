@@ -1,4 +1,4 @@
-"""HA-Pocket: Brücke zwischen Home Assistant und der Android-App, in der es läuft.
+"""HA-Droid: Brücke zwischen Home Assistant und der Android-App, in der es läuft.
 
 Die App bietet auf 127.0.0.1:8765 eine kleine Schnittstelle an. Darüber kommen der Zustand des
 Handys (Akku, Laden), der Zigbee-Verbindung und die Update-Anzeige für Home Assistant selbst.
@@ -49,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.25.6"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.26.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -114,7 +114,7 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
         try:
             return await self._request("GET", "/status")
         except Exception as err:  # noqa: BLE001
-            raise UpdateFailed(tr(self.hass, f"HA-Pocket-App nicht erreichbar: {err}", f"HA-Pocket app not reachable: {err}")) from err
+            raise UpdateFailed(tr(self.hass, f"HA-Droid-App nicht erreichbar: {err}", f"HA-Droid app not reachable: {err}")) from err
 
     async def async_post(self, path: str) -> None:
         try:
@@ -130,10 +130,10 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
                 ) from err
             if err.status == 409:
                 raise HomeAssistantError(
-                    tr(self.hass, "Ausschalten nicht erlaubt: In HA-Pocket einmal „Panel“ öffnen und die Freigabe erteilen.",
-                       "Turning off is not allowed: open “Panel” once in HA-Pocket and grant the permission.")
+                    tr(self.hass, "Ausschalten nicht erlaubt: In HA-Droid einmal „Panel“ öffnen und die Freigabe erteilen.",
+                       "Turning off is not allowed: open “Panel” once in HA-Droid and grant the permission.")
                 ) from err
-            raise HomeAssistantError(f"HA-Pocket: {err}") from err
+            raise HomeAssistantError(f"HA-Droid: {err}") from err
         await self.async_request_refresh()
 
     @callback
@@ -200,7 +200,7 @@ def _entry(hass: HomeAssistant) -> ConfigEntry | None:
 def _ws_standby_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     connection.send_result(msg["id"], standby_options(entry))
 
@@ -218,7 +218,7 @@ def _ws_standby_get(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 def _ws_standby_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     hass.config_entries.async_update_entry(
         entry, options={**entry.options, CONF_STANDBY_ITEMS: msg["items"], CONF_STANDBY_DATE: msg["date"]}
@@ -273,7 +273,7 @@ def _animation_save(hass: HomeAssistant, ext: str, name: str, data: bytes) -> No
 
 
 class AnimationView(HomeAssistantView):
-    """Hochladen/Entfernen der eigenen Animation (Seite „HA-Pocket“ → „Sprache“). Nur für Administratoren."""
+    """Hochladen/Entfernen der eigenen Animation (Seite „HA-Droid“ → „Sprache“). Nur für Administratoren."""
 
     url = "/api/hapocket/animation"
     name = "api:hapocket:animation"
@@ -428,7 +428,7 @@ async def _mqtt_call(hass: HomeAssistant, connection: websocket_api.ActiveConnec
     """Gibt eine Einstellung an die App weiter und antwortet mit dem neuen Stand (MQTT, Weckwort)."""
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     coordinator: PocketCoordinator = entry.runtime_data
     try:
@@ -445,7 +445,7 @@ async def _mqtt_call(hass: HomeAssistant, connection: websocket_api.ActiveConnec
                 connection.send_error(msg["id"], "app_error", str(body.get("error") or f"HTTP {resp.status}"))
                 return
     except Exception as err:  # noqa: BLE001
-        connection.send_error(msg["id"], "app_unreachable", tr(hass, f"HA-Pocket-App nicht erreichbar: {err}", f"HA-Pocket app not reachable: {err}"))
+        connection.send_error(msg["id"], "app_unreachable", tr(hass, f"HA-Droid-App nicht erreichbar: {err}", f"HA-Droid app not reachable: {err}"))
         return
     connection.send_result(msg["id"], view(body))
     await coordinator.async_request_refresh()
@@ -466,7 +466,7 @@ async def _ws_mqtt_get(hass: HomeAssistant, connection: websocket_api.ActiveConn
 def _ws_local_voice_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     connection.send_result(msg["id"], entry.runtime_data.local_voice.info())
 
@@ -482,7 +482,7 @@ def _ws_local_voice_get(hass: HomeAssistant, connection: websocket_api.ActiveCon
 async def _ws_local_voice_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     local_voice: LocalVoice = entry.runtime_data.local_voice
     try:
@@ -684,7 +684,7 @@ def _apply_wear(entry: ConfigEntry) -> None:
 def _ws_wear_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     connection.send_result(msg["id"], entry.runtime_data.wear.info())
 
@@ -699,7 +699,7 @@ def _ws_wear_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection
 def _ws_wear_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     opts = dict(entry.options)
     if "commit" in msg:
@@ -745,7 +745,7 @@ async def _sd_diag(hass: HomeAssistant) -> dict:
 @websocket_api.async_response
 async def _ws_backup_now(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     try:
-        await async_backup_now(hass, "HA-Pocket Backup")
+        await async_backup_now(hass, "HA-Droid Backup")
     except Exception as err:  # noqa: BLE001
         connection.send_error(msg["id"], "backup_failed", str(err))
         return
@@ -807,7 +807,7 @@ async def _ws_remote_logout(hass: HomeAssistant, connection: websocket_api.Activ
 def _ws_battery_get(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     connection.send_result(msg["id"], entry.runtime_data.battery_guard.status())
 
@@ -824,7 +824,7 @@ def _ws_battery_get(hass: HomeAssistant, connection: websocket_api.ActiveConnect
 def _ws_battery_set(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     entity = msg["entity"].strip()
     if msg["high"] - msg["low"] < 10:
@@ -871,7 +871,7 @@ async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveCo
     """Hitzealarm: Geräte lesen oder wählen, Probealarm auslösen, Alarm stoppen."""
     entry = _entry(hass)
     if entry is None or getattr(entry, "runtime_data", None) is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     coordinator: PocketCoordinator = entry.runtime_data
     if "entities" in msg:
@@ -881,7 +881,7 @@ async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveCo
         try:
             await coordinator.async_call("POST", "/heat", {action: 1})
         except Exception as err:  # noqa: BLE001
-            connection.send_error(msg["id"], "app_unreachable", tr(hass, f"HA-Pocket-App nicht erreichbar: {err}", f"HA-Pocket app not reachable: {err}"))
+            connection.send_error(msg["id"], "app_unreachable", tr(hass, f"HA-Droid-App nicht erreichbar: {err}", f"HA-Droid app not reachable: {err}"))
             return
         await coordinator.async_refresh()
     connection.send_result(msg["id"], {
@@ -986,7 +986,7 @@ async def _ws_wake_repo(hass: HomeAssistant, connection: websocket_api.ActiveCon
     """Ein GitHub-Repo als Quelle: auflisten und merken, oder wieder vergessen."""
     entry = _entry(hass)
     if entry is None:
-        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Pocket ist nicht eingerichtet", "HA-Pocket is not set up"))
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
         return
     repos = list(entry.options.get("wake_repos", []))
     if msg["remove"]:
@@ -1085,7 +1085,7 @@ async def _ws_animation_get(hass: HomeAssistant, connection: websocket_api.Activ
 
 
 async def _async_register_panel(hass: HomeAssistant) -> None:
-    """Seite „HA-Pocket“ in der Seitenleiste (nur für Administratoren)."""
+    """Seite „HA-Droid“ in der Seitenleiste (nur für Administratoren)."""
     if not hass.data.get(f"{DOMAIN}_static"):
         hass.data[f"{DOMAIN}_static"] = True
         await hass.http.async_register_static_paths(
@@ -1140,7 +1140,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
             hass,
             frontend_url_path=DOMAIN,
             webcomponent_name="hapocket-panel",
-            sidebar_title="HA-Pocket",
+            sidebar_title="HA-Droid",
             sidebar_icon="mdi:tablet-dashboard",
             module_url=f"/{DOMAIN}_static/panel.js?v={PANEL_VERSION}",
             require_admin=True,
@@ -1152,6 +1152,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = PocketCoordinator(hass, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
+    if entry.title == "HA-Pocket":   # Name bis 0.1.118
+        hass.config_entries.async_update_entry(entry, title="HA-Droid")
     await coordinator.local_voice.async_start()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     try:

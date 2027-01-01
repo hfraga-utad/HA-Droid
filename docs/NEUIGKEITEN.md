@@ -4,6 +4,15 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.119
+
+- **New name and look: HA-Droid.** New logo, colours and pictures. The update installs over the old app and keeps all data. Devices and automations in Home Assistant keep their entity names.
+- **Tidier settings page:** 6 tabs instead of 9 – Overview, Screen, Voice, Alarm & timer, Devices (Zigbee, Bluetooth, MQTT, ESPHome) and System (battery, heat, backup, remote access, storage). Folded sections show their state on the right.
+- **Nothing is there twice any more:** one choice “When nobody touches it” replaces two switches, adding wake words is in one place, and updates open Home Assistant's own window. To choose listening, answering and speaking separately, use Settings → Voice assistants (linked under “Voice” → “Advanced”).
+- **Overview shows warnings** (battery too hot, Zigbee radio disconnected, no backup elsewhere) with a button that leads to the right place.
+- **App buttons:** flashing the Zigbee radio, ESPHome, background operation (was “Battery”) and help are under “More”. MQTT for other devices is now only on the settings page.
+- **Fixed:** the release notes link of the app update opened the original project.
+
 ## 0.1.118
 
 - **New: “Clock font”** for the standby clock (“Display”). The list shows the fonts your phone already has, so it differs between phones.

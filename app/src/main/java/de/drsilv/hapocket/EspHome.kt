@@ -15,7 +15,7 @@ import java.io.File
  * selbst noch seine Werkzeuge (~300–500 MB, je Chip-Familie einmal).
  *
  * Die Oberfläche lauscht nur auf 127.0.0.1:[PORT] (sie hat kein Passwort) und wird in der App angezeigt
- * (Knopf „ESP“ → „ESPHome öffnen“ oder Reiter „ESPHome“ auf der HA-Pocket-Seite).
+ * (Knopf „Mehr“ → „ESPHome öffnen“ oder Reiter „Geräte“ auf der HA-Droid-Seite).
  *
  * Eingeschaltet über files/esphome-enabled. Standardmäßig aus: Bauen braucht viel Arbeitsspeicher.
  */
@@ -50,7 +50,7 @@ class EspHome(private val ctx: Context, private val paths: Paths) {
 
         /**
          * Fertige Firmware-Dateien aus /build: je Gerät die neueste firmware.factory.bin (ESP32, ab 0x0
-         * zu flashen) bzw. firmware.bin (ESP8266). Für „Per USB flashen“ auf der HA-Pocket-Seite.
+         * zu flashen) bzw. firmware.bin (ESP8266). Für „Per USB flashen“ auf der HA-Droid-Seite.
          */
         fun builds(p: Paths): List<Build> {
             val root = File(p.esphomeData, "build")

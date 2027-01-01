@@ -1,14 +1,17 @@
-<p align="center"><img src="docs/img/banner.svg" alt="HA-Pocket – Home Assistant, Zigbee, ESP32-C6, Android" width="100%"></p>
+<p align="center"><img src="docs/img/banner.svg" alt="HA-Droid – Home Assistant, Zigbee, ESP32-C6, Android" width="100%"></p>
 
-<p align="center"><a href="README.md">Deutsch</a> · <b>English</b> · 🌐 <a href="https://ha-pocket.de/en/">ha-pocket.de</a></p>
+<p align="center"><a href="README.md">Deutsch</a> · <b>English</b></p>
 
-# HA-Pocket
+# HA-Droid
 
 **Turn your old phone or tablet into a smart home hub.**
-HA-Pocket runs the real Home Assistant server as a normal Android app – no root, no extra computer,
+HA-Droid runs the real Home Assistant server as a normal Android app – no root, no extra computer,
 no command line. Add an ESP32-C6 for a few euros and you get Zigbee as well.
 
-> **Unofficial community project.** HA-Pocket is not affiliated with, endorsed by or sponsored by
+> **Based on [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid is an independent version with its own
+> name and look. [What it changes](docs/NEUIGKEITEN.md)
+
+> **Unofficial community project.** HA-Droid is not affiliated with, endorsed by or sponsored by
 > Home Assistant, Nabu Casa or the Open Home Foundation.
 
 > **Status: beta.** It runs around the clock for us, but it is still young. Please set up backups.
@@ -33,11 +36,11 @@ no command line. Add an ESP32-C6 for a few euros and you get Zigbee as well.
 
 <p align="center"><img src="docs/img/esp32-flash.svg" alt="1: plug the ESP32-C6 into USB-C. 2: flash it in the app. 3: unplug – Zigbee runs over Bluetooth." width="100%"></p>
 
-**This is the part we are proud of:** an ESP32-C6 costs a few euros – and HA-Pocket turns it into
+**This is the part we are proud of:** an ESP32-C6 costs a few euros – and HA-Droid turns it into
 a Zigbee radio in about 12 seconds. No PC, no flashing tool, no buttons to hold on the board.
 
 1. **Plug in:** connect the ESP32-C6 to your phone or tablet with USB-C.
-2. **Flash:** tap **“ESP”** in the app, then **“Flash”**. The firmware is already inside the app.
+2. **Flash:** in the app tap **“More” → “Flash Zigbee radio”**, then **“Flash”**. The firmware is already inside the app.
 3. **Unplug:** power the ESP from any USB charger – anywhere in your home where Zigbee reception
    is good. It connects to your device **over Bluetooth** by itself.
 
@@ -56,9 +59,9 @@ What happens behind the scenes:
 
 ---
 
-## New: the HA-Pocket page in Home Assistant
+## New: the HA-Droid page in Home Assistant
 
-HA-Pocket gets its own place in the Home Assistant sidebar. It shows how the device is doing at a
+HA-Droid gets its own place in the Home Assistant sidebar. It shows how the device is doing at a
 glance and holds every setting for the tablet on your wall.
 
 <table>
@@ -83,11 +86,11 @@ glance and holds every setting for the tablet on your wall.
   OpenAI, Claude, OpenRouter or Mistral – paste a key, pick a model, done.
 - **Wall panel mode:** full screen without bars – the tablet on the wall shows just your
   dashboard. Screen on/off, brightness and standby can be controlled from Home Assistant.
-- **Its own Home Assistant integration:** discovered automatically (“Discovered: HA-Pocket”),
+- **Its own Home Assistant integration:** discovered automatically (“Discovered: HA-Droid”),
   showing battery, battery temperature, charging, Zigbee link, free storage and updates.
 - **Backups:** through Home Assistant itself, for example to OneDrive (just sign in).
 - **Community extensions:** through the Marketplace built into Home Assistant.
-- **No data collection:** HA-Pocket sends nothing to us.
+- **No data collection:** HA-Droid sends nothing to us.
 
 ## What you need
 
@@ -106,7 +109,7 @@ Tested on: Motorola moto g05 (Android 15), Redmi Pad 2 (Android 16), ZTE Blade A
 
 ## Testers wanted – tell us how it runs for you
 
-HA-Pocket is an **open beta**. It runs reliably for us, but so far on three devices only – every
+HA-Droid is an **open beta**. It runs reliably for us, but so far on three devices only – every
 report from another phone or tablet helps a lot.
 
 **Especially interesting:** Samsung, Google Pixel, Xiaomi, Motorola, Huawei/Honor, Oppo/OnePlus –
@@ -121,7 +124,7 @@ Please include:
 
 ## Get started
 
-1. **[Download HA-Pocket.apk](../../releases/tag/aktuell)** and install it.
+1. **[Download HA-Droid.apk](../../releases/tag/aktuell)** and install it.
 2. Open the app and **hold “Start” for 3 seconds**.
 3. The welcome screen walks you through the rest.
 
@@ -132,7 +135,7 @@ language set in Home Assistant.
 
 ## Known limits
 
-- **No add-ons, no Supervisor.** HA-Pocket is equivalent to “Home Assistant Container”. What you
+- **No add-ons, no Supervisor.** HA-Droid is equivalent to “Home Assistant Container”. What you
   would otherwise run as add-ons (Zigbee2MQTT, Mosquitto) is built into the app.
 - **Not on the Play Store.** The technique behind it (a Linux inside the app folder) is not
   allowed there. Android therefore warns about an “unknown app” during installation.
@@ -154,7 +157,7 @@ language set in Home Assistant.
 - Firmware in `firmware/`: MIT (based on [esp-coordinator](https://github.com/tostmann/esp-coordinator))
 - Third-party components such as proot (GPL-2.0) and talloc (LGPL-3.0), including where to get
   their source: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) – also in the app under
-  Help → “About HA-Pocket & licenses”.
+  Help → “About HA-Droid & licenses”.
 
 “Home Assistant” is a trademark of its respective owner.
 
@@ -167,6 +170,3 @@ language set in Home Assistant.
 [HomeAssistant-Termux](https://github.com/huytungst/HomeAssistant-Termux),
 [Home-Assistant-For-Android](https://github.com/clutchthrower/Home-Assistant-For-Android)
 
----
-
-<p align="center"><a href="https://github.com/DrSilv"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/drsilv-dunkel.svg"><img src="docs/img/drsilv-hell.svg" alt="DrSilv" height="36"></picture></a><br><sub>A project by DrSilv</sub></p>

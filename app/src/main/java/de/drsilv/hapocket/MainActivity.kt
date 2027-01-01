@@ -57,7 +57,7 @@ class MainActivity : Activity() {
         root.addView(status)
 
         // Acht Knöpfe: auf schmalen Geräten zwei Reihen zu vier, sonst bricht die Schrift mitten im Wort um
-        val perRow = if (resources.configuration.screenWidthDp < 600) 4 else 8
+        val perRow = if (resources.configuration.screenWidthDp < 600) 3 else 6
         val bar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((6 * dp).toInt(), 0, (6 * dp).toInt(), (2 * dp).toInt()) }
         var row: LinearLayout? = null
         fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
@@ -75,14 +75,12 @@ class MainActivity : Activity() {
             // Auf ESPHome/Zigbee führt der Knopf zurück zu Home Assistant, sonst Oberfläche ↔ Protokoll
             if (showingWeb && loadedSite != null && loadedSite != haUrl) showWeb(true, haUrl) else showWeb(!showingWeb)
         }
-        btn(tr("Akku", "Battery")) { askBatteryExemption(force = true) }
-        btn("ESP") { askFlashEsp() }
         btn("Zigbee") {
             if (Zigbee.enabled(Paths(this))) showWeb(true, zigbeeUrl)
-            else { showWeb(false); AppLog.i(tr("Zigbee ist noch nicht eingerichtet – zuerst über „ESP“ einen ESP32-C6 flashen", "Zigbee is not set up yet – first flash an ESP32-C6 with the “ESP” button")) }
-        }.setOnLongClickListener { askMqtt(); true }
+            else { showWeb(false); AppLog.i(tr("Zigbee ist noch nicht eingerichtet – zuerst über „Mehr“ → „Zigbee-Funkstick flashen“ einen ESP32-C6 flashen", "Zigbee is not set up yet – first flash an ESP32-C6 with “More” → “Flash Zigbee radio”")) }
+        }
         panelBtn = btn("Panel") { setPanel(true) }
-        btn(tr("Hilfe", "Help")) { OnboardingActivity.start(this) }
+        moreBtn = btn(tr("Mehr", "More")) { showMore() }
         root.addView(bar)
         topViews = listOf(status, bar)
 
@@ -98,7 +96,7 @@ class MainActivity : Activity() {
         content.addView(web, FrameLayout.LayoutParams(-1, -1))
         waitView = TextView(this).apply {
             textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(0x18, 0xbc, 0xf2))
+            setBackgroundColor(Color.rgb(0x75, 0x66, 0xf2))
             setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
             visibility = View.GONE
         }
@@ -288,7 +286,7 @@ class MainActivity : Activity() {
     private fun startAppUpdate() {
         if (android.os.Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
             appUpdatePending = true
-            android.widget.Toast.makeText(this, tr("Bitte „Unbekannte Apps installieren“ für HA-Pocket erlauben – danach geht es von selbst weiter.", "Please allow “Install unknown apps” for HA-Pocket – it continues by itself afterwards."), android.widget.Toast.LENGTH_LONG).show()
+            android.widget.Toast.makeText(this, tr("Bitte „Unbekannte Apps installieren“ für HA-Droid erlauben – danach geht es von selbst weiter.", "Please allow “Install unknown apps” for HA-Droid – it continues by itself afterwards."), android.widget.Toast.LENGTH_LONG).show()
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             } catch (e: Exception) { AppLog.e(tr("Einstellung konnte nicht geöffnet werden", "Could not open the setting"), e) }
@@ -318,7 +316,7 @@ class MainActivity : Activity() {
                     return@runOnUiThread
                 }
                 android.app.AlertDialog.Builder(this)
-                    .setTitle(tr("Neue Version von HA-Pocket", "New version of HA-Pocket"))
+                    .setTitle(tr("Neue Version von HA-Droid", "New version of HA-Droid"))
                     .setMessage(tr("Installiert: ${AppUpdater.installedName(app)}\nNeu: ${AppUpdater.latestName}\n\n" +
                         "Home Assistant und deine Einstellungen bleiben erhalten. Android fragt gleich noch einmal nach.",
                         "Installed: ${AppUpdater.installedName(app)}\nNew: ${AppUpdater.latestName}\n\n" +
@@ -569,6 +567,7 @@ class MainActivity : Activity() {
 
     // --- Ist Home Assistant erreichbar? ----------------------------------------------------------
     private lateinit var panelBtn: Button
+    private lateinit var moreBtn: Button
     private lateinit var waitView: TextView
     @Volatile private var haReady = false
     @Volatile private var checking = false
@@ -819,7 +818,7 @@ class MainActivity : Activity() {
     private fun askScreenAdmin() {
         android.app.AlertDialog.Builder(this)
             .setTitle(tr("Bildschirm aus Home Assistant ausschalten?", "Let Home Assistant turn off the screen?"))
-            .setMessage(tr("Damit Home Assistant den Bildschirm ausschalten darf (z. B. wenn niemand im Raum ist), braucht HA-Pocket die Android-Freigabe „Geräteadministrator“. Sie erlaubt nur das Sperren des Bildschirms, sonst nichts.\n\nEinschalten und Helligkeit gehen auch ohne.", "To let Home Assistant turn off the screen (e.g. when nobody is in the room), HA-Pocket needs the Android “device admin” permission. It only allows locking the screen, nothing else.\n\nTurning on and brightness work without it."))
+            .setMessage(tr("Damit Home Assistant den Bildschirm ausschalten darf (z. B. wenn niemand im Raum ist), braucht HA-Droid die Android-Freigabe „Geräteadministrator“. Sie erlaubt nur das Sperren des Bildschirms, sonst nichts.\n\nEinschalten und Helligkeit gehen auch ohne.", "To let Home Assistant turn off the screen (e.g. when nobody is in the room), HA-Droid needs the Android “device admin” permission. It only allows locking the screen, nothing else.\n\nTurning on and brightness work without it."))
             .setPositiveButton(tr("Freigeben", "Allow")) { _, _ ->
                 try {
                     startActivity(Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
@@ -896,53 +895,19 @@ class MainActivity : Activity() {
         }
     }
 
-    /**
-     * „MQTT im Netzwerk“ (langer Druck auf „Zigbee“): Mosquitto auch für andere Geräte im WLAN öffnen,
-     * dort nur mit Benutzer + Passwort. Für Geräte, die selbst einen MQTT-Server brauchen.
-     */
-    private fun askMqtt() {
-        val paths = Paths(this)
-        if (!Zigbee.enabled(paths)) {
-            android.widget.Toast.makeText(this, tr("Erst Zigbee einrichten (über „ESP“) – der MQTT-Server gehört dazu", "Set up Zigbee first (via “ESP”) – the MQTT server comes with it"),
-                android.widget.Toast.LENGTH_LONG).show()
-            return
+    /** Alles, was man selten braucht. */
+    private fun showMore() {
+        val items = listOf<Pair<String, () -> Unit>>(
+            tr("Zigbee-Funkstick flashen (ESP32-C6)", "Flash Zigbee radio (ESP32-C6)") to { askFlashEsp() },
+            tr("ESPHome öffnen", "Open ESPHome") to { openEspHome() },
+            tr("Hintergrundbetrieb erlauben", "Allow running in the background") to { askBatteryExemption(force = true) },
+            tr("Hilfe", "Help") to { OnboardingActivity.start(this) },
+        )
+        android.widget.PopupMenu(this, moreBtn).apply {
+            items.forEachIndexed { i, (label, _) -> menu.add(0, i, i, label) }
+            setOnMenuItemClickListener { items[it.itemId].second(); true }
+            show()
         }
-        val dp = resources.displayMetrics.density
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((20 * dp).toInt(), (8 * dp).toInt(), (20 * dp).toInt(), 0) }
-        val info = TextView(this)
-        val sw = android.widget.Switch(this).apply { text = tr("MQTT im Netzwerk erlauben", "Allow MQTT on the network"); isChecked = Zigbee.mqttLan(paths) }
-        val name = android.widget.EditText(this).apply { hint = tr("Benutzername", "User name"); setSingleLine() }
-        val pw = android.widget.EditText(this).apply {
-            hint = tr("Passwort (mind. 8 Zeichen)", "Password (at least 8 characters)"); setSingleLine()
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        val buttons = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        fun refresh() {
-            val users = Zigbee.mqttUsers(paths)
-            val ips = Zigbee.lanAddresses()
-            val where = if (ips.isEmpty()) tr("(kein WLAN)", "(no Wi-Fi)") else ips.joinToString { "$it, Port 1883" }
-            info.text = (if (sw.isChecked) tr("Andere Geräte im WLAN erreichen den MQTT-Server unter $where – nur mit Benutzer und Passwort.",
-                    "Other devices on the Wi-Fi reach the MQTT server at $where – only with user name and password.")
-                else tr("Aus: Der MQTT-Server ist nur für dieses Gerät selbst da.", "Off: the MQTT server is only for this device itself.")) +
-                "\n\n" + tr("Benutzer: ", "Users: ") + (if (users.isEmpty()) tr("noch keiner", "none yet") else users.joinToString()) + "\n"
-        }
-        fun act(password: Boolean) {
-            val n = name.text.toString().trim(); val p = pw.text.toString()
-            Thread({
-                val err = Zigbee.mqttUser(paths, n, if (password) p else null)
-                runOnUiThread {
-                    android.widget.Toast.makeText(this, err ?: if (password) tr("Benutzer „$n“ gespeichert", "User “$n” saved") else tr("Benutzer „$n“ gelöscht", "User “$n” deleted"),
-                        android.widget.Toast.LENGTH_LONG).show()
-                    if (err == null) { pw.setText(""); refresh() }
-                }
-            }, "mqtt-user").start()
-        }
-        sw.setOnCheckedChangeListener { _, on -> Thread({ Zigbee.setMqttLan(paths, on); runOnUiThread { refresh() } }, "mqtt-lan-set").start() }
-        buttons.addView(Button(this).apply { text = tr("Speichern", "Save"); isAllCaps = false; setOnClickListener { act(true) } })
-        buttons.addView(Button(this).apply { text = tr("Löschen", "Delete"); isAllCaps = false; setOnClickListener { act(false) } })
-        listOf(sw, info, name, pw, buttons).forEach { box.addView(it) }
-        refresh()
-        android.app.AlertDialog.Builder(this).setTitle(tr("MQTT im Netzwerk", "MQTT on the network")).setView(box).setPositiveButton(tr("Schließen", "Close"), null).show()
     }
 
     /** ESP32-C6 am USB-C mit der Zigbee-Firmware bespielen. */
@@ -950,7 +915,6 @@ class MainActivity : Activity() {
         showWeb(false) // Protokoll zeigen, dort steht der Fortschritt
         if (EspFlasher.busy) { AppLog.i(tr("ESP: Flashen läuft bereits", "ESP: flashing is already in progress")); return }
         val found = EspFlasher.findDevice(this) != null
-        val paths = Paths(this)
         android.app.AlertDialog.Builder(this)
             .setTitle(tr("ESP32-C6 flashen", "Flash ESP32-C6"))
             .setMessage(
@@ -963,15 +927,18 @@ class MainActivity : Activity() {
                 Thread({ EspFlasher(app).run() }, "esp-flash").start()
             }
             .setNegativeButton(tr("Abbrechen", "Cancel"), null)
-            // ESPHome Builder: eingeschaltet wird er auf der HA-Pocket-Seite in Home Assistant (Reiter „ESPHome“)
-            .setNeutralButton("ESPHome") { _, _ ->
-                when {
-                    !EspHome.enabled(paths) -> AppLog.i(tr("ESPHome ist aus – einschalten in Home Assistant: Seite „HA-Pocket“ → Reiter „ESPHome“", "ESPHome is off – turn it on in Home Assistant: page “HA-Pocket” → tab “ESPHome”"))
-                    EspHome.state != "running" -> AppLog.i(tr("ESPHome: noch nicht bereit (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})", "ESPHome: not ready yet (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})"))
-                    else -> showWeb(true, EspHome.URL)
-                }
-            }
             .show()
+    }
+
+    /** ESPHome Builder: eingeschaltet wird er auf der HA-Droid-Seite in Home Assistant (Reiter „Geräte“). */
+    private fun openEspHome() {
+        val paths = Paths(this)
+        when {
+            EspHome.enabled(paths) && EspHome.state == "running" -> { showWeb(true, EspHome.URL); return }
+            !EspHome.enabled(paths) -> AppLog.i(tr("ESPHome ist aus – einschalten in Home Assistant: Seite „HA-Droid“ → Reiter „Geräte“", "ESPHome is off – turn it on in Home Assistant: page “HA-Droid” → tab “Devices”"))
+            else -> AppLog.i(tr("ESPHome: noch nicht bereit (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})", "ESPHome: not ready yet (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})"))
+        }
+        showWeb(false) // Protokoll zeigen, dort steht der Grund
     }
 
     @SuppressLint("BatteryLife")

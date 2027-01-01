@@ -1,4 +1,4 @@
-"""Konstanten für HA-Pocket."""
+"""Konstanten für HA-Droid."""
 
 DOMAIN = "hapocket"
 API_URL = "http://127.0.0.1:8765"

@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 128 128">
-  <!-- HA-Pocket – Logo "M": Tablet schräg an der Wand, Home-Assistant-Blau. Ausgewählt am 27.11.2026. -->
-  <rect x="4" y="4" width="120" height="120" rx="28" fill="#18bcf2"/>
-  <path d="M24 40 L104 32 Q110 31.5 110 38 L110 90 Q110 96.5 104 96 L24 90 Q18 89.5 18 83 L18 47 Q18 40.5 24 40 Z" fill="#0b6f93" opacity=".3" transform="translate(3 4)"/>
-  <path d="M24 40 L104 32 Q110 31.5 110 38 L110 90 Q110 96.5 104 96 L24 90 Q18 89.5 18 83 L18 47 Q18 40.5 24 40 Z" fill="#1f2937"/>
-  <path d="M28 45 L102 38 L102 90 L28 85 Z" fill="#ffffff"/>
-  <path d="M33 49 L63 46.5 L63 63 L33 64.5 Z" fill="#18bcf2"/>
-  <path d="M67 46 L97 43.5 L97 61.5 L67 63 Z" fill="#fbbf24"/>
-  <path d="M33 68.5 L63 67 L63 83 L33 81 Z" fill="#18bcf2"/>
-  <path d="M67 66.5 L97 65 L97 86 L67 84 Z" fill="#18bcf2"/>
+  <!-- HA-Droid logo: a little house that is also a robot. Own drawing, January 2027. -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#7566f2"/>
+  <path d="M64 36 V24" stroke="#ffffff" stroke-width="5"/>
+  <circle cx="64" cy="20" r="6.5" fill="#fbbf24"/>
+  <path d="M64 36 L106 66 L106 96 Q106 106 96 106 L32 106 Q22 106 22 96 L22 66 Z" fill="#ffffff" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M64 36 L106 66 H22 Z" fill="#c9c2ff" stroke="#c9c2ff" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="34" y="71" width="60" height="26" rx="13" fill="#1e1b4b"/>
+  <circle cx="50" cy="84" r="5.5" fill="#5eead4"/><circle cx="78" cy="84" r="5.5" fill="#5eead4"/>
 </svg>

@@ -1,8 +1,8 @@
-// HA-Pocket: eigene Seite in der Seitenleiste von Home Assistant – die Zentrale für das Gerät, auf dem
+// HA-Droid: eigene Seite in der Seitenleiste von Home Assistant – die Zentrale für das Gerät, auf dem
 // Home Assistant läuft. Drei Bereiche: Übersicht (Zustand, Updates), Display (Standby, Infos unter der
 // Uhr, Helligkeit), Zigbee & Bluetooth (Funkstick, MQTT im Netzwerk mit Benutzern).
 // Bewusst ohne Bausteine aus dem HA-Frontend, die erst nachgeladen werden müssten – so läuft die Seite
-// mit jeder HA-Version. Farben kommen aus dem Theme, dazu das HA-Pocket-Blau.
+// mit jeder HA-Version. Farben kommen aus dem Theme, dazu das HA-Droid-Blau.
 
 // KI-Anbieter für den Sprachassistenten (Einrichtung in ai_setup.py); speech = kann auch hören und sprechen
 const AI_PROVIDERS = {
@@ -12,36 +12,40 @@ const AI_PROVIDERS = {
   openrouter: { name: "OpenRouter", key: "openrouter.ai/keys", speech: false },
   mistral: { name: "Mistral", key: "console.mistral.ai/api-keys", speech: false },
 };
-const PIPELINE_NAME = "HA-Pocket";
+const PIPELINE_NAME = "HA-Droid", PIPELINE_OLD = "HA-Pocket";   // Name vor 0.1.119
 
 const TEXT = {
   de: {
-    tabs: { overview: "Übersicht", display: "Display", voice: "Sprache", clock: "Wecker", battery: "Akku", zigbee: "Zigbee & Bluetooth", esphome: "ESPHome", remote: "Fernzugriff", backup: "Backup" },
+    tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", system: "System" },
+    open: "Öffnen", view: "Ansehen", noUpd: "Alles ist aktuell.", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
+    idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Panel-Modus der App (Knopf „Panel“).", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
+    parts: "Hören, Antworten und Sprechen einzeln wählen", partsHint: "In Home Assistant unter Einstellungen → Sprachassistenten den Assistenten „{n}“ antippen.",
+    nStick: "Der Zigbee-Funkstick ist getrennt.", nHeat: "Der Akku ist zu warm.",
     sub: "Home Assistant auf diesem Gerät",
     ok: "Alles in Ordnung", upd: "Update verfügbar", off: "App antwortet nicht", noStick: "Zigbee-Funkstick getrennt",
-    battery: "Akku", charging: "lädt", discharging: "auf Akku", temp: "Akku-Temperatur", free: "Freier Speicher",
-    written: "Heute geschrieben", perDay: "Ø pro Tag", stick: "Zigbee-Funkstick", connected: "Verbunden", disconnected: "Getrennt",
+    battery: "Akku", charging: "lädt", discharging: "auf Akku", free: "Freier Speicher",
+    written: "Heute geschrieben", stick: "Zigbee-Funkstick", connected: "Verbunden", disconnected: "Getrennt",
     screenTile: "Bildschirm", on: "An", offS: "Aus", standbyS: "Standby",
-    updates: "Updates", installed: "installiert", current: "aktuell", install: "Installieren", running: "läuft …",
+    updates: "Updates", installed: "installiert", current: "aktuell", running: "läuft …",
     appNote: "Das App-Update muss am Gerät einmal bestätigt werden.",
     check: "Nach Updates suchen",
-    preview: "Vorschau", previewHint: "So sieht der Standby aus – in echt deutlich dunkler. Antippen weckt den Bildschirm.",
+    previewHint: "So sieht der Standby aus – in echt deutlich dunkler. Antippen weckt den Bildschirm.",
     standby: "Standby",
-    standbyHint: "Automatisch geht es nur im Panel-Modus der App (Knopf „Panel“), „Jetzt in den Standby“ immer, solange HA-Pocket offen ist. Der Bildschirm wird schwarz und ganz dunkel, bleibt aber wach für Berührungen.",
-    auto: "Automatisch in den Standby", after: "… nach Minuten ohne Berührung", style: "Anzeige im Standby",
+    standbyHint: "„Jetzt in den Standby“ geht immer, solange HA-Droid offen ist. Der Bildschirm wird schwarz und ganz dunkel, bleibt aber wach für Berührungen.",
+    after: "… nach Minuten ohne Berührung", style: "Anzeige im Standby",
     black: "Nur schwarz", clock: "Gedimmte Uhr", date: "Datum unter der Uhr", font: "Schriftart der Uhr", fontHint: "Die Schriften dieses Geräts. Auf einem anderen Gerät kann die Vorschau abweichen.", fonts: {"sans-serif-thin": "Dünn (Standard)", "sans-serif": "Normal", "sans-serif-light": "Leicht", "sans-serif-medium": "Kräftig", "sans-serif-black": "Fett", "sans-serif-condensed": "Schmal", "sans-serif-condensed-light": "Schmal, leicht", "serif": "Klassisch (Serifen)", "monospace": "Gleich breit", "serif-monospace": "Schreibmaschine", "casual": "Locker", "cursive": "Handschrift"},
-    dim: "Helligkeit im Standby", dimHint: "1 % ist das Dunkelste. Heller braucht mehr Strom und wärmt das Gerät.", size: "Größe der Uhr", sizeHint: "Datum und Infos wachsen mit. Größer als der Bildschirm wird sie nie.", now: "Jetzt in den Standby", nowFail: "HA-Pocket ist auf dem Gerät gerade nicht offen",
+    dim: "Helligkeit im Standby", dimHint: "1 % ist das Dunkelste. Heller braucht mehr Strom und wärmt das Gerät.", size: "Größe der Uhr", sizeHint: "Datum und Infos wachsen mit. Größer als der Bildschirm wird sie nie.", now: "Jetzt in den Standby", nowFail: "HA-Droid ist auf dem Gerät gerade nicht offen",
     infos: "Infos unter der Uhr",
     infosHint: "Bis zu drei Einträge. Die Beschriftung ist frei wählbar – ohne Beschriftung steht nur der Wert da.",
     entity: "Eintrag suchen (Name oder ID)", label: "Beschriftung", remove: "Entfernen", unknown: "Diesen Eintrag gibt es nicht",
-    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Panel-Modus", brightAuto: "Wie am Gerät", brightDev: "wie am Gerät", keepOn: "Bildschirm bleibt an (ohne Standby)",
+    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Panel-Modus", brightAuto: "Wie am Gerät", brightDev: "wie am Gerät", 
     stickHint: "Der ESP32-C6 ist per Bluetooth mit diesem Gerät verbunden. Die Oberfläche von Zigbee2MQTT öffnest du in der App über den Knopf „Zigbee“.",
     restart: "Zigbee2MQTT neu starten",
     mqtt: "MQTT im Netzwerk",
     mqttHint: "Der eingebaute MQTT-Server ist normalerweise nur für dieses Gerät da. Eingeschaltet erreichen ihn auch andere Geräte im WLAN – nur mit Benutzer und Passwort.",
     mqttAllow: "MQTT im Netzwerk erlauben", mqttAddr: "Adresse für andere Geräte", port: "Port 1883", noWifi: "kein WLAN",
     users: "Benutzer", noUsers: "Noch kein Benutzer angelegt.", user: "Benutzername", pass: "Passwort (mind. 8 Zeichen)", addUser: "Benutzer speichern",
-    mqttNeed: "Der MQTT-Server gehört zu Zigbee. Richte zuerst Zigbee ein (in der App über „ESP“).",
+    mqttNeed: "Der MQTT-Server gehört zu Zigbee. Richte zuerst Zigbee ein (in der App über „Mehr“ → „Zigbee-Funkstick flashen“).",
     saved: "Gespeichert", failed: "Das hat nicht geklappt", sent: "Erledigt",
     wake: "Weckwort",
     wakeHint: "Das Gerät hört auf ein Weckwort – direkt auf dem Gerät, ohne Internet. Es wird nichts aufgezeichnet oder gesendet.",
@@ -50,11 +54,11 @@ const TEXT = {
     sensHint: "Empfindlicher heißt: Das Gerät reagiert leichter, aber auch öfter aus Versehen.",
     wakeDo: "Beim Weckwort", wakeBeep: "Kurzer Ton", wakeScreen: "Bildschirm wecken (beendet auch den Standby)",
     wakeState: "Zustand", wakeLast: "Zuletzt erkannt", never: "noch nie",
-    anim: "Animation", animHint: "Läuft auf dem Bildschirm, sobald das Weckwort erkannt wird – wenn HA-Pocket am Gerät im Vordergrund ist (zum Beispiel im Panel-Modus). Antippen schließt sie.",
+    anim: "Animation", animHint: "Läuft auf dem Bildschirm, sobald das Weckwort erkannt wird – wenn HA-Droid am Gerät im Vordergrund ist (zum Beispiel im Panel-Modus). Antippen schließt sie.",
     animKind: "Was soll laufen?", animNone: "Nichts", animEclipse: "Eclipse", animCustom: "Eigene Datei",
     animFile: "Eigene Datei", animPick: "Datei wählen …", animTypes: "GIF, WebP, PNG, JPG, MP4 oder WebM, höchstens 15 MB. Videos laufen ohne Ton in Schleife.",
     animNoFile: "noch keine hochgeladen", animRemove: "Entfernen", animTest: "Animation jetzt zeigen",
-    animUploading: "Lade hoch …", animUploaded: "Hochgeladen", animHidden: "Am Gerät ist HA-Pocket gerade nicht im Vordergrund – dort einmal öffnen.",
+    animUploading: "Lade hoch …", animUploaded: "Hochgeladen", animHidden: "Am Gerät ist HA-Droid gerade nicht im Vordergrund – dort einmal öffnen.",
     animShown: "Läuft jetzt am Gerät",
     ownWake: "Eigenes Weckwort", ownWakeHint: "Ein microWakeWord-Modell: die .tflite-Datei und die .json dazu zusammen auswählen – fertige gibt es zum Beispiel bei ESPHome, eigene lassen sich trainieren.",
     ownWakePick: "Hochladen …", ownWakeNone: "noch keins hochgeladen", ownWakeUploaded: "Weckwort hochgeladen und ausgewählt",
@@ -62,14 +66,14 @@ const TEXT = {
     lvLang: "Sprache", lvLangHint: "Wie in Home Assistant eingestellt", lvPart: { tinyasr: "Hören: TinyASR", fastconformer: "Hören: FastConformer", piper: "Sprechen: Piper-Stimme", phone: "Sprechen: Stimme des Geräts" },
     lvVoice: "Piper-Stimme", lvVoiceHint: "Jede Stimme hat ihre eigene Lizenz, manche nur für private Nutzung", lvNot: "Gibt es für diese Sprache nicht", lvReady: "Bereit", lvLoad: "Lädt … {p} %", lvLoad0: "Lädt …", lvWait: "Wartet …", lvSize: "Download etwa {n} MB", lvNoSize: "Kein Download",
     lvWarn: { both: "Für deine Sprache gibt es weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert auf diesem Gerät nur mit einem Online-Anbieter.", stt: "Für deine Sprache gibt es keine lokale Spracherkennung. Zum Hören brauchst du einen Online-Anbieter.", tts: "Für deine Sprache gibt es keine lokale Stimme. Zum Sprechen brauchst du einen Online-Anbieter." },
-    ai: "Internet", aiHint: "Wohin deine Frage geht. Anbieter wählen, API-Schlüssel einfügen, Modell aussuchen – HA-Pocket richtet den Rest in Home Assistant ein und nutzt ihn als Assistenten „HA-Pocket“. Der Schlüssel bleibt in deinem Home Assistant.",
+    ai: "Internet", aiHint: "Wohin deine Frage geht. Anbieter wählen, API-Schlüssel einfügen, Modell aussuchen – HA-Droid richtet den Rest in Home Assistant ein und nutzt ihn als Assistenten „HA-Droid“. Der Schlüssel bleibt in deinem Home Assistant.",
     aiProvider: "Anbieter", aiKey: "API-Schlüssel", aiKeyKeep: "eingerichtet – leer lassen, um den vorhandenen zu nutzen",
     aiKeyWhere: "Schlüssel gibt es bei", aiModel: "Modell", aiLoad: "Modelle laden", aiLoading: "Frage Modelle ab …",
-    aiSetup: "Einrichten", aiWorking: "Richte ein … beim ersten Mal kann das ein paar Minuten dauern", aiDone: "Fertig – der Assistent „HA-Pocket“ ist eingestellt",
+    aiSetup: "Einrichten", aiWorking: "Richte ein … beim ersten Mal kann das ein paar Minuten dauern", aiDone: "Fertig – der Assistent „HA-Droid“ ist eingestellt",
     aiRecommended: "empfohlen", aiCurrent: "aktuell",
-    aiNoSpeech: "Dieser Anbieter kann nicht hören und sprechen. Dafür zusätzlich Google Gemini oder OpenAI einrichten (unten auswählen).",
-    aiUses: "Assistent „HA-Pocket“", aiAnswer: "Antwortet", aiStt: "Hört", aiTts: "Spricht", aiNone: "– nichts –",
-    aiNeedStt: "Zum Hören fehlt noch etwas: richte oben „Lokal“ ein oder richte Google Gemini oder OpenAI ein.",
+    aiNoSpeech: "Dieser Anbieter kann nicht hören und sprechen. Dafür zusätzlich Google Gemini oder OpenAI einrichten.",
+    
+    aiNeedStt: "Zum Hören fehlt noch etwas: richte oben „Lokal“ oder Google Gemini oder OpenAI ein.",
     aiNoPipe: "Noch nicht eingerichtet.", aiCount: "{n} Modelle gefunden",
     cAlarms: "Wecker", cAlarmsHint: "Klingelt auf diesem Gerät – auch ohne Internet und wenn Home Assistant gerade neu startet. Ohne Wochentage klingelt ein Wecker einmal und schaltet sich dann aus.",
     cAdd: "Wecker hinzufügen", cNone: "Noch kein Wecker.", cLabel: "Name (optional)", cNext: "Nächster Wecker", cNoNext: "keiner geplant",
@@ -85,40 +89,40 @@ const TEXT = {
     vmHintLocal: "Hören, Verstehen und Sprechen laufen auf diesem Gerät. Nichts verlässt dein Zuhause.", vmHintNet: "Ein Online-Anbieter hört zu und antwortet. Er versteht freie Fragen, braucht aber Internet und einen Schlüssel.",
     vmStep: { speech: "Hören und Sprechen", mic: "Mikrofon", wake: "Weckwort" }, vmOk: "Bereit", vmTodo: "Noch nicht eingerichtet", vmMic: "Erlaubt", vmNoMic: "Noch nicht erlaubt – Android fragt am Gerät", vmSay: "Sag „{w}“", vmOff: "Aus",
     vmSetup: "Jetzt einrichten", vmSetupMb: "Jetzt einrichten ({n} MB laden)", vmTry: "Ausprobieren", vmBusy: "Wird eingerichtet …", vmDone: "Fertig – probier es aus", vmUse: "in Benutzung", vmIdle: "nicht in Benutzung", vmNeedNet: "Trag unten bei „Internet“ einen Anbieter ein.",
-    vmFine: "Einzeln zuordnen", vmFineHint: "Für Fortgeschrittene: Hören, Antworten und Sprechen getrennt wählen, zum Beispiel lokal hören und online antworten.",
+    
     ww: "Mehr Weckwörter", wwHint: "Aus offenen Sammlungen auf GitHub, auch im Format von Dicio (openWakeWord). Fast alle sind auf Englisch trainiert.", wwAll: "Alle Sammlungen", wwSearch: "Suchen, z. B. computer", wwMore: "{n} Weckwörter – tippe, um zu suchen", wwNone: "Nichts gefunden", wwAdd: "Nehmen", wwLoad: "Wird geladen …", wwNoLic: "Lizenz nicht angegeben",
     wwRepo: "Eigene Quelle", wwRepoHint: "GitHub-Repo mit .tflite-Weckwörtern", wwRepoAdd: "Hinzufügen", wwRepoOk: "{n} Weckwörter gefunden",
     ble: "Bluetooth-Sensoren", bleHint: "Das Handy hört Bluetooth-Sensoren in seiner Nähe zu (Thermometer, Tür- und Bewegungsmelder) und reicht sie an Home Assistant weiter. Neue Geräte erscheinen unter Einstellungen → Geräte & Dienste. Geräte, die eine feste Verbindung brauchen, gehen nicht.",
     bleOn: "Sensoren empfangen", bleState: "Zustand", bleRun: "{n} Geräte in den letzten 5 Minuten", bleWait: "startet …", bleOff: "aus",
-    bleErr: { no_bluetooth: "Dieses Gerät hat kein Bluetooth LE.", no_permission: "Android muss die Suche erst erlauben (zählt als Standort). HA-Pocket am Gerät öffnen und „Immer zulassen“ wählen.", bluetooth_off: "Bluetooth ist am Gerät ausgeschaltet.", location_off: "Der Standort ist am Gerät ausgeschaltet. Android liefert sonst keine Bluetooth-Sensoren.", other: "Die Suche startet nicht: {e}", background: "Für den Betrieb im Hintergrund in den Android-Einstellungen unter HA-Pocket → Berechtigungen → Standort „Immer zulassen“ wählen." },
+    bleErr: { no_bluetooth: "Dieses Gerät hat kein Bluetooth LE.", no_permission: "Android muss die Suche erst erlauben (zählt als Standort). HA-Droid am Gerät öffnen und „Immer zulassen“ wählen.", bluetooth_off: "Bluetooth ist am Gerät ausgeschaltet.", location_off: "Der Standort ist am Gerät ausgeschaltet. Android liefert sonst keine Bluetooth-Sensoren.", other: "Die Suche startet nicht: {e}", background: "Für den Betrieb im Hintergrund in den Android-Einstellungen unter HA-Droid → Berechtigungen → Standort „Immer zulassen“ wählen." },
     mot: "Bewegungsmelder (Kamera)", motHint: "Die Frontkamera erkennt, ob sich etwas bewegt – direkt auf dem Gerät. Es werden keine Bilder gespeichert oder gesendet, Home Assistant bekommt nur „Bewegung ja/nein“.",
     motOn: "Bewegungsmelder an", motSens: "Empfindlichkeit", motLevels: ["sehr wenig", "wenig", "normal", "viel", "sehr viel"],
     motWake: "Bei Bewegung aus dem Standby aufwachen", motState: "Zustand", motNow: "Bewegung", motQuiet: "keine Bewegung", motOff: "aus",
-    motPerm: "Die App braucht die Kamera-Erlaubnis: einmal HA-Pocket am Gerät öffnen und „Erlauben“ tippen.",
+    motPerm: "Die App braucht die Kamera-Erlaubnis: einmal HA-Droid am Gerät öffnen und „Erlauben“ tippen.",
     motNoCam: "Dieses Gerät hat keine Kamera.", motErr: "Kamera nicht verfügbar ({e}) – neuer Versuch in einer Minute.",
     ws: { off: "Aus", listening: "Hört zu", nomic: "Mikrofon nicht erlaubt", error: "Fehler", starting: "Startet …" },
-    wakeMic: "Das Mikrofon ist noch nicht erlaubt. Öffne HA-Pocket einmal am Gerät – Android fragt dann nach der Erlaubnis.",
+    wakeMic: "Das Mikrofon ist noch nicht erlaubt. Öffne HA-Droid einmal am Gerät – Android fragt dann nach der Erlaubnis.",
     voice: "Sprachassistent", voiceHint: "Nach dem Weckwort hört das Gerät deine Frage, gibt sie an den gewählten Assistenten von Home Assistant und spricht die Antwort. Erst ab dem Weckwort verlässt Ton das Gerät – wohin, bestimmt der Assistent (Einstellungen → Sprachassistenten).",
     voiceOn: "Nach dem Weckwort zuhören und antworten", voicePipe: "Assistent", voicePreferred: "Bevorzugter Assistent",
     voiceEnd: "Ende der Frage erkennen", voiceEndHint: "Wie lange nach dem letzten Wort gewartet wird.",
     vad: { default: "Normal", aggressive: "Schnell", relaxed: "Geduldig" },
     voiceState: "Sprachassistent", vs: { off: "Aus", wait: "Verbindet …", idle: "Bereit", listening: "Hört zu", thinking: "Denkt nach", speaking: "Spricht", old: "Braucht eine neuere App" },
-    voiceListen: "Jetzt zuhören", voiceListenHint: "Startet eine Frage ohne Weckwort – zum Ausprobieren.", voiceListening: "Das Gerät hört jetzt zu",
+    voiceListening: "Das Gerät hört jetzt zu",
     voiceNeedsWake: "Dafür muss „Auf das Weckwort hören“ eingeschaltet sein – nur dann ist das Mikrofon offen.",
     voiceTap: "Unter der Animation steht, was verstanden wurde und was geantwortet wird. Antippen bricht ab; mit dem Weckwort lässt sich eine Antwort auch per Stimme unterbrechen.",
     voiceVol: "Lautstärke", voiceVolHint: "Für Töne und Antworten. Danach gilt wieder die Lautstärke des Geräts.", voiceVolDevice: "Wie am Gerät",
     heat: "Hitzeschutz",
-    heatHint: "HA-Pocket misst alle 10 Sekunden die Akkutemperatur und greift in Stufen ein. Ist der Akku wieder auf 40 °C, läuft alles von selbst weiter.",
+    heatHint: "HA-Droid misst alle 10 Sekunden die Akkutemperatur und greift in Stufen ein. Ist der Akku wieder auf 40 °C, läuft alles von selbst weiter.",
     heatSteps: ["42 °C: Hinweis", "45 °C: Laden stoppen (braucht den Akkuschutz mit Steckdose oben)", "48 °C für 1 min: Weckwort, Kamera und ESPHome pausieren", "50 °C für 20 s: Alarm, danach pausiert auch Home Assistant"],
     heatOn: "Hitzeschutz einschalten", heatNow: "Temperatur jetzt",
     heatState: { ok: "Alles in Ordnung", warm: "Der Akku ist warm", hot: "Heiß – das Laden ist gestoppt", rest: "Sehr heiß – Teile pausieren", alarm: "Zu heiß – Alarm!" },
-    heatNoPlug: "Ohne Steckdose kann HA-Pocket das Laden nicht stoppen, nur warnen.",
+    heatNoPlug: "Ohne Steckdose kann HA-Droid das Laden nicht stoppen, nur warnen.",
     ha: "Alarm bei 50 °C", haHint: "Dieses Gerät klingelt laut, ebenso alle Handys mit der App „Home Assistant“, auch wenn sie lautlos sind. Dazu kannst du Sirenen, Lautsprecher und blinkende Lichter wählen.",
     haPhones: "Handys mit der App", haNoPhone: "Noch kein Handy verbunden: App „Home Assistant“ installieren, anmelden und Benachrichtigungen erlauben.",
     haNone: "Keine Sirenen, Lautsprecher oder Lichter gefunden.", haTest: "Probealarm (10 s)", haTestHint: "Laut! Löst alles aus, was oben gewählt ist.", haStop: "Alarm stoppen", haTested: "Probealarm läuft",
     haNote: "Der Alarm ersetzt keinen Rauchmelder: Brennt das Gerät schon, kann es niemanden mehr warnen.",
     guard: "Akkuschutz",
-    guardHint: "Ein Gerät, das dauerhaft am Ladegerät hängt, steht ständig bei 100 % – das lässt den Akku schnell altern und kann ihn aufblähen. Mit einer schaltbaren Steckdose oder einem USB-Relais am Ladegerät lädt HA-Pocket nur noch zwischen zwei Grenzen.",
+    guardHint: "Ein Gerät, das dauerhaft am Ladegerät hängt, steht ständig bei 100 % – das lässt den Akku schnell altern und kann ihn aufblähen. Mit einer schaltbaren Steckdose oder einem USB-Relais am Ladegerät lädt HA-Droid nur noch zwischen zwei Grenzen.",
     guardOn: "Akkuschutz einschalten", guardEntity: "Steckdose am Ladegerät", guardSearch: "Schalter suchen (Name oder ID)",
     guardLow: "Laden ab", guardHigh: "Laden bis", guardSave: "Speichern",
     guardNow: "Akku jetzt", guardSwitch: "Steckdose",
@@ -128,28 +132,27 @@ const TEXT = {
                on_not_charging: "Die Steckdose ist an, aber das Gerät lädt nicht. Ist es die richtige Steckdose?",
                off_still_charging: "Die Steckdose ist aus, aber das Gerät lädt weiter. Hängt das Ladegerät woanders?" },
     guardNote: "Sicherheit: Ist der Akkustand unbekannt oder die App nicht erreichbar, wird die Steckdose eingeschaltet. Manche Geräte haben zusätzlich einen eigenen Ladeschutz (z. B. Laden nur bis 60 %) – dann liegt die obere Grenze am besten darunter.",
-    missing: "Die HA-Pocket-App antwortet nicht. Läuft Home Assistant in HA-Pocket?",
+    missing: "Die HA-Droid-App antwortet nicht. Läuft Home Assistant in HA-Droid?",
     esp: "ESPHome Builder",
-    espHint: "Eigene Geräte mit ESP32 bauen – direkt auf diesem Gerät, ohne PC. Beim ersten Einschalten lädt HA-Pocket ESPHome herunter (etwa 260 MB), beim ersten Bauen holt ESPHome noch seine Werkzeuge (einige hundert MB). Bauen dauert auf einem Handy ein paar Minuten und braucht viel Arbeitsspeicher – ausschalten, wenn du ihn nicht brauchst.",
+    espHint: "Eigene Geräte mit ESP32 bauen – direkt auf diesem Gerät, ohne PC. Beim ersten Einschalten lädt HA-Droid ESPHome herunter (etwa 260 MB), beim ersten Bauen holt ESPHome noch seine Werkzeuge (einige hundert MB). Bauen dauert auf einem Handy ein paar Minuten und braucht viel Arbeitsspeicher – ausschalten, wenn du ihn nicht brauchst.",
     espOn: "ESPHome Builder einschalten", espState: "Zustand",
     espStates: { off: "Aus", installing: "Wird eingerichtet", starting: "Startet …", running: "Läuft", error: "Problem" },
     espOpen: "ESPHome öffnen",
-    espOpenHint: "Die Oberfläche von ESPHome lässt sich nur am Gerät selbst öffnen (in der HA-Pocket-App: Knopf „ESP“ → „ESPHome“).",
+    espOpenHint: "Die Oberfläche von ESPHome lässt sich nur am Gerät selbst öffnen (in der HA-Droid-App: Knopf „Mehr“ → „ESPHome öffnen“).",
     espRam: (mb) => `Das Gerät hat ${mb} MB Arbeitsspeicher – Bauen kann knapp werden.`,
     espBuilds: "Per USB flashen",
     espFlashHint: "Das erste Mal kommt die Firmware per Kabel auf den ESP, danach geht es in ESPHome drahtlos („Install“ → „Wirelessly“). In ESPHome zuerst „Install“ → „Manual download“ wählen, dann hier den ESP32-C6 per USB-C anstecken und „Flashen“ drücken. Geht bisher nur mit dem ESP32-C6.",
     espNoBuilds: "Noch keine fertige Firmware. In ESPHome ein Gerät anlegen und bauen.",
     espFlash: "Flashen", espFlashAsk: (n) => `„${n}“ auf den angesteckten ESP32-C6 schreiben? Was bisher darauf war, wird überschrieben.`,
-    espFlashing: "Flashen läuft – den Fortschritt zeigt das Protokoll in der HA-Pocket-App.",
+    espFlashing: "Flashen läuft – den Fortschritt zeigt das Protokoll in der HA-Droid-App.",
     wear: "Speicher schonen", wearHint: "Weniger Schreiben verlängert die Lebensdauer des Gerätespeichers – wichtig für Geräte, die jahrelang durchlaufen.",
     wearCommit: "Datenbank schreiben alle", wearCommitHint: "Home Assistant schreibt normal alle 5 Sekunden. Länger heißt weniger Schreiben; bei einem Absturz fehlen dann höchstens die letzten Sekunden im Verlauf.",
     wearStd: "(Standard)", wearQuiet: "Harmlose Meldungen ausblenden", wearQuietHint: "Meldungen, die ohne Root unter Android immer kommen und nichts bedeuten.",
     wearHidden: (n) => `${n} ausgeblendet seit dem Start`,
     wearStates: { warte: "wird gleich übernommen", aktiv: "aktiv", yaml: "in configuration.yaml festgelegt – bleibt so", nicht_moeglich: "bei dieser Home-Assistant-Version nicht möglich" },
-    bak: "Backup", bakHint: "Sichert Einstellungen, Automationen und Verlauf. HA-Pocket macht vor jedem Home-Assistant-Update automatisch eins.",
+    bak: "Backup", bakHint: "Sichert Einstellungen, Automationen und Verlauf. HA-Droid macht vor jedem Home-Assistant-Update automatisch eins.",
     bakNow: "Backup jetzt", bakRunning: "Backup läuft …", bakDone: "Backup fertig", bakLast: "Letztes Backup", bakNever: "noch keins",
-    bakWhere: "Speicherorte", bakLocal: "nur auf diesem Gerät", bakAuto: "Automatisch",
-    bakSched: { never: "aus", daily: "täglich", mon: "wöchentlich", tue: "wöchentlich", wed: "wöchentlich", thu: "wöchentlich", fri: "wöchentlich", sat: "wöchentlich", sun: "wöchentlich", custom_days: "an festen Tagen" },
+    
     bakWarn: "Kein Speicherort außerhalb des Geräts. Geht das Gerät verloren oder kaputt, sind alle Einstellungen weg.",
     bakOk: "Backups gehen auch außer Haus – gut so.",
     bakCloud: "Cloud-Speicher", bakCloudHint: "Am einfachsten: OneDrive. Anmelden, erlauben, fertig – Home Assistant bringt alles mit. Danach unter „Backup-Einstellungen“ OneDrive bei den automatischen Backups anhaken.",
@@ -174,32 +177,36 @@ const TEXT = {
     remSafe: "Aus dem Tailnet erreichbar ist nur Home Assistant (mit Anmeldung). MQTT, Zigbee2MQTT und ESPHome bleiben gesperrt.",
   },
   en: {
-    tabs: { overview: "Overview", display: "Display", voice: "Voice", clock: "Alarm & timer", battery: "Battery", zigbee: "Zigbee & Bluetooth", esphome: "ESPHome", remote: "Remote access", backup: "Backup" },
+    tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Devices", system: "System" },
+    open: "Open", view: "View", noUpd: "Everything is up to date.", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
+    idle: "When nobody touches it", idleHint: "Applies in the app's panel mode (button “Panel”).", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
+    parts: "Choose listening, answering and speaking separately", partsHint: "In Home Assistant under Settings → Voice assistants, tap the “{n}” assistant.",
+    nStick: "The Zigbee radio is disconnected.", nHeat: "The battery is too hot.",
     sub: "Home Assistant on this device",
     ok: "All good", upd: "Update available", off: "App does not answer", noStick: "Zigbee radio disconnected",
-    battery: "Battery", charging: "charging", discharging: "on battery", temp: "Battery temperature", free: "Free storage",
-    written: "Written today", perDay: "avg per day", stick: "Zigbee radio", connected: "Connected", disconnected: "Disconnected",
+    battery: "Battery", charging: "charging", discharging: "on battery", free: "Free storage",
+    written: "Written today", stick: "Zigbee radio", connected: "Connected", disconnected: "Disconnected",
     screenTile: "Screen", on: "On", offS: "Off", standbyS: "Standby",
-    updates: "Updates", installed: "installed", current: "up to date", install: "Install", running: "running …",
+    updates: "Updates", installed: "installed", current: "up to date", running: "running …",
     appNote: "The app update has to be confirmed once on the device.",
     check: "Check for updates",
-    preview: "Preview", previewHint: "This is what standby looks like – much darker in reality. A tap wakes the screen.",
+    previewHint: "This is what standby looks like – much darker in reality. A tap wakes the screen.",
     standby: "Standby",
-    standbyHint: "Automatic standby works in the app's panel mode (button “Panel”). “Standby now” works whenever HA-Pocket is open. The screen turns black and very dim but stays awake for touch.",
-    auto: "Go to standby automatically", after: "… after minutes without touch", style: "Standby display",
+    standbyHint: "“Standby now” works whenever HA-Droid is open. The screen turns black and very dim but stays awake for touch.",
+    after: "… after minutes without touch", style: "Standby display",
     black: "Black only", clock: "Dimmed clock", date: "Date below the clock", font: "Clock font", fontHint: "The fonts of this phone. On another device the preview can look different.", fonts: {"sans-serif-thin": "Thin (default)", "sans-serif": "Normal", "sans-serif-light": "Light", "sans-serif-medium": "Medium", "sans-serif-black": "Heavy", "sans-serif-condensed": "Narrow", "sans-serif-condensed-light": "Narrow, light", "serif": "Classic (serif)", "monospace": "Monospace", "serif-monospace": "Typewriter", "casual": "Casual", "cursive": "Handwriting"},
-    dim: "Brightness in standby mode", dimHint: "1 % is the darkest. Brighter uses more power and warms the device.", size: "Clock size", sizeHint: "Date and info lines scale with it. It never gets wider than the screen.", now: "Standby now", nowFail: "HA-Pocket is not open on the device right now",
+    dim: "Brightness in standby mode", dimHint: "1 % is the darkest. Brighter uses more power and warms the device.", size: "Clock size", sizeHint: "Date and info lines scale with it. It never gets wider than the screen.", now: "Standby now", nowFail: "HA-Droid is not open on the device right now",
     infos: "Info below the clock",
     infosHint: "Up to three entities. The label is yours to choose – without a label only the value is shown.",
     entity: "Search entity (name or ID)", label: "Label", remove: "Remove", unknown: "This entity does not exist",
-    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in panel mode", brightAuto: "Same as device", brightDev: "same as device", keepOn: "Keep screen on (no standby)",
+    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in panel mode", brightAuto: "Same as device", brightDev: "same as device", 
     stickHint: "The ESP32-C6 is linked to this device over Bluetooth. Open the Zigbee2MQTT interface in the app with the “Zigbee” button.",
     restart: "Restart Zigbee2MQTT",
     mqtt: "MQTT on the network",
     mqttHint: "The built-in MQTT server normally serves only this device. Switched on, other devices on your Wi-Fi can reach it too – only with user and password.",
     mqttAllow: "Allow MQTT on the network", mqttAddr: "Address for other devices", port: "port 1883", noWifi: "no Wi-Fi",
     users: "Users", noUsers: "No user yet.", user: "User name", pass: "Password (8 characters min.)", addUser: "Save user",
-    mqttNeed: "The MQTT server belongs to Zigbee. Set up Zigbee first (in the app via “ESP”).",
+    mqttNeed: "The MQTT server belongs to Zigbee. Set up Zigbee first (in the app via “More” → “Flash Zigbee radio”).",
     saved: "Saved", failed: "That did not work", sent: "Done",
     wake: "Wake word",
     wakeHint: "The device listens for a wake word – on the device itself, without internet. Nothing is recorded or sent.",
@@ -208,11 +215,11 @@ const TEXT = {
     sensHint: "More sensitive means the device reacts more easily, but also more often by mistake.",
     wakeDo: "On wake word", wakeBeep: "Short tone", wakeScreen: "Wake the screen (also ends standby)",
     wakeState: "State", wakeLast: "Last heard", never: "never",
-    anim: "Animation", animHint: "Plays on the screen as soon as the wake word is heard – when HA-Pocket is in the foreground on the device (in panel mode, for example). A tap closes it.",
+    anim: "Animation", animHint: "Plays on the screen as soon as the wake word is heard – when HA-Droid is in the foreground on the device (in panel mode, for example). A tap closes it.",
     animKind: "What should play?", animNone: "Nothing", animEclipse: "Eclipse", animCustom: "Own file",
     animFile: "Own file", animPick: "Choose file …", animTypes: "GIF, WebP, PNG, JPG, MP4 or WebM, 15 MB at most. Videos loop without sound.",
     animNoFile: "none uploaded yet", animRemove: "Remove", animTest: "Show animation now",
-    animUploading: "Uploading …", animUploaded: "Uploaded", animHidden: "HA-Pocket is not in the foreground on the device right now – open it there once.",
+    animUploading: "Uploading …", animUploaded: "Uploaded", animHidden: "HA-Droid is not in the foreground on the device right now – open it there once.",
     animShown: "Playing on the device now",
     ownWake: "Own wake word", ownWakeHint: "A microWakeWord model: select the .tflite file and its .json together – ready-made ones come from ESPHome, for example, or train your own.",
     ownWakePick: "Upload …", ownWakeNone: "none uploaded yet", ownWakeUploaded: "Wake word uploaded and selected",
@@ -220,13 +227,13 @@ const TEXT = {
     lvLang: "Language", lvLangHint: "As set in Home Assistant", lvPart: { tinyasr: "Listening: TinyASR", fastconformer: "Listening: FastConformer", piper: "Speaking: Piper voice", phone: "Speaking: device voice" },
     lvVoice: "Piper voice", lvVoiceHint: "Each voice has its own licence, some for private use only", lvNot: "Not available for this language", lvReady: "Ready", lvLoad: "Downloading … {p} %", lvLoad0: "Downloading …", lvWait: "Waiting …", lvSize: "Download about {n} MB", lvNoSize: "No download",
     lvWarn: { both: "There is neither local speech recognition nor a local voice for your language. On this device the voice assistant only works with an online provider.", stt: "There is no local speech recognition for your language. Listening needs an online provider.", tts: "There is no local voice for your language. Speaking needs an online provider." },
-    ai: "Internet", aiHint: "Where your question goes. Pick a provider, paste your API key, choose a model – HA-Pocket sets up the rest in Home Assistant and uses it as the “HA-Pocket” assistant. The key stays in your Home Assistant.",
+    ai: "Internet", aiHint: "Where your question goes. Pick a provider, paste your API key, choose a model – HA-Droid sets up the rest in Home Assistant and uses it as the “HA-Droid” assistant. The key stays in your Home Assistant.",
     aiProvider: "Provider", aiKey: "API key", aiKeyKeep: "set up – leave empty to keep the existing one",
     aiKeyWhere: "Get a key at", aiModel: "Model", aiLoad: "Load models", aiLoading: "Fetching models …",
-    aiSetup: "Set up", aiWorking: "Setting up … the first time this can take a few minutes", aiDone: "Done – the “HA-Pocket” assistant is set",
+    aiSetup: "Set up", aiWorking: "Setting up … the first time this can take a few minutes", aiDone: "Done – the “HA-Droid” assistant is set",
     aiRecommended: "recommended", aiCurrent: "current",
-    aiNoSpeech: "This provider cannot listen or speak. For that, also set up Google Gemini or OpenAI (choose below).",
-    aiUses: "“HA-Pocket” assistant", aiAnswer: "Answers", aiStt: "Listens", aiTts: "Speaks", aiNone: "– none –",
+    aiNoSpeech: "This provider cannot listen or speak. For that, also set up Google Gemini or OpenAI.",
+    
     aiNeedStt: "Listening still needs a provider: set up “Local” above or set up Google Gemini or OpenAI.",
     aiNoPipe: "Not set up yet.", aiCount: "{n} models found",
     cAlarms: "Alarms", cAlarmsHint: "Rings on this device – even without internet and while Home Assistant restarts. An alarm without weekdays rings once and then switches itself off.",
@@ -243,40 +250,40 @@ const TEXT = {
     vmHintLocal: "Listening, understanding and speaking run on this device. Nothing leaves your home.", vmHintNet: "An online provider listens and answers. It understands free questions, but needs internet and a key.",
     vmStep: { speech: "Listening and speaking", mic: "Microphone", wake: "Wake word" }, vmOk: "Ready", vmTodo: "Not set up yet", vmMic: "Allowed", vmNoMic: "Not allowed yet – Android asks on the device", vmSay: "Say “{w}”", vmOff: "Off",
     vmSetup: "Set up now", vmSetupMb: "Set up now (downloads {n} MB)", vmTry: "Try it", vmBusy: "Setting up …", vmDone: "Done – try it out", vmUse: "in use", vmIdle: "not in use", vmNeedNet: "Enter a provider under “Internet” below.",
-    vmFine: "Choose each part yourself", vmFineHint: "Advanced: pick listening, answering and speaking separately, for example listen locally and answer online.",
+    
     ww: "More wake words", wwHint: "From open collections on GitHub, including the format Dicio uses (openWakeWord). Almost all were trained in English.", wwAll: "All collections", wwSearch: "Search, e.g. computer", wwMore: "{n} wake words – type to search", wwNone: "Nothing found", wwAdd: "Use", wwLoad: "Downloading …", wwNoLic: "licence not stated",
     wwRepo: "Your own source", wwRepoHint: "GitHub repository with .tflite wake words", wwRepoAdd: "Add", wwRepoOk: "Found {n} wake words",
     ble: "Bluetooth sensors", bleHint: "The phone listens to Bluetooth sensors near it (thermometers, door and motion sensors) and passes them on to Home Assistant. New devices appear under Settings → Devices & services. Devices that need a permanent connection do not work.",
     bleOn: "Receive sensors", bleState: "State", bleRun: "{n} devices in the last 5 minutes", bleWait: "starting …", bleOff: "off",
-    bleErr: { no_bluetooth: "This device has no Bluetooth LE.", no_permission: "Android has to allow scanning first (it counts as location). Open HA-Pocket on the device and choose “Allow all the time”.", bluetooth_off: "Bluetooth is turned off on the device.", location_off: "Location is turned off on the device. Without it Android delivers no Bluetooth sensors.", other: "Scanning does not start: {e}", background: "To work in the background, choose “Allow all the time” in the Android settings under HA-Pocket → Permissions → Location." },
+    bleErr: { no_bluetooth: "This device has no Bluetooth LE.", no_permission: "Android has to allow scanning first (it counts as location). Open HA-Droid on the device and choose “Allow all the time”.", bluetooth_off: "Bluetooth is turned off on the device.", location_off: "Location is turned off on the device. Without it Android delivers no Bluetooth sensors.", other: "Scanning does not start: {e}", background: "To work in the background, choose “Allow all the time” in the Android settings under HA-Droid → Permissions → Location." },
     mot: "Motion sensor (camera)", motHint: "The front camera detects movement – right on the device. No pictures are stored or sent; Home Assistant only gets “motion yes/no”.",
     motOn: "Motion sensor on", motSens: "Sensitivity", motLevels: ["very low", "low", "normal", "high", "very high"],
     motWake: "Wake from standby on motion", motState: "State", motNow: "Motion", motQuiet: "no motion", motOff: "off",
-    motPerm: "The app needs camera permission: open HA-Pocket on the device once and tap “Allow”.",
+    motPerm: "The app needs camera permission: open HA-Droid on the device once and tap “Allow”.",
     motNoCam: "This device has no camera.", motErr: "Camera not available ({e}) – trying again in a minute.",
     ws: { off: "Off", listening: "Listening", nomic: "Microphone not allowed", error: "Error", starting: "Starting …" },
-    wakeMic: "The microphone is not allowed yet. Open HA-Pocket once on the device – Android will then ask for permission.",
+    wakeMic: "The microphone is not allowed yet. Open HA-Droid once on the device – Android will then ask for permission.",
     voice: "Voice assistant", voiceHint: "After the wake word the device listens to your question, hands it to the chosen Home Assistant assistant and speaks the answer. Audio only leaves the device after the wake word – where it goes is up to the assistant (Settings → Voice assistants).",
     voiceOn: "Listen and answer after the wake word", voicePipe: "Assistant", voicePreferred: "Preferred assistant",
     voiceEnd: "Finished speaking detection", voiceEndHint: "How long to wait after the last word.",
     vad: { default: "Default", aggressive: "Quick", relaxed: "Patient" },
     voiceState: "Voice assistant", vs: { off: "Off", wait: "Connecting …", idle: "Ready", listening: "Listening", thinking: "Thinking", speaking: "Speaking", old: "Needs a newer app" },
-    voiceListen: "Listen now", voiceListenHint: "Starts a question without the wake word – for trying it out.", voiceListening: "The device is listening now",
+    voiceListening: "The device is listening now",
     voiceNeedsWake: "This needs “Listen for the wake word” switched on – only then is the microphone open.",
     voiceTap: "Below the animation you see what was understood and what is being answered. A tap cancels; saying the wake word interrupts an answer too.",
     voiceVol: "Volume", voiceVolHint: "For tones and answers. Afterwards the device volume applies again.", voiceVolDevice: "As on the device",
     heat: "Heat protection",
-    heatHint: "HA-Pocket measures the battery temperature every 10 seconds and steps in gradually. Once the battery is back at 40 °C, everything carries on by itself.",
+    heatHint: "HA-Droid measures the battery temperature every 10 seconds and steps in gradually. Once the battery is back at 40 °C, everything carries on by itself.",
     heatSteps: ["42 °C: notification", "45 °C: stop charging (needs battery protection with a plug above)", "48 °C for 1 min: pause wake word, camera and ESPHome", "50 °C for 20 s: alarm, then Home Assistant pauses too"],
     heatOn: "Enable heat protection", heatNow: "Temperature now",
     heatState: { ok: "All good", warm: "The battery is warm", hot: "Hot – charging is stopped", rest: "Very hot – partly paused", alarm: "Too hot – alarm!" },
-    heatNoPlug: "Without a plug, HA-Pocket cannot stop charging, only warn you.",
+    heatNoPlug: "Without a plug, HA-Droid cannot stop charging, only warn you.",
     ha: "Alarm at 50 °C", haHint: "This device rings loudly, and so do all phones with the Home Assistant app, even if they are muted. You can also choose sirens, speakers and flashing lights.",
     haPhones: "Phones with the app", haNoPhone: "No phone connected yet: install the Home Assistant app, sign in and allow notifications.",
     haNone: "No sirens, speakers or lights found.", haTest: "Test alarm (10 s)", haTestHint: "Loud! Sets off everything chosen above.", haStop: "Stop alarm", haTested: "Test alarm is running",
     haNote: "The alarm does not replace a smoke detector: if the device is already burning, it cannot warn anyone.",
     guard: "Battery protection",
-    guardHint: "A device that is always on the charger sits at 100 % all the time – that ages the battery quickly and can make it swell. With a switchable plug or USB relay on the charger, HA-Pocket only charges between two limits.",
+    guardHint: "A device that is always on the charger sits at 100 % all the time – that ages the battery quickly and can make it swell. With a switchable plug or USB relay on the charger, HA-Droid only charges between two limits.",
     guardOn: "Enable battery protection", guardEntity: "Plug on the charger", guardSearch: "Search switch (name or ID)",
     guardLow: "Charge from", guardHigh: "Charge up to", guardSave: "Save",
     guardNow: "Battery now", guardSwitch: "Plug",
@@ -286,28 +293,27 @@ const TEXT = {
                on_not_charging: "The plug is on but the device is not charging. Is it the right plug?",
                off_still_charging: "The plug is off but the device keeps charging. Is the charger plugged in elsewhere?" },
     guardNote: "Safety: if the battery level is unknown or the app cannot be reached, the plug is switched on. Some devices also have their own charge protection (e.g. charging only up to 60 %) – then set the upper limit below that.",
-    missing: "The HA-Pocket app does not answer. Is Home Assistant running inside HA-Pocket?",
+    missing: "The HA-Droid app does not answer. Is Home Assistant running inside HA-Droid?",
     esp: "ESPHome Builder",
-    espHint: "Build your own ESP32 devices – right on this device, no PC needed. The first time you switch it on, HA-Pocket downloads ESPHome (about 260 MB); the first build fetches ESPHome's tools (a few hundred MB). Building takes a few minutes on a phone and needs a lot of memory – switch it off when you don't need it.",
+    espHint: "Build your own ESP32 devices – right on this device, no PC needed. The first time you switch it on, HA-Droid downloads ESPHome (about 260 MB); the first build fetches ESPHome's tools (a few hundred MB). Building takes a few minutes on a phone and needs a lot of memory – switch it off when you don't need it.",
     espOn: "Switch on ESPHome Builder", espState: "State",
     espStates: { off: "Off", installing: "Setting up", starting: "Starting …", running: "Running", error: "Problem" },
     espOpen: "Open ESPHome",
-    espOpenHint: "The ESPHome interface can only be opened on the device itself (in the HA-Pocket app: button “ESP” → “ESPHome”).",
+    espOpenHint: "The ESPHome interface can only be opened on the device itself (in the HA-Droid app: button “More” → “Open ESPHome”).",
     espRam: (mb) => `This device has ${mb} MB of memory – building may be tight.`,
     espBuilds: "Flash via USB",
     espFlashHint: "The first time, the firmware goes onto the ESP by cable; after that ESPHome updates it wirelessly (“Install” → “Wirelessly”). In ESPHome choose “Install” → “Manual download” first, then plug the ESP32-C6 into this device via USB-C and press “Flash”. Only the ESP32-C6 is supported so far.",
     espNoBuilds: "No firmware built yet. Create and build a device in ESPHome.",
     espFlash: "Flash", espFlashAsk: (n) => `Write “${n}” to the connected ESP32-C6? Whatever is on it now will be overwritten.`,
-    espFlashing: "Flashing – the HA-Pocket app's log shows the progress.",
+    espFlashing: "Flashing – the HA-Droid app's log shows the progress.",
     wear: "Save storage", wearHint: "Writing less makes the device's storage last longer – important for devices that run for years.",
     wearCommit: "Write database every", wearCommitHint: "Home Assistant normally writes every 5 seconds. Longer means less writing; after a crash at most the last seconds of history are missing.",
     wearStd: "(default)", wearQuiet: "Hide harmless messages", wearQuietHint: "Messages that always appear on Android without root and mean nothing.",
     wearHidden: (n) => `${n} hidden since start`,
     wearStates: { warte: "applied shortly", aktiv: "active", yaml: "set in configuration.yaml – left as is", nicht_moeglich: "not possible with this Home Assistant version" },
-    bak: "Backup", bakHint: "Saves settings, automations and history. HA-Pocket makes one automatically before every Home Assistant update.",
+    bak: "Backup", bakHint: "Saves settings, automations and history. HA-Droid makes one automatically before every Home Assistant update.",
     bakNow: "Back up now", bakRunning: "Backing up …", bakDone: "Backup done", bakLast: "Last backup", bakNever: "none yet",
-    bakWhere: "Locations", bakLocal: "only on this device", bakAuto: "Automatic",
-    bakSched: { never: "off", daily: "daily", mon: "weekly", tue: "weekly", wed: "weekly", thu: "weekly", fri: "weekly", sat: "weekly", sun: "weekly", custom_days: "on set days" },
+    
     bakWarn: "No location outside this device. If the device is lost or broken, all settings are gone.",
     bakOk: "Backups also leave the house – good.",
     bakCloud: "Cloud storage", bakCloudHint: "Easiest: OneDrive. Sign in, allow, done – Home Assistant brings everything it needs. Then tick OneDrive for automatic backups under “Backup settings”.",
@@ -333,21 +339,20 @@ const TEXT = {
   },
 };
 
-const LOGO = `<svg viewBox="0 0 128 128" aria-hidden="true"><rect x="4" y="4" width="120" height="120" rx="28" fill="#fff" opacity=".18"/>
-<path d="M24 40 104 32Q110 31.5 110 38V90Q110 96.5 104 96L24 90Q18 89.5 18 83V47Q18 40.5 24 40Z" fill="#1f2937"/>
-<path d="M28 45 102 38V90L28 85Z" fill="#fff"/><path d="M33 49 63 46.5V63L33 64.5Z" fill="#18bcf2"/>
-<path d="M67 46 97 43.5V61.5L67 63Z" fill="#fbbf24"/><path d="M33 68.5 63 67V83L33 81Z" fill="#18bcf2"/><path d="M67 66.5 97 65V86L67 84Z" fill="#18bcf2"/></svg>`;
+const LOGO = `<svg viewBox="0 0 128 128" aria-hidden="true"><path d="M64 36V22" stroke="#fff" stroke-width="5"/><circle cx="64" cy="18" r="7" fill="#fbbf24"/>
+<path d="M64 36 106 66V96Q106 106 96 106H32Q22 106 22 96V66Z" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M64 36 106 66H22Z" fill="#c9c2ff" stroke="#c9c2ff" stroke-width="4" stroke-linejoin="round"/>
+<rect x="34" y="70" width="60" height="26" rx="13" fill="#1e1b4b"/><circle cx="50" cy="83" r="5.5" fill="#5eead4"/><circle cx="78" cy="83" r="5.5" fill="#5eead4"/></svg>`;
 
 const CSS = `
-  :host { --hp:#18bcf2; --hp-dark:#0b84b5; display:block; height:100%; overflow:auto; background:var(--primary-background-color);
+  :host { --hp:#7566f2; --hp-dark:#4a3cc4; display:block; height:100%; overflow:auto; background:var(--primary-background-color);
           color:var(--primary-text-color); font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
   header { display:flex; align-items:center; gap:4px; height:56px; padding:0 8px; position:sticky; top:0; z-index:3;
            background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color, #fff); font-size:20px; }
   main { max-width:900px; margin:0 auto; padding:16px 16px 48px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
   .hero { display:flex; align-items:center; gap:16px; padding:20px; border-radius:20px; color:#fff;
-          background:linear-gradient(135deg, var(--hp) 0%, var(--hp-dark) 100%); box-shadow:0 6px 20px rgba(11,132,181,.28); flex-wrap:wrap; }
+          background:linear-gradient(135deg, var(--hp) 0%, var(--hp-dark) 100%); box-shadow:0 6px 20px rgba(74,60,196,.28); flex-wrap:wrap; }
   .hero svg { width:64px; height:64px; flex:none; }
-  .hero h1 { margin:0; font-size:24px; font-weight:600; letter-spacing:.2px; }
+  .hero h1 { white-space:nowrap; margin:0; font-size:24px; font-weight:600; letter-spacing:.2px; }
   .hero p { margin:2px 0 0; opacity:.9; font-size:14px; }
   .hero .grow { flex:1 1 200px; min-width:0; }
   .pill { display:inline-flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; background:rgba(255,255,255,.2); font-size:14px; font-weight:500; white-space:nowrap; }
@@ -360,13 +365,15 @@ const CSS = `
     nav { gap:2px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; width:auto; } nav::-webkit-scrollbar { display:none; }
     nav button { padding:8px 12px; font-size:14px; flex:none; }
     .hero { padding:10px 14px; gap:12px; border-radius:16px; flex-wrap:nowrap; } .hero svg { width:34px; height:34px; }
-    .hero .grow { flex:1 1 0; } .hero h1 { font-size:17px; } .hero p { display:none; } .pill { padding:5px 10px; font-size:13px; min-width:0; white-space:normal; }
+    .hero .grow { flex:1 0 auto; } .hero h1 { font-size:17px; } .hero p { display:none; } .pill { padding:5px 10px; font-size:13px; min-width:0; flex:0 1 auto; white-space:normal; }
+    [data-page=overview] .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } [data-page=overview] .tile { padding:12px 10px; gap:10px; align-items:flex-start; }
+    [data-page=overview] .tile .ic { width:34px; height:34px; } [data-page=overview] .tile b { font-size:17px; }
     header { height:48px; }
   }
   .page { display:none; gap:16px; grid-template-columns:minmax(0,1fr); } .page.on { display:grid; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; }
   .tile { display:flex; gap:12px; align-items:center; padding:14px; border-radius:16px; background:var(--card-background-color); border:1px solid var(--divider-color); min-width:0; }
-  .tile .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:none; background:rgba(24,188,242,.14); color:var(--hp); }
+  .tile .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:none; background:rgba(117,102,242,.14); color:var(--hp); }
   .tile .ic.good { background:rgba(67,160,71,.16); color:#43a047; } .tile .ic.bad { background:rgba(219,68,55,.16); color:#db4437; }
   .tile b { display:block; font-size:20px; font-weight:600; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tile span { display:block; font-size:13px; color:var(--secondary-text-color); line-height:1.3; }
@@ -378,6 +385,7 @@ const CSS = `
   .row { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:11px 0; border-top:1px solid var(--divider-color); flex-wrap:wrap; }
   .row.first, .row:first-of-type { border-top:none; }
   .row > span, .row > label:not(.switch) { flex:1 1 200px; min-width:0; }
+  .row > span:empty { display:none; } .row > span:empty + * { margin-left:auto; }
   .row small { display:block; color:var(--secondary-text-color); font-size:13px; margin-top:2px; }
   input[type=number], input[type=text], input[type=search], input[type=password] { font:inherit; color:inherit; background:var(--secondary-background-color);
       border:1px solid var(--divider-color); border-radius:10px; padding:10px 12px; min-width:0; box-sizing:border-box; }
@@ -397,6 +405,10 @@ const CSS = `
   .fold.open > h2::after { transform:rotate(225deg); margin-bottom:-4px; } .use + * { margin-left:0; }
   .fold:not(.open) > :not(h2) { display:none !important; } .fold > h2:focus-visible { outline:2px solid var(--hp); border-radius:6px; }
   .fold > h2:has(.use:not(:empty))::after { margin-left:8px; }
+  .sub { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:6px; } .sub > h2 { font-size:16px; font-weight:500; }
+  .part { border-top:1px solid var(--divider-color); padding-top:14px; margin-top:12px; }
+  h3 { margin:0 0 4px; font-size:16px; font-weight:500; display:flex; align-items:center; gap:8px; } h3 ha-icon { color:var(--hp); }
+  .use { white-space:nowrap; } .use.bad { color:var(--error-color); }
   .vm-btns { display:flex; gap:8px; margin-top:12px; } .vm-btns button { flex:1 1 0; min-width:0; }
   .use { margin-left:auto; font-size:13px; font-weight:400; color:var(--secondary-text-color); }
   .switch { position:relative; width:46px; height:26px; flex:none; }
@@ -409,7 +421,7 @@ const CSS = `
   .choice { display:flex; gap:8px; flex-wrap:wrap; }
   .choice label { border:1px solid var(--divider-color); border-radius:999px; padding:8px 16px; cursor:pointer; user-select:none; }
   .choice input { position:absolute; opacity:0; pointer-events:none; }
-  .choice label:has(input:checked) { border-color:var(--hp); background:rgba(24,188,242,.12); color:var(--hp); font-weight:500; }
+  .choice label:has(input:checked) { border-color:var(--hp); background:rgba(117,102,242,.12); color:var(--hp); font-weight:500; }
   .choice label:has(input:focus-visible) { outline:2px solid var(--hp); }
   button.act { font:inherit; font-weight:500; border:none; border-radius:999px; padding:9px 18px; cursor:pointer; background:var(--hp); color:#fff; }
   button.act.ghost { background:none; color:var(--hp); border:1px solid var(--hp); }
@@ -475,30 +487,22 @@ class HaPocketPanel extends HTMLElement {
     const tile = (id, icon, label) => `<div class="tile"><div class="ic" id="${id}-ic"><ha-icon icon="${icon}"></ha-icon></div>
       <div><b id="${id}">–</b><span id="${id}-s">${label}</span></div></div>`;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>
-      <header><span id="menu"></span><span>HA-Pocket</span></header>
+      <header><span id="menu"></span><span>HA-Droid</span></header>
       <main>
-        <div class="hero">${LOGO}<div class="grow"><h1>HA-Pocket</h1><p id="sub">${t.sub}</p></div><span class="pill" id="pill">…</span></div>
+        <div class="hero">${LOGO}<div class="grow"><h1>HA-Droid</h1><p id="sub">${t.sub}</p></div><span class="pill" id="pill">…</span></div>
         <nav role="tablist">${Object.entries(t.tabs).map(([k, v]) => `<button role="tab" data-tab="${k}">${v}</button>`).join("")}</nav>
 
         <div class="page" data-page="overview">
+          <section id="notices" hidden></section>
           <div class="tiles">
-            ${tile("t-bat", "mdi:battery", t.battery)}${tile("t-temp", "mdi:thermometer", t.temp)}${tile("t-free", "mdi:harddisk", t.free)}
-            ${tile("t-wr", "mdi:pencil-outline", t.written)}${tile("t-stick", "mdi:zigbee", t.stick)}${tile("t-scr", "mdi:tablet", t.screenTile)}
+            ${tile("t-bat", "mdi:battery", t.battery)}${tile("t-free", "mdi:harddisk", t.free)}${tile("t-stick", "mdi:zigbee", t.stick)}${tile("t-scr", "mdi:tablet", t.screenTile)}
           </div>
           <section>
             <h2><ha-icon icon="mdi:update"></ha-icon>${t.updates}</h2>
-            <div class="upd"><div class="grow"><b>Home Assistant</b><small id="u-core"></small></div><button class="act" id="u-core-b" hidden>${t.install}</button></div>
-            <div class="upd"><div class="grow"><b>HA-Pocket App</b><small id="u-app"></small></div><button class="act" id="u-app-b" hidden>${t.install}</button></div>
-            <div class="upd" id="u-z2m-row" hidden><div class="grow"><b>Zigbee2MQTT</b><small id="u-z2m"></small></div><button class="act" id="u-z2m-b" hidden>${t.install}</button></div>
-            <div class="upd"><div class="grow"><small>${t.appNote}</small></div><button class="act ghost" id="check">${t.check}</button></div>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:sd"></ha-icon>${t.wear}</h2><p class="hint">${t.wearHint}</p>
-            <div class="row first"><span>${t.wearCommit}<small id="wr-state"></small></span><div class="choice" id="wr-commit">
-              ${[5, 15, 30, 60].map((v) => `<label><input type="radio" name="wrc" value="${v}"><span>${v} s${v === 5 ? " " + t.wearStd : ""}</span></label>`).join("")}</div></div>
-            <p class="hint">${t.wearCommitHint}</p>
-            <div class="row"><span>${t.wearQuiet}<small id="wr-hidden"></small></span>${sw("wr-quiet")}</div>
-            <p class="hint">${t.wearQuietHint}</p>
+            <p class="hint" id="u-none">${t.noUpd}</p>
+            ${[["core", "Home Assistant"], ["app", "HA-Droid App"], ["z2m", "Zigbee2MQTT"]].map(([k, n]) =>
+              `<div class="upd" id="u-${k}-row" hidden><div class="grow"><b>${n}</b><small id="u-${k}"></small></div><button class="act" id="u-${k}-b">${t.view}</button></div>`).join("")}
+            <div class="upd"><div class="grow"><small id="u-note" hidden>${t.appNote}</small></div><button class="act ghost" id="check">${t.check}</button></div>
           </section>
         </div>
 
@@ -507,8 +511,9 @@ class HaPocketPanel extends HTMLElement {
             <h2><ha-icon icon="mdi:sleep"></ha-icon>${t.standby}</h2><p class="hint">${t.standbyHint}</p>
             <div class="frame"><div class="screen"><div class="t" id="pt"></div><div class="d" id="pd"></div><div class="l" id="pl"></div></div></div>
             <p class="hint" style="text-align:center;margin:10px 0 6px">${t.previewHint}</p>
-            <div class="row first"><span>${t.auto}</span>${sw("auto")}</div>
-            <div class="row"><label for="after">${t.after}</label><input type="number" id="after" min="1" max="120" step="1" inputmode="numeric"></div>
+            <div class="row first"><span>${t.idle}<small>${t.idleHint}</small></span><div class="choice">
+              ${["device", "bright", "standby"].map((k) => `<label><input type="radio" name="idle" value="${k}"><span>${t.idleDo[k]}</span></label>`).join("")}</div></div>
+            <div class="row" id="after-row"><label for="after">${t.after}</label><input type="number" id="after" min="1" max="120" step="1" inputmode="numeric"></div>
             <div class="row"><span>${t.style}</span><div class="choice">
               <label><input type="radio" name="style" value="black"><span>${t.black}</span></label>
               <label><input type="radio" name="style" value="clock"><span>${t.clock}</span></label></div></div>
@@ -518,8 +523,8 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><label for="size">${t.size} <b id="size-v" style="font-weight:500">100 %</b><br><small>${t.sizeHint}</small></label><input type="range" id="size" min="50" max="200" step="10" value="100"></div>
             <div class="row"><span></span><button class="act" id="now">${t.now}</button></div>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${t.infos}</h2><p class="hint">${t.infosHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${t.infos}</h2><p class="hint">${t.infosHint}</p>
             <div id="items"></div><datalist id="all"></datalist>
           </section>
           <section>
@@ -527,10 +532,9 @@ class HaPocketPanel extends HTMLElement {
             <div class="row first"><span>${t.screenOn}</span>${sw("scr")}</div>
             <div class="row"><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="255" step="1"></div>
             <div class="row"><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
-            <div class="row"><span>${t.keepOn}</span>${sw("keep")}</div>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:motion-sensor"></ha-icon>${t.mot}</h2><p class="hint">${t.motHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:motion-sensor"></ha-icon>${t.mot}<span class="use" id="use-motion"></span></h2><p class="hint">${t.motHint}</p>
             <p class="bad" id="mo-msg" hidden></p>
             <div class="row first"><span>${t.motOn}</span>${sw("mo-on")}</div>
             <div class="row"><span>${t.motState}</span><b id="mo-state" style="font-weight:500">–</b></div>
@@ -547,7 +551,39 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" id="vm-hint" style="text-align:center"></p>
             <p class="bad" id="vm-warn" hidden></p>
             ${["speech", "mic", "wake"].map((k, i) => `<div class="row${i ? "" : " first"}" style="flex-wrap:nowrap"><span class="step" style="flex:1 1 0"><i id="vm-d-${k}"></i>${t.vmStep[k]}</span><b id="vm-s-${k}" style="font-weight:500;text-align:right;min-width:0;max-width:60%"></b></div>`).join("")}
+            <div class="row"><span>${t.voiceVol}<small>${t.voiceVolHint}</small></span><div class="choice" id="v-vol">
+              ${[-1, 20, 40, 60, 80, 100].map((v) =>
+                `<label><input type="radio" name="v-vol" value="${v}"><span>${v < 0 ? t.voiceVolDevice : v + " %"}</span></label>`).join("")}</div></div>
             <div class="vm-btns"><button class="act" id="vm-setup" hidden></button><button class="act" id="vm-try" hidden>${t.vmTry}</button></div>
+          </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
+            <div class="tiles" style="margin-bottom:8px">
+              ${tile("w-state", "mdi:microphone", t.wakeState)}${tile("w-last", "mdi:clock-outline", t.wakeLast)}${tile("v-state", "mdi:account-voice", t.voiceState)}
+            </div>
+            <p class="bad" id="w-mic" hidden>${t.wakeMic}</p>
+            <p class="bad" id="w-err" hidden></p>
+            <div class="row first"><span>${t.wakeOn}</span>${sw("w-on")}</div>
+            <div class="row"><span>${t.wakeModel}</span><div class="choice" id="w-models"></div></div>
+            <div class="row"><span>${t.wakeSens}<small>${t.sensHint}</small></span><div class="choice" id="w-sens">
+              ${[["strict", 0.99], ["normal", 0], ["high", 0.9], ["max", 0.8]].map(([k, v]) =>
+                `<label><input type="radio" name="w-sens" value="${v}"><span>${t.sens[k]}</span></label>`).join("")}</div></div>
+            <div class="row"><span><b style="font-weight:500">${t.wakeDo}</b></span></div>
+            <div class="row first"><span>${t.wakeBeep}</span>${sw("w-beep")}</div>
+            <div class="row"><span>${t.wakeScreen}</span>${sw("w-wake")}</div>
+          <div class="fold sub">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:plus-circle-outline"></ha-icon>${t.wwAddHead}</h2>
+            <div class="row first"><span>${t.ww}<small>${t.wwHint}</small></span></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ww-src" style="flex:1 1 150px;min-width:0"></select><input type="search" id="ww-q" placeholder="${t.wwSearch}" autocomplete="off" spellcheck="false" style="flex:1 1 150px;min-width:0"></div>
+            <div id="ww-list"></div>
+            <div class="row"><span>${t.wwRepo}<small>${t.wwRepoHint}</small></span><span style="display:flex;gap:8px;flex:1 1 220px;min-width:0"><input type="text" id="ww-repo" placeholder="name/repo" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="act ghost" id="ww-repo-add">${t.wwRepoAdd}</button></span></div>
+            <div id="ww-repos"></div>
+            <div class="row"><span>${t.ownWake}<small>${t.ownWakeHint}</small><span id="w-own" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></span></span>
+              <span style="flex:none;display:flex;gap:8px;align-items:center">
+                <button class="act ghost" id="w-pick">${t.ownWakePick}</button>
+                <input type="file" id="w-input" accept=".tflite,.json" multiple hidden>
+              </span></div>
+          </div>
           </section>
           <section class="fold" id="sec-local">
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}<span class="use" id="use-local"></span></h2><p class="hint">${t.lvHint}</p>
@@ -569,55 +605,19 @@ class HaPocketPanel extends HTMLElement {
                 <select id="ai-model" style="max-width:260px" disabled></select>
                 <button class="act ghost" id="ai-load">${t.aiLoad}</button></span></div>
             <p class="hint" id="ai-nospeech" hidden style="margin:8px 0 0">${t.aiNoSpeech}</p>
+            <p class="bad" id="ai-need-stt" hidden>${t.aiNeedStt}</p>
             <div class="row"><span></span><button class="act" id="ai-setup" disabled>${t.aiSetup}</button></div>
           </section>
           <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
-            <div class="tiles" style="margin-bottom:8px">
-              ${tile("w-state", "mdi:microphone", t.wakeState)}${tile("w-last", "mdi:clock-outline", t.wakeLast)}${tile("v-state", "mdi:account-voice", t.voiceState)}
-            </div>
-            <p class="bad" id="w-mic" hidden>${t.wakeMic}</p>
-            <p class="bad" id="w-err" hidden></p>
-            <div class="row first"><span>${t.wakeOn}</span>${sw("w-on")}</div>
-            <div class="row"><span>${t.wakeModel}</span><div class="choice" id="w-models"></div></div>
-            <div class="row"><span>${t.ww}<small>${t.wwHint}</small></span></div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ww-src" style="flex:1 1 150px;min-width:0"></select><input type="search" id="ww-q" placeholder="${t.wwSearch}" autocomplete="off" spellcheck="false" style="flex:1 1 150px;min-width:0"></div>
-            <div id="ww-list"></div>
-            <div class="row"><span>${t.wwRepo}<small>${t.wwRepoHint}</small></span><span style="display:flex;gap:8px;flex:1 1 220px;min-width:0"><input type="text" id="ww-repo" placeholder="name/repo" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="act ghost" id="ww-repo-add">${t.wwRepoAdd}</button></span></div>
-            <div id="ww-repos"></div>
-            <div class="row"><span>${t.ownWake}<small>${t.ownWakeHint}</small><span id="w-own" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></span></span>
-              <span style="flex:none;display:flex;gap:8px;align-items:center">
-                <button class="act ghost" id="w-pick">${t.ownWakePick}</button>
-                <input type="file" id="w-input" accept=".tflite,.json" multiple hidden>
-              </span></div>
-            <div class="row"><span>${t.wakeSens}<small>${t.sensHint}</small></span><div class="choice" id="w-sens">
-              ${[["strict", 0.99], ["normal", 0], ["high", 0.9], ["max", 0.8]].map(([k, v]) =>
-                `<label><input type="radio" name="w-sens" value="${v}"><span>${t.sens[k]}</span></label>`).join("")}</div></div>
-            <div class="row"><span><b style="font-weight:500">${t.wakeDo}</b></span></div>
-            <div class="row first"><span>${t.wakeBeep}</span>${sw("w-beep")}</div>
-            <div class="row"><span>${t.wakeScreen}</span>${sw("w-wake")}</div>
-          </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:account-voice"></ha-icon>${t.voice}</h2><p class="hint">${t.voiceHint}</p>
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:tune-variant"></ha-icon>${t.adv}</h2><p class="hint">${t.voiceHint}</p>
             <p class="bad" id="v-need" hidden>${t.voiceNeedsWake}</p>
             <div class="row first"><span>${t.voiceOn}</span>${sw("v-on")}</div>
-            <div class="row"><span>${t.voicePipe}</span><select id="v-pipe"></select></div>
+            <div class="row"><span>${t.voicePipe}<small id="ai-pipe-state"></small></span><select id="v-pipe"></select></div>
             <div class="row"><span>${t.voiceEnd}<small>${t.voiceEndHint}</small></span><div class="choice" id="v-vad">
               ${["aggressive", "default", "relaxed"].map((k) =>
                 `<label><input type="radio" name="v-vad" value="${k}"><span>${t.vad[k]}</span></label>`).join("")}</div></div>
-            <div class="row"><span>${t.voiceVol}<small>${t.voiceVolHint}</small></span><div class="choice" id="v-vol">
-              ${[-1, 20, 40, 60, 80, 100].map((v) =>
-                `<label><input type="radio" name="v-vol" value="${v}"><span>${v < 0 ? t.voiceVolDevice : v + " %"}</span></label>`).join("")}</div></div>
-            <div class="row"><span>${t.voiceListen}<small>${t.voiceListenHint}</small></span><button class="act ghost" id="v-listen">${t.voiceListen}</button></div>
+            <div class="row"><span>${t.parts}<small id="parts-hint">${t.partsHint.replace("{n}", PIPELINE_NAME)}</small></span><button class="act ghost" id="ha-voice">${t.open}</button></div>
             <p class="hint" style="margin:12px 0 0">${t.voiceTap}</p>
-          </section>
-          <section class="fold">
-            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:tune-variant"></ha-icon>${t.vmFine}</h2><p class="hint">${t.vmFineHint}</p>
-            <div class="row"><span><b style="font-weight:500">${t.aiUses}</b><small id="ai-pipe-state"></small></span></div>
-            <div class="row first"><span>${t.aiAnswer}</span><select id="ai-conv" style="max-width:260px"></select></div>
-            <div class="row"><span>${t.aiStt}</span><select id="ai-stt" style="max-width:260px"></select></div>
-            <div class="row"><span>${t.aiTts}</span><select id="ai-tts" style="max-width:260px"></select></div>
-            <p class="bad" id="ai-need-stt" hidden>${t.aiNeedStt}</p>
           </section>
           <section class="fold">
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:creation"></ha-icon>${t.anim}</h2><p class="hint">${t.animHint}</p>
@@ -663,9 +663,48 @@ class HaPocketPanel extends HTMLElement {
           </section>
         </div>
 
-        <div class="page" data-page="battery">
+        <div class="page" data-page="devices">
           <section>
-            <h2><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${t.guard}</h2><p class="hint">${t.guardHint}</p>
+            <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
+            <div class="row first"><span id="z-state">–</span><button class="act ghost" id="restart">${t.restart}</button></div>
+          </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:bluetooth"></ha-icon>${t.ble}<span class="use" id="use-ble"></span></h2><p class="hint">${t.bleHint}</p>
+            <p class="bad" id="bl-msg" hidden></p>
+            <div class="row first"><span>${t.bleOn}</span>${sw("bl-on")}</div>
+            <div class="row"><span>${t.bleState}</span><b id="bl-state" style="font-weight:500">–</b></div>
+          </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:lan"></ha-icon>${t.mqtt}<span class="use" id="use-mqtt"></span></h2><p class="hint">${t.mqttHint}</p>
+            <p class="bad" id="m-need" hidden>${t.mqttNeed}</p>
+            <div id="m-body">
+              <div class="row first"><span>${t.mqttAllow}</span>${sw("m-lan")}</div>
+              <div class="row" id="m-addr-row"><span>${t.mqttAddr}</span><span id="m-addr" style="flex:0 1 auto"></span></div>
+              <div class="row"><span><b style="font-weight:500">${t.users}</b></span></div>
+              <div class="chips" id="m-users"></div>
+              <form class="form" id="m-form" autocomplete="off">
+                <input type="text" id="m-name" placeholder="${t.user}" aria-label="${t.user}" autocomplete="off" maxlength="64">
+                <input type="password" id="m-pass" placeholder="${t.pass}" aria-label="${t.pass}" autocomplete="new-password" minlength="8" maxlength="128">
+                <button class="act" type="submit">${t.addUser}</button>
+              </form>
+            </div>
+          </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:chip"></ha-icon>${t.esp}<span class="use" id="use-esp"></span></h2><p class="hint">${t.espHint}</p>
+            <div class="row first"><span>${t.espOn}</span>${sw("e-on")}</div>
+            <div class="row"><span>${t.espState}<small id="e-detail"></small></span><b id="e-state" style="font-weight:500">–</b></div>
+            <p class="bad" id="e-ram" hidden></p>
+            <div class="row"><span><small id="e-open-hint"></small></span><button class="act" id="e-open">${t.espOpen}</button></div>
+            <div class="part">
+            <h3><ha-icon icon="mdi:usb"></ha-icon>${t.espBuilds}</h3><p class="hint">${t.espFlashHint}</p>
+            <div id="e-builds"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="page" data-page="system">
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:battery-heart-variant"></ha-icon>${t.guard}<span class="use" id="use-guard"></span></h2><p class="hint">${t.guardHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("g-level", "mdi:battery", t.guardNow)}${tile("g-sw", "mdi:power-socket-de", t.guardSwitch)}
             </div>
@@ -680,8 +719,8 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" style="margin:12px 0 0">${t.guardNote}</p>
             <datalist id="switches"></datalist>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:thermometer-alert"></ha-icon>${t.heat}</h2><p class="hint">${t.heatHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:thermometer-alert"></ha-icon>${t.heat}<span class="use" id="use-heat"></span></h2><p class="hint">${t.heatHint}</p>
             <div class="tiles" style="margin-bottom:8px">${tile("h-temp", "mdi:thermometer", t.heatNow)}</div>
             <p id="h-state" style="margin:6px 0 2px;font-weight:500"></p>
             <ul class="hint" style="margin:6px 0 4px;padding-inline-start:20px">${t.heatSteps.map((s) => `<li>${s}</li>`).join("")}</ul>
@@ -695,93 +734,52 @@ class HaPocketPanel extends HTMLElement {
             <div class="row" id="ha-stoprow" hidden><span></span><button class="act" id="ha-stop">${t.haStop}</button></div>
             <p class="hint" style="margin:12px 0 0">${t.haNote}</p>
           </section>
-        </div>
-
-        <div class="page" data-page="zigbee">
-          <section>
-            <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
-            <div class="row first"><span id="z-state">–</span><button class="act ghost" id="restart">${t.restart}</button></div>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:bluetooth"></ha-icon>${t.ble}</h2><p class="hint">${t.bleHint}</p>
-            <p class="bad" id="bl-msg" hidden></p>
-            <div class="row first"><span>${t.bleOn}</span>${sw("bl-on")}</div>
-            <div class="row"><span>${t.bleState}</span><b id="bl-state" style="font-weight:500">–</b></div>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:lan"></ha-icon>${t.mqtt}</h2><p class="hint">${t.mqttHint}</p>
-            <p class="bad" id="m-need" hidden>${t.mqttNeed}</p>
-            <div id="m-body">
-              <div class="row first"><span>${t.mqttAllow}</span>${sw("m-lan")}</div>
-              <div class="row" id="m-addr-row"><span>${t.mqttAddr}</span><span id="m-addr" style="flex:0 1 auto"></span></div>
-              <div class="row"><span><b style="font-weight:500">${t.users}</b></span></div>
-              <div class="chips" id="m-users"></div>
-              <form class="form" id="m-form" autocomplete="off">
-                <input type="text" id="m-name" placeholder="${t.user}" aria-label="${t.user}" autocomplete="off" maxlength="64">
-                <input type="password" id="m-pass" placeholder="${t.pass}" aria-label="${t.pass}" autocomplete="new-password" minlength="8" maxlength="128">
-                <button class="act" type="submit">${t.addUser}</button>
-              </form>
-            </div>
-          </section>
-        </div>
-
-        <div class="page" data-page="esphome">
-          <section>
-            <h2><ha-icon icon="mdi:chip"></ha-icon>${t.esp}</h2><p class="hint">${t.espHint}</p>
-            <div class="row first"><span>${t.espOn}</span>${sw("e-on")}</div>
-            <div class="row"><span>${t.espState}<small id="e-detail"></small></span><b id="e-state" style="font-weight:500">–</b></div>
-            <p class="bad" id="e-ram" hidden></p>
-            <div class="row"><span><small id="e-open-hint"></small></span><button class="act" id="e-open">${t.espOpen}</button></div>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:usb"></ha-icon>${t.espBuilds}</h2><p class="hint">${t.espFlashHint}</p>
-            <div id="e-builds"></div>
-          </section>
-        </div>
-
-        <div class="page" data-page="remote">
-          <section>
-            <h2><ha-icon icon="mdi:earth"></ha-icon>${t.rem}</h2><p class="hint">${t.remHint}</p>
-            <div class="row first"><span>${t.remOn}</span>${sw("r-on")}</div>
-            <div class="row"><span>${t.remState}<small id="r-detail"></small></span><b id="r-state" style="font-weight:500">–</b></div>
-            <div class="row" id="r-addr-row" hidden><span>${t.remAddr}<small>${t.remAddrHint}</small></span><b id="r-addr" style="font-weight:500;user-select:all"></b></div>
-            <p class="hint" id="r-safe" hidden>${t.remSafe}</p>
-          </section>
-          <section id="r-login-box" hidden>
-            <h2><ha-icon icon="mdi:login"></ha-icon>${t.remLogin}</h2><p class="hint">${t.remLoginHint}</p>
-            <div class="row first"><span><input type="password" id="r-key" placeholder="${t.remKey}" aria-label="${t.remKey}" autocomplete="off" maxlength="200" style="width:100%"></span>
-              <button class="act" id="r-login">${t.remLogin}</button></div>
-            <div class="row" id="r-link-row" hidden><span><small id="r-link-text"></small></span><a class="act" id="r-link" target="_blank" rel="noopener" href="#">${t.remLinkOpen}</a></div>
-            <p class="bad" id="r-err" hidden></p>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:cog"></ha-icon>${t.remAdv}</h2>
-            <div class="row first"><span>${t.remName}</span><input type="text" id="r-host" maxlength="63" autocomplete="off" aria-label="${t.remName}"></div>
-            <div class="row"><span>${t.remServer}</span><input type="text" id="r-server" maxlength="200" autocomplete="off" placeholder="${t.remServerPh}" aria-label="${t.remServer}"></div>
-            <div class="row"><span></span><span><button class="act ghost" id="r-save">${t.remSave}</button> <button class="act ghost" id="r-logout">${t.remLogout}</button></span></div>
-          </section>
-        </div>
-
-        <div class="page" data-page="backup">
-          <section>
-            <h2><ha-icon icon="mdi:backup-restore"></ha-icon>${t.bak}</h2><p class="hint">${t.bakHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:backup-restore"></ha-icon>${t.bak}<span class="use" id="use-bak"></span></h2><p class="hint">${t.bakHint}</p>
             <div class="row first"><span>${t.bakLast}</span><b id="b-last" style="font-weight:500">–</b></div>
-            <div class="row"><span>${t.bakWhere}</span><b id="b-where" style="font-weight:500">–</b></div>
-            <div class="row"><span>${t.bakAuto}</span><b id="b-auto" style="font-weight:500">–</b></div>
             <p class="bad" id="b-warn" hidden>${t.bakWarn}</p>
             <p class="hint" id="b-ok" hidden>${t.bakOk}</p>
             <div class="row"><span></span><button class="act" id="b-now">${t.bakNow}</button></div>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:sd"></ha-icon>${t.bakSd}</h2><p class="hint">${t.bakSdHint}</p>
+            <div class="part">
+            <h3><ha-icon icon="mdi:cloud-upload"></ha-icon>${t.bakCloud}</h3><p class="hint">${t.bakCloudHint}</p>
+            <div class="row first"><span></span><span><button class="act" id="b-od">${t.bakOneDrive}</button> <button class="act ghost" id="b-set">${t.bakSettings}</button></span></div>
+            </div>
+            <div class="part">
+            <h3><ha-icon icon="mdi:sd"></ha-icon>${t.bakSd}</h3><p class="hint">${t.bakSdHint}</p>
             <div class="row first"><span>${t.bakSdApp}</span><b id="b-sd-app" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.bakSdHa}</span><b id="b-sd-ha" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.bakSdAgent}</span><b id="b-sd-agent" style="font-weight:500">–</b></div>
             <p class="hint" id="b-sd-msg"></p>
+            </div>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:cloud-upload"></ha-icon>${t.bakCloud}</h2><p class="hint">${t.bakCloudHint}</p>
-            <div class="row first"><span></span><span><button class="act" id="b-od">${t.bakOneDrive}</button> <button class="act ghost" id="b-set">${t.bakSettings}</button></span></div>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:earth"></ha-icon>${t.rem}<span class="use" id="use-rem"></span></h2><p class="hint">${t.remHint}</p>
+            <div class="row first"><span>${t.remOn}</span>${sw("r-on")}</div>
+            <div class="row"><span>${t.remState}<small id="r-detail"></small></span><b id="r-state" style="font-weight:500">–</b></div>
+            <div class="row" id="r-addr-row" hidden><span>${t.remAddr}<small>${t.remAddrHint}</small></span><b id="r-addr" style="font-weight:500;user-select:all"></b></div>
+            <p class="hint" id="r-safe" hidden>${t.remSafe}</p>
+            <div class="part" id="r-login-box" hidden>
+            <h3><ha-icon icon="mdi:login"></ha-icon>${t.remLogin}</h3><p class="hint">${t.remLoginHint}</p>
+            <div class="row first"><span><input type="password" id="r-key" placeholder="${t.remKey}" aria-label="${t.remKey}" autocomplete="off" maxlength="200" style="width:100%"></span>
+              <button class="act" id="r-login">${t.remLogin}</button></div>
+            <div class="row" id="r-link-row" hidden><span><small id="r-link-text"></small></span><a class="act" id="r-link" target="_blank" rel="noopener" href="#">${t.remLinkOpen}</a></div>
+            <p class="bad" id="r-err" hidden></p>
+            </div>
+            <div class="part">
+            <h3><ha-icon icon="mdi:cog"></ha-icon>${t.remAdv}</h3>            <div class="row first"><span>${t.remName}</span><input type="text" id="r-host" maxlength="63" autocomplete="off" aria-label="${t.remName}"></div>
+            <div class="row"><span>${t.remServer}</span><input type="text" id="r-server" maxlength="200" autocomplete="off" placeholder="${t.remServerPh}" aria-label="${t.remServer}"></div>
+            <div class="row"><span></span><span><button class="act ghost" id="r-save">${t.remSave}</button> <button class="act ghost" id="r-logout">${t.remLogout}</button></span></div>
+            </div>
+          </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:harddisk"></ha-icon>${t.wear}<span class="use" id="use-wear"></span></h2><p class="hint">${t.wearHint}</p>
+            <div class="row first"><span>${t.written}</span><b id="t-wr" style="font-weight:500">–</b></div>
+            <div class="row"><span>${t.perDay2}</span><b id="t-wr-d" style="font-weight:500">–</b></div>
+            <div class="row"><span>${t.wearCommit}<small id="wr-state"></small></span><div class="choice" id="wr-commit">
+              ${[5, 15, 30, 60].map((v) => `<label><input type="radio" name="wrc" value="${v}"><span>${v} s${v === 5 ? " " + t.wearStd : ""}</span></label>`).join("")}</div></div>
+            <p class="hint">${t.wearCommitHint}</p>
+            <div class="row"><span>${t.wearQuiet}<small id="wr-hidden"></small></span>${sw("wr-quiet")}</div>
+            <p class="hint">${t.wearQuietHint}</p>
           </section>
         </div>
       </main>
@@ -811,8 +809,12 @@ class HaPocketPanel extends HTMLElement {
     }
 
     const onoff = (e) => (e.target.checked ? "turn_on" : "turn_off");
-    this._$("#auto").addEventListener("change", (e) => this._call("switch", onoff(e), "standby_auto"));
-    this._$("#keep").addEventListener("change", (e) => this._call("switch", onoff(e), "screen_keep_on"));
+    // Eine Wahl für zwei Schalter der Erweiterung („Standby automatisch“, „Bildschirm bleibt an“)
+    this._all("input[name=idle]").forEach((r) => r.addEventListener("change", async () => {
+      this._$("#after-row").hidden = r.value !== "standby";
+      await this._call("switch", r.value === "standby" ? "turn_on" : "turn_off", "standby_auto");
+      await this._call("switch", r.value === "bright" ? "turn_on" : "turn_off", "screen_keep_on");
+    }));
     this._$("#scr").addEventListener("change", (e) => this._call("light", onoff(e), "screen"));
     this._$("#after").addEventListener("change", (e) => {
       const v = Math.min(120, Math.max(1, parseInt(e.target.value, 10) || 1));
@@ -839,9 +841,9 @@ class HaPocketPanel extends HTMLElement {
     this._$("#bright").addEventListener("change", (e) => this._call("light", "turn_on", "screen", { brightness: parseInt(e.target.value, 10) }));
     this._$("#check").addEventListener("click", () => this._call("button", "press", "check_update", {}, t.sent));
     this._$("#restart").addEventListener("click", () => this._call("button", "press", "restart_zigbee", {}, t.sent));
-    this._$("#u-core-b").addEventListener("click", () => this._call("update", "install", "core_update", {}, t.sent));
-    this._$("#u-app-b").addEventListener("click", () => this._call("update", "install", "app_update", {}, t.sent));
-    this._$("#u-z2m-b").addEventListener("click", () => this._call("update", "install", "z2m_update", {}, t.sent));
+    // Installieren geht im Update-Fenster von Home Assistant (mit Fortschritt und Neuigkeiten)
+    for (const k of ["core", "app", "z2m"]) this._$(`#u-${k}-b`).addEventListener("click", () => this._moreInfo(`${k}_update`));
+    this._$("#ha-voice").addEventListener("click", () => this._go("/config/voice-assistants/assistants"));
     this._$("#m-lan").addEventListener("change", (e) => this._mqttCall({ type: "hapocket/mqtt/set", lan: e.target.checked }));
     this._$("#e-on").addEventListener("change", (e) => this._espCall({ type: "hapocket/esphome/set", on: e.target.checked }));
     this._all('input[name="wrc"]').forEach((r) => r.addEventListener("change", () => this._wearCall({ type: "hapocket/wear/set", commit: Number(r.value) })));
@@ -873,7 +875,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#v-pipe").addEventListener("change", (e) => this._voiceSelect("pipeline", e.target.value));
     this._all("input[name=v-vol]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ volume: parseInt(r.value, 10) })));
     this._all("input[name=v-vad]").forEach((r) => r.addEventListener("change", () => this._voiceSelect("vad_sensitivity", r.value)));
-    this._$("#v-listen").addEventListener("click", async () => {
+    this._$("#vm-try").addEventListener("click", async () => {
       try { await this._hass.callWS({ type: "hapocket/voice/listen" }); this._toast(this._t.voiceListening); this._wakeCall(null, true); }
       catch (err) { this._toast(err?.message || this._t.failed); }
     });
@@ -892,12 +894,10 @@ class HaPocketPanel extends HTMLElement {
     });
     this._$("#vm-net").addEventListener("change", (e) => this._vmSwitch(e.target.checked));
     this._$("#vm-setup").addEventListener("click", () => this._vmSetup());
-    this._$("#vm-try").addEventListener("click", () => this._$("#v-listen").click());
     this._$("#ww-q").addEventListener("input", () => this._wwRender());
     this._$("#ww-src").addEventListener("change", () => this._wwPick());
     this._$("#ww-repo-add").addEventListener("click", () => this._wwRepo());
     this._$("#lv-voice").addEventListener("change", (e) => this._lvSet({ voice: e.target.value }));
-    for (const k of ["conv", "stt", "tts"]) this._$(`#ai-${k}`).addEventListener("change", () => this._aiPipeline({}));
     this._$("#w-input").addEventListener("change", (e) => { const files = [...e.target.files]; e.target.value = ""; if (files.length) this._ownWakeUpload(files); });
     this._$("#a-input").addEventListener("change", (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) this._animUpload(file); });
     this._$("#a-remove").addEventListener("click", () => this._animRemove());
@@ -949,6 +949,7 @@ class HaPocketPanel extends HTMLElement {
   connectedCallback() { if (this._built) { clearInterval(this._clock); this._clock = setInterval(() => this._preview(), 10000); } }
 
   _show(tab) {
+    tab = { zigbee: "devices", esphome: "devices", battery: "system", remote: "system", backup: "system" }[tab] || tab;   // gemerkt von früher
     if (!TEXT.de.tabs[tab]) tab = "overview";
     this._tab = tab;
     try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
@@ -956,31 +957,28 @@ class HaPocketPanel extends HTMLElement {
     const nav = this._$("nav"), cur = this._$(`nav [data-tab="${tab}"]`);   // schmal: Reiter in einer Zeile, den gewählten zeigen
     nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     this._all(".page").forEach((p) => p.classList.toggle("on", p.dataset.page === tab));
-    if (tab === "zigbee" && this._hass) this._mqttCall({ type: "hapocket/mqtt/get" }, true);
-    clearInterval(this._blePoll);
-    if (tab === "zigbee" && this._hass) {
-      this._bleCall({ type: "hapocket/ble/get" }, true);
-      this._blePoll = setInterval(() => { if (this.isConnected) this._bleCall({ type: "hapocket/ble/get" }, true); }, 5000);
+    clearInterval(this._blePoll); clearInterval(this._clockPoll);
+    if (!this._hass) return;
+    const every = (ms, fn) => { fn(); return setInterval(() => { if (this.isConnected) fn(); }, ms); };
+    if (tab === "overview") this._bakCall(true);
+    if (tab === "devices") {
+      this._mqttCall({ type: "hapocket/mqtt/get" }, true);
+      this._blePoll = every(5000, () => this._bleCall({ type: "hapocket/ble/get" }, true));
+      this._clockPoll = every(4000, () => this._espCall({ type: "hapocket/esphome/get" }, true));
     }
-    if (tab === "battery" && this._hass) this._guardLoad();
-    if (tab === "voice" && this._hass) this._wakeLoad();
-    clearInterval(this._clockPoll);
-    if (tab === "esphome" && this._hass) {
-      this._espCall({ type: "hapocket/esphome/get" }, true);
-      this._clockPoll = setInterval(() => { if (this.isConnected) this._espCall({ type: "hapocket/esphome/get" }, true); }, 4000);
+    if (tab === "system") {
+      this._guardLoad();
+      this._bakCall(true);
+      this._wearCall({ type: "hapocket/wear/get" }, true);
+      this._clockPoll = every(3000, () => this._remCall({ type: "hapocket/remote/get" }, true));
     }
-    if (tab === "backup" && this._hass) this._bakCall(true);
-    if (tab === "overview" && this._hass) this._wearCall({ type: "hapocket/wear/get" }, true);
-    if (tab === "remote" && this._hass) {
-      this._remCall({ type: "hapocket/remote/get" }, true);
-      this._clockPoll = setInterval(() => { if (this.isConnected) this._remCall({ type: "hapocket/remote/get" }, true); }, 3000);
-    }
-    if (tab === "display" && this._hass) {
+    if (tab === "voice") this._wakeLoad();
+    if (tab === "display") {
       this._sizeCall({});
       this._motionCall({ type: "hapocket/motion/get" }, true);
       this._clockPoll = setInterval(() => { if (this.isConnected) this._motionCall({ type: "hapocket/motion/get" }, true); }, 5000);
     }
-    if (tab === "clock" && this._hass) {
+    if (tab === "clock") {
       this._clockCall({ type: "hapocket/clock/get" }, true);
       this._clockPoll = setInterval(() => { if (this.isConnected) this._clockCall({ type: "hapocket/clock/get" }, true); }, 5000);
     }
@@ -995,6 +993,7 @@ class HaPocketPanel extends HTMLElement {
       this._$("#bl-state").textContent = !b.enabled ? t.bleOff : b.running ? t.bleRun.replace("{n}", b.devices) : b.error ? "–" : t.bleWait;
       const text = b.available === false ? t.bleErr.no_bluetooth : !b.enabled ? ""
         : b.error ? (t.bleErr[b.error] || t.bleErr.other.replace("{e}", b.error)) : b.background === false ? t.bleErr.background : "";
+      this._use("ble", b.enabled ? t.on : t.offS, !!text);
       this._$("#bl-msg").hidden = !text; this._$("#bl-msg").textContent = text;
       if (!quiet) this._toast(t.saved);
     } catch (err) { if (!quiet) this._toast(err?.message || t.failed); }
@@ -1010,6 +1009,7 @@ class HaPocketPanel extends HTMLElement {
       const box = this._$("#mo-msg");
       const text = !m.available ? t.motNoCam : m.enabled && !m.permission ? t.motPerm : m.enabled && m.error ? t.motErr.replace("{e}", m.error) : "";
       box.hidden = !text; box.textContent = text;
+      this._use("motion", m.enabled ? t.on : t.offS, !!(m.enabled && text));
       if (!quiet) this._toast(t.saved);
     } catch (err) { if (!quiet) this._toast(err?.message || this._t.failed); }
   }
@@ -1125,8 +1125,6 @@ class HaPocketPanel extends HTMLElement {
     this._$("#date").checked = this._date;
     this._loaded = true;
     this._sync();
-    if (this._tab === "zigbee") this._mqttCall({ type: "hapocket/mqtt/get" }, true);
-    if (this._tab === "overview") this._wearCall({ type: "hapocket/wear/get" }, true);
     const sws = this._$("#switches");
     sws.innerHTML = "";
     for (const s of states) {
@@ -1135,7 +1133,7 @@ class HaPocketPanel extends HTMLElement {
       o.value = s.entity_id; o.label = s.attributes.friendly_name || s.entity_id;
       sws.appendChild(o);
     }
-    if (this._tab === "battery") this._guardLoad();
+    if (this._tab === "system") this._guardLoad();
     if (this._tab === "voice") this._wakeLoad();
   }
 
@@ -1172,11 +1170,14 @@ class HaPocketPanel extends HTMLElement {
     this._$("#t-bat").textContent = this._val("battery_level");
     this._$("#t-bat-s").textContent = `${t.battery} · ${charging ? t.charging : t.discharging}`;
     this._$("#t-bat-ic").firstElementChild.setAttribute("icon", charging ? "mdi:battery-charging" : "mdi:battery");
-    this._$("#t-temp").textContent = this._val("battery_temperature");
-    this._$("#t-free").textContent = this._val("storage_free");
+    const temp = this._val("battery_temperature"), free = this._val("storage_free");
+    if (temp !== "–") this._$("#t-bat-s").textContent += ` · ${temp}`;
+    this._$("#use-heat").textContent = temp === "–" ? "" : temp;
+    this._$("#use-heat").classList.toggle("bad", on("overheating"));
+    this._$("#t-free").textContent = free;
+    this._$("#use-wear").textContent = free === "–" ? "" : free;
     this._$("#t-wr").textContent = this._val("written_today");
-    const per = this._val("written_per_day");
-    this._$("#t-wr-s").textContent = per === "–" ? t.written : `${t.written} · ${t.perDay} ${per}`;
+    this._$("#t-wr-d").textContent = this._val("written_per_day");
     const stick = on("esp_connected");
     const stickText = stick ? t.connected : noStick ? t.disconnected : "–";
     this._$("#t-stick").textContent = stickText;
@@ -1186,31 +1187,59 @@ class HaPocketPanel extends HTMLElement {
     this._$("#t-scr").textContent = on("standby") ? t.standbyS : on("screen") ? t.on : t.offS;
 
     // Updates
-    const upd = (u, txt, btn) => {
+    const upd = (u, k) => {
       const a = u?.attributes || {};
       const busy = a.in_progress === true || typeof a.in_progress === "number";
       const has = u?.state === "on";
-      this._$(txt).textContent = !u ? "–" : has ? `${t.installed} ${a.installed_version} → ${a.latest_version}` : `${a.installed_version || "–"} · ${t.current}`;
-      const b = this._$(btn);
-      b.hidden = !has; b.disabled = busy; b.textContent = !busy ? t.install : a.update_percentage != null ? `${Math.round(a.update_percentage)} %` : t.running;
+      this._$(`#u-${k}-row`).hidden = !has && !busy;
+      this._$(`#u-${k}`).textContent = has ? `${t.installed} ${a.installed_version} → ${a.latest_version}` : `${a.installed_version || "–"} · ${t.current}`;
+      this._$(`#u-${k}-b`).textContent = !busy ? t.view : a.update_percentage != null ? `${Math.round(a.update_percentage)} %` : t.running;
     };
-    upd(core, "#u-core", "#u-core-b"); upd(app, "#u-app", "#u-app-b");
-    this._$("#u-z2m-row").hidden = !z2m;
-    if (z2m) {
-      upd(z2m, "#u-z2m", "#u-z2m-b");
-      const note = z2m.attributes?.release_summary;
-      if (note) this._$("#u-z2m").textContent += ` · ${note}`;
-    }
+    upd(core, "core"); upd(app, "app"); upd(z2m, "z2m");
+    this._$("#u-none").hidden = updates > 0;
+    this._$("#u-note").hidden = app?.state !== "on";
+    const note = z2m?.attributes?.release_summary;
+    if (note) { this._$("#u-z2m-row").hidden = false; this._$("#u-z2m").textContent += ` · ${note}`; }
+    this._notices(noStick);
 
     // Display
-    set("#auto", (el) => (el.checked = on("standby_auto")));
-    set("#keep", (el) => (el.checked = on("screen_keep_on")));
+    const idle = on("standby_auto") ? "standby" : on("screen_keep_on") ? "bright" : "device";
+    this._all("input[name=idle]").forEach((r) => { if (r !== active) r.checked = r.value === idle; });
+    this._$("#after-row").hidden = idle !== "standby";
     set("#scr", (el) => (el.checked = on("screen")));
     set("#after", (el) => { const v = this._state("standby_after")?.state; if (v && !isNaN(v)) el.value = Math.round(v); });
     const style = this._state("standby_style")?.state;
     this._all("input[name=style]").forEach((r) => { if (r !== active) r.checked = r.value === style; });
     set("#bright", (el) => { const b = this._state("screen")?.attributes?.brightness; el.value = b || 255; this._$("#bright-v").textContent = b ? `${Math.max(1, Math.round(b / 2.55))} %` : this._t.brightDev; });
     this._preview();
+  }
+
+  // Hinweise oben in der Übersicht, jeder führt dorthin, wo man ihn behebt
+  _notices(noStick) {
+    const t = this._t, list = [];
+    if (this._state("overheating")?.state === "on") list.push([t.nHeat, "system", "use-heat"]);
+    if (noStick) list.push([t.nStick, "devices"]);
+    if (this._bak?.available && !this._bak.offsite) list.push([t.bakWarn, "system", "use-bak"]);
+    const box = this._$("#notices"), key = list.map((n) => n[0]).join("|");
+    box.hidden = !list.length;
+    if (box.dataset.key === key) return;
+    box.dataset.key = key; box.textContent = "";
+    list.forEach(([text, tab, use], i) => {
+      const row = Object.assign(document.createElement("div"), { className: "row" + (i ? "" : " first") });
+      const b = Object.assign(document.createElement("button"), { className: "act ghost", textContent: t.open });
+      b.addEventListener("click", () => {
+        this._show(tab);
+        const sec = use && this._$(`#${use}`).closest(".fold");
+        if (sec) { this._fold(sec, true); sec.scrollIntoView({ block: "start", behavior: "smooth" }); }
+      });
+      row.append(Object.assign(document.createElement("span"), { textContent: text }), b);
+      box.append(row);
+    });
+  }
+
+  _moreInfo(key) {
+    const entityId = this._ids?.[key];
+    if (entityId) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId } }));
   }
 
   _line(item) {
@@ -1476,7 +1505,8 @@ class HaPocketPanel extends HTMLElement {
     const btn = this._$("#vm-setup");
     btn.hidden = done || (!net && !!warn) || (net && !ready); btn.disabled = busy;
     btn.textContent = busy ? t.vmBusy : !net && mb ? t.vmSetupMb.replace("{n}", mb) : t.vmSetup;
-    this._$("#vm-try").hidden = !done;
+    const can = !!(w?.voice && w.enabled && w.voice_connected);   // auch mit einem anderen Assistenten
+    this._$("#vm-try").hidden = !done && !can; this._$("#vm-try").disabled = !can;
   }
 
   _fold(sec, open = !sec.classList.contains("open")) {
@@ -1679,40 +1709,29 @@ class HaPocketPanel extends HTMLElement {
         stt: stt.providers.filter((p) => p.supported_languages?.length),
         tts: tts.providers.filter((p) => p.supported_languages?.length),
       };
-      this._aiPipe = pipes.pipelines.find((p) => p.name === PIPELINE_NAME) || null;
+      this._aiPipe = pipes.pipelines.find((p) => p.name === PIPELINE_NAME) || pipes.pipelines.find((p) => p.name === PIPELINE_OLD) || null;
     } catch (err) { this._$("#ai-pipe-state").textContent = err?.message || t.failed; return; }
-    const name = (id) => hass.states?.[id]?.attributes?.friendly_name || id;
-    const fill = (sel, items, current) => {
-      sel.innerHTML = "";
-      sel.append(Object.assign(document.createElement("option"), { value: "", textContent: t.aiNone }));
-      for (const it of items) sel.append(Object.assign(document.createElement("option"), { value: it.id, textContent: it.label }));
-      sel.value = current && items.some((i) => i.id === current) ? current : "";
-    };
     const p = this._aiPipe;
-    fill(this._$("#ai-conv"), this._aiEng.conv.map((a) => ({ id: a.id, label: a.name || name(a.id) })), p?.conversation_engine);
-    fill(this._$("#ai-stt"), this._aiEng.stt.map((e) => ({ id: e.engine_id, label: name(e.engine_id) })), p?.stt_engine);
-    fill(this._$("#ai-tts"), this._aiEng.tts.map((e) => ({ id: e.engine_id, label: name(e.engine_id) })), p?.tts_engine);
     this._$("#ai-pipe-state").textContent = p ? "" : t.aiNoPipe;
+    this._$("#parts-hint").textContent = t.partsHint.replace("{n}", p?.name || PIPELINE_NAME);
     this._$("#ai-need-stt").hidden = this._aiEng.stt.length > 0;
     this._vmRender();
   }
 
-  // Assistent „HA-Pocket“ anlegen oder ändern und am Gerät auswählen. want: {conversation, stt, tts} überschreibt die Listen.
+  // Assistent „HA-Droid“ anlegen oder ändern und am Gerät auswählen. want: {conversation, stt, tts} überschreibt die Listen.
   async _aiPipeline(want) {
     const t = this._t, hass = this._hass, { lang, pick } = this._aiLang();
     if (!this._aiEng) await this._aiEngines();
     const eng = this._aiEng || { conv: [], stt: [], tts: [] }, p = this._aiPipe;
-    const choose = (wanted, selId, list, field) => {
+    const choose = (wanted, list, field) => {
       const ok = (id) => id && list.some((e) => (e.engine_id || e.id) === id);
       if (ok(wanted)) return wanted;
-      const sel = this._$(selId).value;
-      if (ok(sel)) return sel;
       if (ok(p?.[field])) return p[field];
       return (list[0]?.engine_id || list[0]?.id) || null;
     };
-    const conversation = choose(want.conversation, "#ai-conv", eng.conv, "conversation_engine") || "conversation.home_assistant";
-    const stt = choose(want.stt, "#ai-stt", eng.stt, "stt_engine");
-    const tts = choose(want.tts, "#ai-tts", eng.tts, "tts_engine");
+    const conversation = choose(want.conversation, eng.conv, "conversation_engine") || "conversation.home_assistant";
+    const stt = choose(want.stt, eng.stt, "stt_engine");
+    const tts = choose(want.tts, eng.tts, "tts_engine");
     const sttLang = stt ? pick(eng.stt.find((e) => e.engine_id === stt)?.supported_languages) : null;
     const ttsLang = tts ? pick(eng.tts.find((e) => e.engine_id === tts)?.supported_languages) : null;
     const data = {
@@ -1766,7 +1785,6 @@ class HaPocketPanel extends HTMLElement {
     if (this._$("#v-on") !== active) this._$("#v-on").checked = !!w.voice;
     this._$("#v-on").disabled = !w.voice_supported;
     this._$("#v-need").hidden = !(w.voice && w.voice_supported && !w.enabled);
-    this._$("#v-listen").disabled = !(w.voice && w.enabled && w.voice_connected);
     const vol = Number(w.voice_volume ?? -1), volKeys = [-1, 20, 40, 60, 80, 100];
     const near = vol < 0 ? -1 : volKeys.slice(1).reduce((a, b) => (Math.abs(b - vol) < Math.abs(a - vol) ? b : a));
     this._all("input[name=v-vol]").forEach((r) => { r.checked = Number(r.value) === near; r.disabled = !w.voice_supported; });
@@ -1856,12 +1874,15 @@ class HaPocketPanel extends HTMLElement {
     catch (err) { this._$("#g-phase").textContent = err?.message || this._t.missing; }
     clearInterval(this._guardTimer);
     this._guardTimer = setInterval(async () => {
-      if (this._tab !== "battery" || !this.isConnected) { clearInterval(this._guardTimer); return; }
+      if (this._tab !== "system" || !this.isConnected) { clearInterval(this._guardTimer); return; }
       try { this._guard = await this._hass.callWS({ type: "hapocket/battery/get" }); this._guardFill(false); } catch (e) { /* nächstes Mal */ }
       this._heatSet({}, true);
       this._haCall({});
     }, 15000);
   }
+
+  // Kurzer Zustand rechts in der Überschrift eines zugeklappten Abschnitts
+  _use(id, text, bad = false) { const el = this._$(`#use-${id}`); el.textContent = text || ""; el.classList.toggle("bad", bad); }
 
   _guardName() {
     const id = this._$("#g-entity").value.trim();
@@ -1888,6 +1909,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#g-sw").textContent = !g.entity ? "–" : sw === "on" ? t.on : sw === "off" ? t.offS : "?";
     this._$("#g-sw-ic").className = "ic " + (sw === "on" ? "good" : "");
     this._$("#g-phase").textContent = t.phase[g.phase] || "";
+    this._use("guard", g.enabled ? t.on : t.offS, !!g.problem);
     const p = this._$("#g-problem");
     p.hidden = !g.problem; p.textContent = g.problem ? t.problem[g.problem] || g.problem : "";
   }
@@ -1968,6 +1990,7 @@ class HaPocketPanel extends HTMLElement {
     this._$("#m-need").hidden = m.available;
     this._$("#m-body").hidden = !m.available;
     this._$("#m-lan").checked = m.lan;
+    this._use("mqtt", m.available && m.lan ? t.on : t.offS);
     this._$("#m-addr-row").hidden = !m.lan;
     const addr = this._$("#m-addr");
     addr.innerHTML = "";
@@ -2007,6 +2030,7 @@ class HaPocketPanel extends HTMLElement {
     if (this.shadowRoot.activeElement !== on) on.checked = !!e.enabled;
     const st = e.state || "off";
     this._$("#e-state").textContent = t.espStates[st] || st;
+    this._use("esp", t.espStates[st] || st, st === "error");
     this._$("#e-state").className = st === "error" ? "bad" : "";
     this._$("#e-detail").textContent = st === "running" ? (e.version ? `ESPHome ${e.version}` : "") : (e.detail || "");
     const ram = this._$("#e-ram");
@@ -2066,8 +2090,8 @@ class HaPocketPanel extends HTMLElement {
     if (!b || !b.available) return;
     const fmt = (iso) => { try { return new Date(iso).toLocaleString(this._hass?.language || undefined, { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return iso; } };
     this._$("#b-last").textContent = b.last_backup ? fmt(b.last_backup) : t.bakNever;
-    this._$("#b-where").textContent = (b.agents || []).length ? b.agents.map((a) => a.name).join(", ") : t.bakLocal;
-    this._$("#b-auto").textContent = t.bakSched[b.schedule] || b.schedule || "–";
+    this._use("bak", b.last_backup ? new Date(b.last_backup).toLocaleDateString(this._hass?.language || undefined, { day: "numeric", month: "short" }) : t.bakNever, !b.offsite);
+    this._notices(this._state("esp_connected")?.state === "off");
     this._$("#b-warn").hidden = !!b.offsite;
     this._$("#b-ok").hidden = !b.offsite;
     if (b.running) { this._$("#b-now").disabled = true; this._$("#b-now").textContent = t.bakRunning; }
@@ -2111,6 +2135,7 @@ class HaPocketPanel extends HTMLElement {
     if (this.shadowRoot.activeElement !== on) on.checked = !!r.enabled;
     const st = r.state || "off";
     this._$("#r-state").textContent = t.remStates[st] || st;
+    this._use("rem", t.remStates[st] || st, st === "error");
     this._$("#r-state").className = st === "error" ? "bad" : "";
     this._$("#r-detail").textContent = st === "running"
       ? [r.dns_name || r.tailnet, r.version ? `Tailscale ${r.version}` : ""].filter(Boolean).join(" · ")

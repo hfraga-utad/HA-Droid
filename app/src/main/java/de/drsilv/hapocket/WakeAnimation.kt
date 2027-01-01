@@ -26,7 +26,7 @@ import kotlin.math.sin
 
 /**
  * Was beim Weckwort auf dem Bildschirm läuft: die eingebaute „Eclipse“ oder eine eigene Datei
- * (GIF, WebP, PNG, JPG, MP4, WebM), die über die Seite „HA-Pocket“ → „Sprache“ hochgeladen wird.
+ * (GIF, WebP, PNG, JPG, MP4, WebM), die über die Seite „HA-Droid“ → „Sprache“ hochgeladen wird.
  * Die eigene Datei liegt als /config/hapocket/animation.<endung> (die Erweiterung legt sie dort ab).
  */
 object WakeAnimation {
@@ -71,7 +71,7 @@ object WakeAnimation {
 }
 
 /**
- * Eclipse: schwarze Scheibe vor einem pulsierenden, langsam drehenden Lichtkranz in HA-Pocket-Blau,
+ * Eclipse: schwarze Scheibe vor einem pulsierenden, langsam drehenden Lichtkranz in HA-Droid-Blau,
  * mit weit reichenden Strahlen, hellem Rand, einem wandernden Lichtpunkt („Diamantring“) und einer
  * Welle zu Beginn. Beim Sprechen schlagen die Strahlen im Takt der Lautstärke aus ([WakeWord.level]).
  *
@@ -97,7 +97,7 @@ class EclipseView(ctx: Context) : View(ctx) {
     private var lastT = 0f
     private var tintStep = -1
 
-    private val cyan = Color.rgb(0x18, 0xbc, 0xf2)
+    private val cyan = Color.rgb(0x75, 0x66, 0xf2)
     private val white = Color.rgb(0xf2, 0xfb, 0xff)
     private val deep = Color.rgb(0x1b, 0x4d, 0xd8)
     private val violet = Color.rgb(0x7a, 0x5c, 0xff)

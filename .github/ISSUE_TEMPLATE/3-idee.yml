@@ -1,5 +1,5 @@
 name: "💡 Idee / Feature request"
-description: "Ein Vorschlag, was HA-Pocket noch können sollte. / A suggestion for HA-Pocket."
+description: "Ein Vorschlag, was HA-Droid noch können sollte. / A suggestion for HA-Droid."
 labels: ["idee"]
 body:
   - type: textarea

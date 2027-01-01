@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Danke fürs Ausprobieren! Jede Rückmeldung von einem weiteren Gerät hilft enorm.
-        Thanks for trying HA-Pocket! Every report from another device helps a lot. English is fine.
+        Thanks for trying HA-Droid! Every report from another device helps a lot. English is fine.
   - type: input
     id: geraet
     attributes:
@@ -25,8 +25,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: "HA-Pocket-Version"
-      description: "In der App: Hilfe → „Über HA-Pocket & Lizenzen“ / In the app: Hilfe → About"
+      label: "HA-Droid-Version"
+      description: "In der App: Hilfe → „Über HA-Droid & Lizenzen“ / In the app: Hilfe → About"
       placeholder: "z. B. 0.1.106"
   - type: checkboxes
     id: was
@@ -35,7 +35,7 @@ body:
       options:
         - label: "Einrichtung (Home Assistant läuft) / Setup (Home Assistant runs)"
         - label: "Läuft über Nacht mit Bildschirm aus / Runs overnight with the screen off"
-        - label: "Erweiterung „HA-Pocket“ in Home Assistant entdeckt / Integration discovered"
+        - label: "Erweiterung „HA-Droid“ in Home Assistant entdeckt / Integration discovered"
         - label: "ESP32-C6 geflasht / ESP32-C6 flashed"
         - label: "Zigbee über Bluetooth läuft / Zigbee over Bluetooth works"
         - label: "Wandpanel-Modus / Wall panel mode"

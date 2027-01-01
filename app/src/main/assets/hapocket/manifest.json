@@ -1,6 +1,6 @@
 {
   "domain": "hapocket",
-  "name": "HA-Pocket",
+  "name": "HA-Droid",
   "codeowners": [],
   "config_flow": true,
   "dependencies": [
@@ -12,12 +12,12 @@
     "panel_custom",
     "websocket_api"
   ],
-  "documentation": "https://github.com/DrSilv/HA-Pocket",
+  "documentation": "https://github.com/hfraga-utad/HA-Pocket-Plus",
   "integration_type": "service",
   "iot_class": "local_polling",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.30.7",
+  "version": "0.31.0",
   "zeroconf": [
     "_hapocket._tcp.local."
   ],

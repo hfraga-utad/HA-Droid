@@ -1,4 +1,4 @@
-"""Gemeinsame Basis für alle HA-Pocket-Einträge."""
+"""Gemeinsame Basis für alle HA-Droid-Einträge."""
 
 from __future__ import annotations
 
@@ -18,8 +18,8 @@ class PocketEntity(CoordinatorEntity):
         self._attr_unique_id = f"{DOMAIN}_{key}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, "app")},
-            name="HA-Pocket",
-            manufacturer="HA-Pocket",
+            name="HA-Droid",
+            manufacturer="HA-Droid",
             model="Android-App",
             sw_version=(coordinator.data or {}).get("app_version"),
         )

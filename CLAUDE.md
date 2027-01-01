@@ -788,3 +788,13 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
   `POST /screen?brightness=0` now clears it (WS `hapocket/screen/auto_brightness`). `leaveDark()` also sets the device's value once after standby.
 - 0.1.117/118: `standby_brightness` (1–100 %, was fixed at 1) and `standby_font`. `StandbyFonts.kt` bundles nothing: it reads the names from
   Android's font lists and keeps only those whose digits look different. Check on a device that the list and the clock are right.
+
+## 2027-01-01 – HA-Droid: new name, look and tidier menus (0.1.119, integration 0.31.0, untested on a device)
+- Visible name is **HA-Droid**. **Unchanged on purpose:** package `de.drsilv.hapocket`, integration domain `hapocket`, WS/LocalApi paths, file and
+  preference names, firmware. Changing them would lose data or entities. Always credit HA-Pocket (NOTICE, About, READMEs).
+- CI also publishes the same APK as `HA-Pocket.apk`: apps up to 0.1.118 download that name. Do not remove.
+- The voice pipeline is found under both names and renamed to “HA-Droid” the next time it is saved (`PIPELINE_OLD`).
+- Logo `design/logo.svg` (house as a robot), colours `#7566f2` / `#4a3cc4`. `website/` still belongs to the original project.
+- Rule for the page: show only what Home Assistant lacks or what is much easier here; otherwise link to it. Tabs: overview, display, voice, clock,
+  devices, system; old tab names are mapped in `_show()`. `_use(id, text)` sets the state in a folded heading, `_notices()` the warnings.
+- Check on a device: update from 0.1.118, “More” menu, icon, `hass-more-info` window from “View”, link to Voice assistants.

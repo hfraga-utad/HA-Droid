@@ -1,8 +1,8 @@
-<p align="center"><img src="img/banner.svg" alt="HA-Pocket" width="100%"></p>
+<p align="center"><img src="img/banner.svg" alt="HA-Droid" width="100%"></p>
 
 # Guide
 
-[Deutsche Fassung](ANLEITUNG.md) · [Back to the overview](../README.en.md) · 🌐 [ha-pocket.de](https://ha-pocket.de/en/)
+[Deutsche Fassung](ANLEITUNG.md) · [Back to the overview](../README.en.md)
 
 From installation to your first Zigbee device. Allow about **20 minutes** in total.
 The app follows your phone's language: German on German devices, English everywhere else.
@@ -22,11 +22,11 @@ built-in Linux environment instead (“Home Assistant Container”).
 
 ## 1. Install
 
-1. On the device, download **[HA-Pocket.apk](../../../releases/tag/aktuell)** and tap it.
+1. On the device, download **[HA-Droid.apk](../../../releases/tag/aktuell)** and tap it.
 2. Android asks whether your browser may install apps → **allow**.
 3. Tap **Install**.
 
-> **Play Protect wants to scan the app?** That is normal: HA-Pocket is not on the Play Store, so
+> **Play Protect wants to scan the app?** That is normal: HA-Droid is not on the Play Store, so
 > Google does not know it yet and checks it during installation – once for every update, too.
 > Just tap **“Scan app”** and wait a moment; the installation then continues. If Play Protect
 > blocks instead: “More details” → “Install anyway”. The app's source code is open in this repository.
@@ -48,15 +48,15 @@ built-in Linux environment instead (“Home Assistant Container”).
 
 Android likes to put apps to sleep. For a server that is fatal, so these settings matter:
 
-- **Battery:** button **“Battery”** in the app → “Don't optimise” / “No restrictions”.
-- Allow the HA-Pocket **notification** – it keeps the service alive.
+- **Battery:** **“More” → “Allow running in the background”** in the app → “Don't optimise” / “No restrictions”.
+- Allow the HA-Droid **notification** – it keeps the service alive.
 - Allow **autostart** if your vendor has such a switch (Xiaomi, Huawei, Oppo …).
 - Ideally keep the device **on its charger**.
 
 <details>
 <summary><b>Xiaomi / Redmi / POCO (HyperOS, MIUI)</b></summary>
 
-1. Settings → Apps → HA-Pocket → turn on **Autostart**.
+1. Settings → Apps → HA-Droid → turn on **Autostart**.
 2. In the same place, **Battery saver** → **No restrictions**.
 
 Without these two switches the system stops the app after a while.
@@ -68,7 +68,7 @@ Without these two switches the system stops the app after a while.
    Assistant is reachable on your whole Wi-Fi, and until an account exists anyone on the network
    could create it.
 2. **Add the integration:** Settings → Devices & services. At the top you see
-   **“Discovered: HA-Pocket”** → **Add**. You then get the device “HA-Pocket” with battery,
+   **“Discovered: HA-Droid”** → **Add**. You then get the device “HA-Droid” with battery,
    updates, Zigbee link and more.
 3. **From other devices:** open `http://<device-IP>:8123` in a browser. The address is shown on
    the third page of the help screen.
@@ -79,9 +79,9 @@ Without these two switches the system stops the app after a while.
 
 ### Flash (once, about a minute)
 
-1. Plug the **ESP32-C6 into the phone or tablet with USB-C**. Android asks whether HA-Pocket may
+1. Plug the **ESP32-C6 into the phone or tablet with USB-C**. Android asks whether HA-Droid may
    access the USB device → **allow**.
-2. In the app tap **“ESP”** → **“Flash”**.
+2. In the app tap **“More” → “Flash Zigbee radio”** → **“Flash”**.
 3. After about **12 seconds** the log reports that the flash was verified and succeeded.
 4. **Unplug** the ESP and power it from any **USB charger**. Put it where your Zigbee devices are
    within reach – it only has to stay within Bluetooth range of the phone.
@@ -112,7 +112,7 @@ first time) and connects to the ESP over Bluetooth.
 
 Wi-Fi and Zigbee share the same band. If your Wi-Fi uses **channel 1**, it interferes with the
 default Zigbee channel 11 – switching then takes seconds instead of tenths of a second. From
-version 0.1.110 on, HA-Pocket therefore sets up new Zigbee networks on **channel 25**. If you set
+version 0.1.110 on, HA-Droid therefore sets up new Zigbee networks on **channel 25**. If you set
 up Zigbee with an older version, change the channel to 25 in Zigbee2MQTT (Settings → Advanced).
 Note that all Zigbee devices must be paired again afterwards.
 
@@ -120,7 +120,7 @@ Note that all Zigbee devices must be paired again afterwards.
 
 The bundled MQTT server (Mosquitto) normally serves only the device itself. If another device on
 your Wi-Fi needs an MQTT server (a battery storage unit, for example), open the page
-**“HA-Pocket” → “Zigbee & Bluetooth”** in Home Assistant (or long-press “Zigbee” in the app): switch on
+**“HA-Droid” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
 “Allow MQTT on the network” and create a user with a password. The server is then
 reachable at the device’s Wi-Fi address on port 1883 – from outside only with user and password.
 Home Assistant and Zigbee2MQTT on the device keep working as before.
@@ -133,7 +133,7 @@ A phone can be dropped or die. Set up a backup **off the device**:
 2. We recommend **OneDrive** as the location: add the “OneDrive” integration, sign in, done.
 3. Keep the backup **encryption key** that Home Assistant shows you in a safe place.
 
-After moving to a new device: install HA-Pocket, restore the backup in Home Assistant, flash the
+After moving to a new device: install HA-Droid, restore the backup in Home Assistant, flash the
 ESP again.
 
 ## 7. Wall panel
@@ -143,35 +143,35 @@ bars. The round button at the **bottom right** leaves the mode.
 
 The first time, the app asks for the “device admin” permission. It is only needed so that Home
 Assistant can turn the **screen off**. Turning it on and setting the brightness work without it.
-In Home Assistant, the device “HA-Pocket” offers the light **“Screen”** and the switch
+In Home Assistant, the device “HA-Droid” offers the light **“Screen”** and the switch
 **“Keep screen on”**.
 
-### The “HA-Pocket” page in Home Assistant
+### The “HA-Droid” page in Home Assistant
 
-The Home Assistant sidebar has an entry **“HA-Pocket”** (for administrators). It holds every
+The Home Assistant sidebar has an entry **“HA-Droid”** (for administrators). It holds every
 setting for the device. In panel mode the sidebar is hidden – open the page from a PC or phone, or
 leave panel mode for a moment.
 
-<p align="center"><img src="img/page-display.jpg" alt="HA-Pocket page, display section: standby with preview." width="80%"></p>
+<p align="center"><img src="img/page-display.jpg" alt="HA-Droid page, display section: standby with preview." width="80%"></p>
 
 ### Standby
 
-In the **Display** section you switch on **standby**: after the chosen time without touch the screen
+In the **Screen** section, set “When nobody touches it” to **“Goes to standby”**: after the chosen time the screen
 turns black and very dim. It stays awake for touch – **a tap wakes it at once**. Instead of plain
 black you can pick a **heavily dimmed clock** with date and up to **three values of your choice**
 (indoor and outdoor temperature, for example). The labels are yours to choose. **Clock size** makes everything larger or smaller,
 **Clock font** lets you pick one of the phone's own fonts, and
 **Brightness in standby mode** sets how dark the screen gets.
-Automatic standby needs panel mode; **“Standby now”** works whenever HA-Pocket is open.
+Automatic standby needs panel mode; **“Standby now”** works whenever HA-Droid is open.
 
-For automations the device “HA-Pocket” offers the switch **“Standby”** – a presence sensor can put
+For automations the device “HA-Droid” offers the switch **“Standby”** – a presence sensor can put
 the tablet to sleep and wake it again.
 
 ### Battery protection
 
 A device that is always on the charger sits at 100 % all the time – that ages the battery quickly
-and can make it swell. In the **Battery** section you choose a **switchable plug** (or USB relay) on
-the charger and two limits, for example 30 % and 80 %. HA-Pocket then switches the charger by
+and can make it swell. Under **System → Battery protection** you choose a **switchable plug** (or USB relay) on
+the charger and two limits, for example 30 % and 80 %. HA-Droid then switches the charger by
 itself – no automation needed.
 
 - If the battery level is unknown, it charges to be safe.
@@ -196,21 +196,21 @@ It depends on the device still working and does not replace a smoke detector. Do
 ### Voice assistant with wake word (beta)
 
 The device can listen for a wake word and then answer your question – like a smart speaker. You set
-everything up on the “HA-Pocket” page in the **Voice** section:
+everything up on the “HA-Droid” page in the **Voice** section:
 
 1. **Wake word:** turn on “Listen for the wake word” and pick one (“Hey Jarvis”, “Okay Nabu”, “Hey Mycroft”).
    It is detected on the device itself, without internet. The first time, Android asks for the microphone
    on the device.
-2. **Own wake word (optional):** under “Own wake word” → **“Upload …”** select the `.tflite` file and its
+2. **Own wake word (optional):** under “Wake word” → “Add a wake word” → **“Upload …”** select the `.tflite` file and its
    `.json` together (a microWakeWord model, as ESPHome uses). It is selected right away and can be removed again.
 3. **AI assistant:** pick a provider (**Google Gemini, OpenAI, Claude, OpenRouter or Mistral**), paste your
-   API key, **“Load models”**, choose a model, **“Set up”**. HA-Pocket sets up the matching integration in Home
-   Assistant and creates the **“HA-Pocket”** assistant. The first time this can take a few minutes. The key
+   API key, **“Load models”**, choose a model, **“Set up”**. HA-Droid sets up the matching integration in Home
+   Assistant and creates the **“HA-Droid”** assistant. The first time this can take a few minutes. The key
    stays in your Home Assistant.
-4. Below that you choose who **answers**, who **listens** (speech → text) and who **speaks** (text → speech).
+4. To choose separately who **answers**, **listens** and **speaks**, use “Advanced”, which opens Settings → Voice assistants.
    Gemini and OpenAI can do all three; Claude, OpenRouter and Mistral only answer – for listening and speaking,
    also set up Gemini or OpenAI.
-5. Turn on **“Listen and answer after the wake word”**. **“Listen now”** lets you try it without the wake word.
+5. Under “Advanced”, turn on **“Listen and answer after the wake word”**. **“Try it”** lets you test it without the wake word.
 
 #### Without internet: local voice (beta)
 
@@ -223,7 +223,7 @@ for “Listens” and “Speaks”, next to the online providers:
 
 It follows the language Home Assistant is set to. If there is nothing for listening or speaking in that language, the page
 says so, and so does Settings → System → Repairs. Name your devices the way you say them (aliases in Home Assistant):
-HA-Pocket uses these names to fix slightly misheard ones, except for locks, alarms and gates.
+HA-Droid uses these names to fix slightly misheard ones, except for locks, alarms and gates.
 
 Simple commands like “turn on the light” are handled by Home Assistant itself without asking the AI – that
 is faster. Saying the wake word interrupts an answer, a tap cancels it.
@@ -232,22 +232,22 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,
   “Cancel the timer”. Running timers show at the top of the screen, ✕ cancels. It rings when done, “Stop” ends it.
-- **Alarm clock:** “HA-Pocket” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
+- **Alarm clock:** “HA-Droid” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
   rings once). Under “Ringing”: alarm tone or beeps, how fast it gets louder, volume, snooze.
   The alarm rings on the device itself, even while Home Assistant restarts or the internet is down.
 - Home Assistant gets a “Next alarm” sensor.
 
 ### Motion sensor and illuminance (from 0.1.135)
 
-- **Camera as motion sensor** (off by default): “HA-Pocket” → “Display” → “Motion sensor”. When you switch it on,
-  the app asks once for camera permission (open HA-Pocket on the device). Home Assistant gets “Motion”; optionally
+- **Camera as motion sensor** (off by default): “HA-Droid” → “Screen” → “Motion sensor”. When you switch it on,
+  the app asks once for camera permission (open HA-Droid on the device). Home Assistant gets “Motion”; optionally
   motion wakes the display from standby. No pictures are stored or sent. Other apps can't use the camera meanwhile.
 - **Illuminance:** if the device has a light sensor, “Illuminance” (lx) appears in Home Assistant.
 
 ### Bluetooth sensors through the phone (beta)
 
-Off by default. Turn on “HA-Pocket” → “Zigbee & Bluetooth” → **“Receive sensors”**. Android asks for the location because it counts
-Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Pocket never reads the location
+Off by default. Turn on “HA-Droid” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
+Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Droid never reads the location
 itself. Devices that are found appear under Settings → Devices & services.
 
 - Works: sensors that simply broadcast their values (Xiaomi, BTHome/Shelly BLU, SwitchBot, Govee, Ruuvi, iBeacon …).
@@ -256,16 +256,16 @@ itself. Devices that are found appear under Settings → Devices & services.
 
 ## 8. Updates
 
-- **Home Assistant:** the device “HA-Pocket” has the update entry **“Home Assistant”**. Tap
+- **Home Assistant:** the device “HA-Droid” has the update entry **“Home Assistant”**. Tap
   “Install” – the app downloads the new version and restarts. It takes a few minutes; settings,
   devices and history are kept. Mosquitto is updated along with it.
 - **Zigbee2MQTT:** its own update entry **“Zigbee2MQTT”** once Zigbee is set up. The
   new version comes straight from the Zigbee2MQTT project, so it knows the newest devices. Before
-  updating, HA-Pocket makes a backup and saves the Zigbee2MQTT data. If the new version does not
+  updating, HA-Droid makes a backup and saves the Zigbee2MQTT data. If the new version does not
   start, the old one runs again automatically. The Zigbee network and the ESP32-C6 stay as they are –
   nothing needs to be paired again. The update takes a few minutes depending on the device.
-- **HA-Pocket itself:** the app announces a new version when you open it, and as the update entry
-  **“HA-Pocket App”** in Home Assistant. Android always requires one tap on the device to install.
+- **HA-Droid itself:** the app announces a new version when you open it, and as the update entry
+  **“HA-Droid App”** in Home Assistant. Android always requires one tap on the device to install.
 - **Marketplace extensions** are updated in Home Assistant as usual.
 
 ## 9. Troubleshooting
@@ -278,7 +278,7 @@ itself. Devices that are found appear under Settings → Devices & services.
 | No “ESP connected via Bluetooth” in the log | Bluetooth on? “Nearby devices” permission granted? ESP powered? |
 | Zigbee reacts slowly | Check the channel (see above), move the ESP closer to the devices. |
 | App update says “Signatur passt nicht zur installierten App” (signature mismatch) | Affects Android 12 and older with a version before 0.1.112. Install the new APK by hand once (as in step 1, [download](../../../releases/tag/aktuell)) – settings and Home Assistant are kept. After that, updates from the app work again. |
-| Zigbee is stuck | In Home Assistant, press **“Restart Zigbee2MQTT”** on the device “HA-Pocket”. |
+| Zigbee is stuck | In Home Assistant, press **“Restart Zigbee2MQTT”** on the device “HA-Droid”. |
 | I want to report a bug | In the app, tap **“Share diagnostics”** above the log and paste the text into a [bug report](../../../issues/new/choose). |
 | Log shows `Permission denied … /proc/net` | Harmless – Android does not allow this without root. |
 

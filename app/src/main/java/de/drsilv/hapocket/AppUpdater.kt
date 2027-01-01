@@ -23,7 +23,7 @@ import java.security.MessageDigest
 /**
  * Update der App selbst (nicht von Home Assistant).
  *
- * Quelle: GitHub-Release "aktuell" mit HA-Pocket.apk und version.json (Nummer + SHA-256).
+ * Quelle: GitHub-Release "aktuell" mit HA-Droid.apk und version.json (Nummer + SHA-256).
  * Vor dem Installieren wird geprüft: Prüfsumme stimmt UND die neue APK ist mit demselben Schlüssel
  * signiert wie die installierte App. Android verlangt bei Apps außerhalb eines Stores immer eine
  * Bestätigung am Gerät – die App öffnet dafür den System-Dialog (oder eine Benachrichtigung).
@@ -81,14 +81,14 @@ object AppUpdater {
             try {
                 if (!check(ctx)) { AppLog.i(lastError ?: tr("App ist aktuell", "App is up to date")); return@Thread }
                 if (Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
-                    AppLog.i(tr("Update: bitte „Unbekannte Apps installieren“ für HA-Pocket erlauben", "Update: please allow “Install unknown apps” for HA-Pocket"))
-                    notify(ctx, tr("Update: Erlaubnis nötig", "Update: permission needed"), tr("Tippen und „Unbekannte Apps installieren“ für HA-Pocket erlauben.", "Tap and allow “Install unknown apps” for HA-Pocket."),
+                    AppLog.i(tr("Update: bitte „Unbekannte Apps installieren“ für HA-Droid erlauben", "Update: please allow “Install unknown apps” for HA-Droid"))
+                    notify(ctx, tr("Update: Erlaubnis nötig", "Update: permission needed"), tr("Tippen und „Unbekannte Apps installieren“ für HA-Droid erlauben.", "Tap and allow “Install unknown apps” for HA-Droid."),
                         Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
                     return@Thread
                 }
-                AppLog.i(tr("Update: lade HA-Pocket $latestName …", "Update: downloading HA-Pocket $latestName …"))
+                AppLog.i(tr("Update: lade HA-Droid $latestName …", "Update: downloading HA-Droid $latestName …"))
                 val f = File(ctx.cacheDir, "update.apk")
-                f.writeBytes(httpGet("$BASE/HA-Pocket.apk"))
+                f.writeBytes(httpGet("$BASE/HA-Droid.apk"))
                 val sha = MessageDigest.getInstance("SHA-256").digest(f.readBytes()).joinToString("") { "%02x".format(it) }
                 if (sha != latestSha) throw IOException(tr("Prüfsumme stimmt nicht – Update verworfen", "Checksum does not match – update discarded"))
                 if (!sameSigner(ctx, f)) throw IOException(tr("Signatur passt nicht zur installierten App – Update verworfen", "Signature does not match the installed app – update discarded"))
@@ -107,7 +107,7 @@ object AppUpdater {
         repeat(5) {
             val c = (URL(u).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false; connectTimeout = 15000; readTimeout = 60000
-                setRequestProperty("User-Agent", "HA-Pocket")
+                setRequestProperty("User-Agent", "HA-Droid")
                 if (noCache) { useCaches = false; setRequestProperty("Cache-Control", "no-cache") }
             }
             val code = c.responseCode
@@ -149,7 +149,7 @@ object AppUpdater {
         params.setAppPackageName(ctx.packageName)
         val id = pi.createSession(params)
         pi.openSession(id).use { s ->
-            s.openWrite("HA-Pocket.apk", 0, apk.length()).use { out -> apk.inputStream().use { it.copyTo(out) }; s.fsync(out) }
+            s.openWrite("HA-Droid.apk", 0, apk.length()).use { out -> apk.inputStream().use { it.copyTo(out) }; s.fsync(out) }
             val flags = if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0
             val pending = PendingIntent.getBroadcast(ctx, id, Intent(ACTION_RESULT).setPackage(ctx.packageName), flags)
             if (!receiverOn) { ctx.applicationContext.registerReceiver(ResultReceiver(), IntentFilter(ACTION_RESULT)); receiverOn = true }
@@ -202,7 +202,7 @@ object AppUpdater {
                     val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
                     confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     confirmDialog = confirm
-                    notify(ctx, tr("HA-Pocket-Update bereit", "HA-Pocket update ready"), tr("Tippen, um die neue Version zu installieren.", "Tap to install the new version."),
+                    notify(ctx, tr("HA-Droid-Update bereit", "HA-Droid update ready"), tr("Tippen, um die neue Version zu installieren.", "Tap to install the new version."),
                         Intent(ctx, MainActivity::class.java).putExtra("app_update", true))
                     if (Screen.visible) AppUpdater.confirm(ctx.applicationContext)
                 }
@@ -221,7 +221,7 @@ object AppUpdater {
     /** Hinweis „neue App-Version“ – Antippen öffnet die App, dort kommt der Update-Dialog. */
     fun notifyAvailable(ctx: Context) {
         val i = Intent(ctx, MainActivity::class.java).putExtra("app_update", true)
-        notify(ctx, tr("HA-Pocket $latestName ist da", "HA-Pocket $latestName is available"), tr("Tippen zum Aktualisieren.", "Tap to update."), i)
+        notify(ctx, tr("HA-Droid $latestName ist da", "HA-Droid $latestName is available"), tr("Tippen zum Aktualisieren.", "Tap to update."), i)
     }
 
     private fun notify(ctx: Context, title: String, text: String, target: Intent) {

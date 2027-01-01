@@ -1,7 +1,7 @@
 """Lokale Sprache ohne Internet: Hören (TinyASR, FastConformer) und Sprechen (Piper-Stimme, Stimme des Handys).
 
 Es gilt immer die Sprache, auf die Home Assistant eingestellt ist. Was es für sie gibt, steht in
-localvoice_models.json. Geladen wird erst, wenn jemand etwas auf der Seite „HA-Pocket“ → „Sprache“
+localvoice_models.json. Geladen wird erst, wenn jemand etwas auf der Seite „HA-Droid“ → „Sprache“
 einschaltet; wechselt die Sprache, kommen die passenden Dateien nach. Gibt es für die Sprache nichts
 zum Hören oder nichts zum Sprechen, sagt das die Seite und ein Reparatur-Hinweis.
 

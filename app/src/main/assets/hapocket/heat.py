@@ -1,6 +1,6 @@
 """Hitzeschutz, Teil in Home Assistant: Nachricht hier und auf die Handys mit der App „Home Assistant“.
 
-Die Temperatur misst und bewertet die HA-Pocket-App (Heat.kt), die Steckdose schaltet battery.py. Die Nachricht
+Die Temperatur misst und bewertet die HA-Droid-App (Heat.kt), die Steckdose schaltet battery.py. Die Nachricht
 auf die Handys kommt auch unterwegs an, ganz ohne Fernzugriff: sie läuft über den Push-Dienst der App.
 """
 
@@ -67,7 +67,7 @@ class HeatWatch:
             persistent_notification.async_dismiss(self.hass, NOTIFICATION_ID)
             if before != "warm":
                 self._push(tr(self.hass, "Der Akku ist wieder kühl", "The battery has cooled down"),
-                           tr(self.hass, "HA-Pocket läuft wieder normal.", "HA-Pocket is back to normal."))
+                           tr(self.hass, "HA-Droid läuft wieder normal.", "HA-Droid is back to normal."))
             return
         title, text = self._text(state, data)
         persistent_notification.async_create(self.hass, text, title=title, notification_id=NOTIFICATION_ID)

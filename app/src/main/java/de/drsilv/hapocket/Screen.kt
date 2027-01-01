@@ -12,7 +12,7 @@ import java.lang.ref.WeakReference
 /**
  * Bildschirm für den Wandpanel-Betrieb, steuerbar aus Home Assistant:
  * an (aufwecken), aus (sperren – braucht die Geräteadministrator-Freigabe), Helligkeit, "bleibt an".
- * Helligkeit und "bleibt an" wirken, solange HA-Pocket im Vordergrund ist (Panel-Modus).
+ * Helligkeit und "bleibt an" wirken, solange HA-Droid im Vordergrund ist (Panel-Modus).
  */
 object Screen {
     private const val PREFS = "hapocket"
@@ -53,7 +53,7 @@ object Screen {
 
     fun turnOff(ctx: Context): Boolean {
         if (!canTurnOff(ctx)) {
-            AppLog.i(tr("Bildschirm: Ausschalten nicht erlaubt – in HA-Pocket „Panel“ öffnen und die Freigabe erteilen", "Screen: turning it off is not allowed – open “Panel” in HA-Pocket and grant the permission"))
+            AppLog.i(tr("Bildschirm: Ausschalten nicht erlaubt – in HA-Droid „Panel“ öffnen und die Freigabe erteilen", "Screen: turning it off is not allowed – open “Panel” in HA-Droid and grant the permission"))
             return false
         }
         ctx.getSystemService(DevicePolicyManager::class.java).lockNow()

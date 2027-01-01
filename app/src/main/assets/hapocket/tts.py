@@ -57,4 +57,4 @@ class LocalTts(PocketEntity, TextToSpeechEntity):
             return "wav", await self.coordinator.local_voice.async_speak(self._part, message)
         except (OSError, KeyError, TimeoutError, aiohttp.ClientError, LocalVoiceError) as err:
             _LOGGER.warning("Lokale Sprachausgabe (%s) fehlgeschlagen: %s", self._part, err)
-            raise HomeAssistantError(f"HA-Pocket: {err}") from err
+            raise HomeAssistantError(f"HA-Droid: {err}") from err

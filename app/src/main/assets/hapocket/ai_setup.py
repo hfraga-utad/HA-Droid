@@ -1,6 +1,6 @@
 """KI-Assistent einrichten: Anbieter + API-Schlüssel + Modell → fertige Einbindung in Home Assistant.
 
-Die Seite „HA-Pocket“ → „Sprache“ ruft das über Websocket auf. Eingerichtet wird mit den Einbindungen,
+Die Seite „HA-Droid“ → „Sprache“ ruft das über Websocket auf. Eingerichtet wird mit den Einbindungen,
 die Home Assistant selbst mitbringt (deren eigene Einrichtungs-Schritte, nichts Nachgebautes):
 
   gemini     → google_generative_ai_conversation  (antwortet, hört, spricht)

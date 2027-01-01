@@ -118,12 +118,14 @@ jobs:
           "$APKSIGNER" verify --print-certs app/build/outputs/apk/debug/app-debug.apk | grep -E 'Signer #1 certificate (DN|SHA-256)' || true
 
       - name: APK umbenennen
-        run: cp app/build/outputs/apk/debug/app-debug.apk HA-Pocket.apk
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk HA-Droid.apk
+          cp HA-Droid.apk HA-Pocket.apk   # Apps bis 0.1.118 holen ihr Update unter dem alten Namen
 
       # Für das Update in der App: Versionsnummer und Prüfsumme der APK
       - name: version.json schreiben
         run: |
-          SHA=$(sha256sum HA-Pocket.apk | cut -d" " -f1)
+          SHA=$(sha256sum HA-Droid.apk | cut -d" " -f1)
           BUILD=$(( ${{ github.run_number }} + 100 ))   # wie in app/build.gradle.kts
           printf '{"versionCode":%s,"versionName":"0.1.%s","sha256":"%s","commit":"%s"}\n' \
             "$BUILD" "$BUILD" "$SHA" "${{ github.sha }}" > version.json
@@ -139,7 +141,7 @@ jobs:
         run: |
           ./scripts/release-notes.sh "0.1.$(( ${{ github.run_number }} + 100 ))" > release-notes.md
           gh release delete aktuell --yes --cleanup-tag || true
-          gh release create aktuell HA-Pocket.apk version.json \
-            --title "HA-Pocket 0.1.$(( ${{ github.run_number }} + 100 )) (Beta)" \
+          gh release create aktuell HA-Droid.apk HA-Pocket.apk version.json \
+            --title "HA-Droid 0.1.$(( ${{ github.run_number }} + 100 )) (Beta)" \
             --notes-file release-notes.md \
             --target "${{ github.sha }}" --prerelease

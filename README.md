@@ -1,14 +1,17 @@
-<p align="center"><img src="docs/img/banner.svg" alt="HA-Pocket – Home Assistant, Zigbee, ESP32-C6, Android" width="100%"></p>
+<p align="center"><img src="docs/img/banner.svg" alt="HA-Droid – Home Assistant, Zigbee, ESP32-C6, Android" width="100%"></p>
 
-<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a> · 🌐 <a href="https://ha-pocket.de">ha-pocket.de</a></p>
+<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a></p>
 
-# HA-Pocket
+# HA-Droid
 
 **Dein altes Handy oder Tablet wird zur Smart-Home-Zentrale.**
-HA-Pocket lässt den echten Home-Assistant-Server als normale Android-App laufen – ohne Root, ohne
+HA-Droid lässt den echten Home-Assistant-Server als normale Android-App laufen – ohne Root, ohne
 Bastelrechner, ohne Kommandozeile. Und mit einem ESP32-C6 für ein paar Euro kommt Zigbee gleich mit.
 
-> **Inoffizielles Community-Projekt.** HA-Pocket steht in keiner Verbindung zu Home Assistant,
+> **Aufgebaut auf [HA-Pocket von DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid ist eine eigenständige Fassung mit eigenem
+> Namen und Aussehen. [Was sie ändert](docs/NEUIGKEITEN.md)
+
+> **Inoffizielles Community-Projekt.** HA-Droid steht in keiner Verbindung zu Home Assistant,
 > Nabu Casa oder der Open Home Foundation und wird von ihnen weder unterstützt noch geprüft.
 
 > **Stand: Beta.** Läuft bei uns im Dauerbetrieb, ist aber noch jung. Bitte Backups einrichten.
@@ -33,12 +36,12 @@ Bastelrechner, ohne Kommandozeile. Und mit einem ESP32-C6 für ein paar Euro kom
 
 <p align="center"><img src="docs/img/esp32-flash.svg" alt="1: ESP32-C6 per USB-C anstecken. 2: In der App flashen. 3: Abziehen – Zigbee läuft über Bluetooth." width="100%"></p>
 
-**Das ist der Teil, auf den wir stolz sind:** Ein ESP32-C6 kostet wenige Euro – und HA-Pocket
+**Das ist der Teil, auf den wir stolz sind:** Ein ESP32-C6 kostet wenige Euro – und HA-Droid
 macht daraus in etwa 12 Sekunden einen Zigbee-Funkstick. Ohne PC, ohne Flash-Programm, ohne Knöpfe
 am Board zu drücken.
 
 1. **Anstecken:** ESP32-C6 per USB-C ans Handy oder Tablet.
-2. **Flashen:** In der App auf **„ESP“** tippen, dann auf **„Flashen“**. Die Firmware steckt schon
+2. **Flashen:** In der App auf **„Mehr“ → „Zigbee-Funkstick flashen“** tippen, dann auf **„Flashen“**. Die Firmware steckt schon
    in der App.
 3. **Abziehen:** Den ESP an irgendein USB-Netzteil hängen – irgendwo in der Wohnung, wo der
    Zigbee-Empfang gut ist. Er verbindet sich **per Bluetooth** von selbst mit deinem Gerät.
@@ -58,9 +61,9 @@ Was dabei im Hintergrund passiert:
 
 ---
 
-## Neu: die HA-Pocket-Seite in Home Assistant
+## Neu: die HA-Droid-Seite in Home Assistant
 
-HA-Pocket bekommt einen eigenen Platz in der Seitenleiste von Home Assistant. Dort siehst du auf
+HA-Droid bekommt einen eigenen Platz in der Seitenleiste von Home Assistant. Dort siehst du auf
 einen Blick, wie es dem Gerät geht, und stellst alles ein, was das Tablet an der Wand betrifft.
 
 <table>
@@ -85,11 +88,11 @@ einen Blick, wie es dem Gerät geht, und stellst alles ein, was das Tablet an de
   OpenAI, Claude, OpenRouter oder Mistral – Schlüssel einfügen, Modell wählen, fertig.
 - **Wandpanel-Modus:** Vollbild ohne Leisten – das Tablet an der Wand zeigt nur dein Dashboard.
   Bildschirm an/aus, Helligkeit und Standby lassen sich aus Home Assistant steuern.
-- **Eigene Erweiterung in Home Assistant:** wird automatisch entdeckt („Entdeckt: HA-Pocket“) und
+- **Eigene Erweiterung in Home Assistant:** wird automatisch entdeckt („Entdeckt: HA-Droid“) und
   zeigt Akku, Akku-Temperatur, Laden, Zigbee-Verbindung, freien Speicher und Updates.
 - **Backups:** über Home Assistant selbst, zum Beispiel nach OneDrive (nur anmelden).
 - **Erweiterungen aus der Community:** über den in Home Assistant eingebauten Marketplace.
-- **Keine Datensammlung:** HA-Pocket sendet nichts an uns.
+- **Keine Datensammlung:** HA-Droid sendet nichts an uns.
 
 ## Was du brauchst
 
@@ -108,7 +111,7 @@ Getestet auf: Motorola moto g05 (Android 15), Redmi Pad 2 (Android 16), ZTE Blad
 
 ## Tester gesucht – sag uns, wie es bei dir läuft
 
-HA-Pocket ist eine **offene Beta**. Bei uns läuft es stabil, aber bisher nur auf drei Geräten –
+HA-Droid ist eine **offene Beta**. Bei uns läuft es stabil, aber bisher nur auf drei Geräten –
 jede Rückmeldung von einem weiteren Handy oder Tablet hilft enorm.
 
 **Besonders spannend:** Samsung, Google Pixel, Xiaomi, Motorola, Huawei/Honor, Oppo/OnePlus –
@@ -123,7 +126,7 @@ Schreib kurz dazu:
 
 ## Loslegen
 
-1. **[HA-Pocket.apk herunterladen](../../releases/tag/aktuell)** und installieren.
+1. **[HA-Droid.apk herunterladen](../../releases/tag/aktuell)** und installieren.
 2. App öffnen, **„Start“ 3 Sekunden halten**.
 3. Der Willkommens-Bildschirm führt dich durch den Rest.
 
@@ -131,7 +134,7 @@ Die ausführliche Anleitung mit allen Schritten und Stolpersteinen: **[docs/ANLE
 
 ## Bekannte Grenzen
 
-- **Keine Add-ons, kein Supervisor.** HA-Pocket entspricht „Home Assistant Container“. Was man
+- **Keine Add-ons, kein Supervisor.** HA-Droid entspricht „Home Assistant Container“. Was man
   sonst als Add-on hätte (Zigbee2MQTT, Mosquitto), bringt die App selbst mit.
 - **Nicht im Play Store.** Die Technik dahinter (ein Linux im App-Ordner) erlaubt Google dort
   nicht. Beim Installieren warnt Android deshalb vor einer „unbekannten App“.
@@ -152,7 +155,7 @@ Die ausführliche Anleitung mit allen Schritten und Stolpersteinen: **[docs/ANLE
 - Eigener Code: **Apache-Lizenz 2.0** (`LICENSE`, `NOTICE`)
 - Firmware in `firmware/`: MIT (Grundlage [esp-coordinator](https://github.com/tostmann/esp-coordinator))
 - Fremde Bestandteile wie proot (GPL-2.0) und talloc (LGPL-3.0) samt Quellcode-Hinweis:
-  [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) – auch in der App unter Hilfe → „Über HA-Pocket & Lizenzen“.
+  [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) – auch in der App unter Hilfe → „Über HA-Droid & Lizenzen“.
 
 „Home Assistant“ ist eine Marke ihres jeweiligen Inhabers.
 
@@ -165,6 +168,3 @@ Die ausführliche Anleitung mit allen Schritten und Stolpersteinen: **[docs/ANLE
 [HomeAssistant-Termux](https://github.com/huytungst/HomeAssistant-Termux),
 [Home-Assistant-For-Android](https://github.com/clutchthrower/Home-Assistant-For-Android)
 
----
-
-<p align="center"><a href="https://github.com/DrSilv"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/img/drsilv-dunkel.svg"><img src="docs/img/drsilv-hell.svg" alt="DrSilv" height="36"></picture></a><br><sub>Ein Projekt von DrSilv</sub></p>

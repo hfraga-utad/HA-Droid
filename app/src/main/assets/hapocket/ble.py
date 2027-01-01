@@ -73,7 +73,7 @@ class PhoneBluetooth:
                     payload[:6].hex(":").upper(), int.from_bytes(payload[6:7], signed=True), adv.local_name,
                     adv.service_uuids, adv.service_data, adv.manufacturer_data, adv.tx_power, {}, MONOTONIC_TIME())
 
-        scanner = PhoneScanner(self._source(), "HA-Pocket", None, False)
+        scanner = PhoneScanner(self._source(), "HA-Droid", None, False)
         undo = [async_register_scanner(self.hass, scanner), scanner.async_setup()]
         try:
             while True:

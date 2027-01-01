@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap
  * Änderung über `POST /timer`, die App zeigt den Countdown und klingelt, wenn Home Assistant „abgelaufen“
  * meldet. Abbrechen am Gerät geht über den Ton-Strom zurück an Home Assistant (Päckchen-Art 4).
  *
- * Wecker stellt man auf der Seite „HA-Pocket“ → „Wecker“. Die App weckt selbst (AlarmManager) – auch
+ * Wecker stellt man auf der Seite „HA-Droid“ → „Wecker“. Die App weckt selbst (AlarmManager) – auch
  * wenn Home Assistant gerade nicht läuft.
  *
  * Klingeln: Weckton des Geräts oder Piepen, auf Wunsch langsam lauter, über den Wecker-Kanal von
@@ -325,7 +325,7 @@ object Clock {
                 setSound(null, null); enableVibration(false)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             })
-            if (!nm.areNotificationsEnabled()) AppLog.i(tr("Klingeln: Benachrichtigungen sind für HA-Pocket ausgeschaltet – „Stopp“ gibt es nur in der App und in Home Assistant", "Ringing: notifications are turned off for HA-Pocket – “Stop” is only available in the app and in Home Assistant"))
+            if (!nm.areNotificationsEnabled()) AppLog.i(tr("Klingeln: Benachrichtigungen sind für HA-Droid ausgeschaltet – „Stopp“ gibt es nur in der App und in Home Assistant", "Ringing: notifications are turned off for HA-Droid – “Stop” is only available in the app and in Home Assistant"))
             val open = PendingIntent.getActivity(app, 9, Intent(app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
             fun action(text: String, what: String) = Notification.Action.Builder(null as android.graphics.drawable.Icon?, text,
                 PendingIntent.getBroadcast(app, 10, Intent(app, AlarmReceiver::class.java).setAction(what), PendingIntent.FLAG_IMMUTABLE)).build()

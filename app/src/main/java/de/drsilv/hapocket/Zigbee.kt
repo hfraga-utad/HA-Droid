@@ -79,7 +79,7 @@ class Zigbee(private val ctx: Context, private val paths: Paths) {
             if (!passwd(p).exists()) passwd(p).writeText("")
             lockPasswd(p)
             val ips = lanAddresses()
-            val text = "# Von HA-Pocket geschrieben (MQTT im Netzwerk) – wird bei jeder Änderung ersetzt.\n" +
+            val text = "# Von HA-Droid geschrieben (MQTT im Netzwerk) – wird bei jeder Änderung ersetzt.\n" +
                 "persistence true\npersistence_location /config/mosquitto/\n" +
                 "password_file /config/mosquitto/passwd\n" +
                 "listener 1883 127.0.0.1\nlistener_allow_anonymous true\n" +
@@ -281,7 +281,7 @@ class Zigbee(private val ctx: Context, private val paths: Paths) {
         val mq = File(paths.config, "mosquitto").apply { mkdirs() }
         File(mq, "mosquitto.conf").let {
             if (!it.exists()) it.writeText(
-                "# Von HA-Pocket angelegt. Nur vom Handy selbst erreichbar.\n" +
+                "# Von HA-Droid angelegt. Nur vom Handy selbst erreichbar.\n" +
                     "listener 1883 127.0.0.1\n" +
                     "allow_anonymous true\n" +
                     "persistence true\n" +
@@ -291,7 +291,7 @@ class Zigbee(private val ctx: Context, private val paths: Paths) {
         val z = File(paths.config, "zigbee2mqtt").apply { mkdirs() }
         File(z, "configuration.yaml").let {
             if (!it.exists()) it.writeText(
-                "# Von HA-Pocket angelegt.\n" +
+                "# Von HA-Droid angelegt.\n" +
                     "version: 4\n" +
                     "homeassistant:\n  enabled: true\n" +
                     "mqtt:\n  base_topic: zigbee2mqtt\n  server: mqtt://127.0.0.1:1883\n" +

@@ -78,7 +78,7 @@ class PocketCoreUpdate(PocketUpdate):
         # automatischen Backups); klappt das nicht, wird nicht aktualisiert.
         from .health import async_backup_now
         try:
-            await async_backup_now(self.hass, f"{tr(self.hass, 'HA-Pocket vor Update', 'HA-Pocket before update')} {self.latest_version or ''}".strip())
+            await async_backup_now(self.hass, f"{tr(self.hass, 'HA-Droid vor Update', 'HA-Droid before update')} {self.latest_version or ''}".strip())
         except Exception as err:  # noqa: BLE001
             raise HomeAssistantError(tr(
                 self.hass, f"Backup vor dem Update fehlgeschlagen, Update abgebrochen: {err}",
@@ -87,12 +87,12 @@ class PocketCoreUpdate(PocketUpdate):
 
 
 class PocketAppUpdate(PocketUpdate):
-    """Die HA-Pocket-App selbst. Android verlangt zum Installieren ein Antippen am Gerät."""
+    """Die HA-Droid-App selbst. Android verlangt zum Installieren ein Antippen am Gerät."""
 
     _running_key = "app_update_running"
     _attr_supported_features = UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS
-    _attr_title = "HA-Pocket App"
-    _attr_release_url = "https://github.com/DrSilv/HA-Pocket/releases/tag/aktuell"
+    _attr_title = "HA-Droid App"
+    _attr_release_url = "https://github.com/hfraga-utad/HA-Pocket-Plus/releases/tag/aktuell"
 
     @property
     def installed_version(self) -> str | None:
@@ -143,10 +143,10 @@ class PocketZ2mUpdate(PocketUpdate):
     async def async_release_notes(self) -> str | None:
         return tr(
             self.hass,
-            "Vor dem Update macht HA-Pocket ein Backup und sichert die Zigbee2MQTT-Daten. "
+            "Vor dem Update macht HA-Droid ein Backup und sichert die Zigbee2MQTT-Daten. "
             "Startet die neue Version nicht, läuft automatisch wieder die alte. "
             "Das Zigbee-Netz und der Funkstick bleiben unverändert – nichts muss neu angelernt werden.",
-            "Before the update HA-Pocket makes a backup and saves the Zigbee2MQTT data. "
+            "Before the update HA-Droid makes a backup and saves the Zigbee2MQTT data. "
             "If the new version does not start, the old one runs again automatically. "
             "The Zigbee network and the radio stay as they are – nothing needs to be paired again.",
         )
@@ -154,7 +154,7 @@ class PocketZ2mUpdate(PocketUpdate):
     async def _async_start_update(self) -> None:
         from .health import async_backup_now
         try:
-            await async_backup_now(self.hass, f"{tr(self.hass, 'HA-Pocket vor Zigbee2MQTT', 'HA-Pocket before Zigbee2MQTT')} {self.latest_version or ''}".strip())
+            await async_backup_now(self.hass, f"{tr(self.hass, 'HA-Droid vor Zigbee2MQTT', 'HA-Droid before Zigbee2MQTT')} {self.latest_version or ''}".strip())
         except Exception as err:  # noqa: BLE001
             raise HomeAssistantError(tr(
                 self.hass, f"Backup vor dem Update fehlgeschlagen, Update abgebrochen: {err}",

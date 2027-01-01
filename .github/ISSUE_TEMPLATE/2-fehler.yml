@@ -13,8 +13,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: "HA-Pocket-Version"
-      description: "Hilfe → „Über HA-Pocket & Lizenzen“"
+      label: "HA-Droid-Version"
+      description: "Hilfe → „Über HA-Droid & Lizenzen“"
       placeholder: "z. B. 0.1.106"
     validations:
       required: true

@@ -472,7 +472,7 @@ class HaService : Service() {
             nm.notify(CRASH_NOTIF_ID, Notification.Builder(this, CRASH_CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_hapocket)
                 .setContentTitle(tr("Home Assistant stürzt immer wieder ab", "Home Assistant keeps crashing"))
-                .setContentText(tr("HA-Pocket versucht es weiter. Tippen für das Protokoll.", "HA-Pocket keeps trying. Tap for the log."))
+                .setContentText(tr("HA-Droid versucht es weiter. Tippen für das Protokoll.", "HA-Droid keeps trying. Tap for the log."))
                 .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
                 .setOnlyAlertOnce(true)
                 .build())
@@ -563,7 +563,7 @@ class HaService : Service() {
     private fun notification(text: String): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
-            .setContentTitle("HA-Pocket")
+            .setContentTitle("HA-Droid")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_hapocket)
             .setContentIntent(open)

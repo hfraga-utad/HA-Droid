@@ -202,7 +202,7 @@ class ImageInstaller(
                 connectTimeout = 30_000
                 readTimeout = 60_000
                 setRequestProperty("Accept", accept)
-                setRequestProperty("User-Agent", "HA-Pocket")
+                setRequestProperty("User-Agent", "HA-Droid")
                 if (withAuth) token?.let { setRequestProperty("Authorization", "Bearer $it") }
                 if (rangeFrom > 0) setRequestProperty("Range", "bytes=$rangeFrom-")
             }

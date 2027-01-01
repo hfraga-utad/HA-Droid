@@ -1,4 +1,4 @@
-"""Sprachassistent: Das Gerät, auf dem HA-Pocket läuft, als Sprach-Satellit von Home Assistant.
+"""Sprachassistent: Das Gerät, auf dem HA-Droid läuft, als Sprach-Satellit von Home Assistant.
 
 Die App erkennt das Weckwort selbst und reicht danach den Ton vom Mikrofon weiter (`GET /voice/stream`,
 bleibt offen). Hier wird daraus eine Anfrage an den gewählten Assistenten; die gesprochene Antwort

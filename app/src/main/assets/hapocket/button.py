@@ -46,4 +46,4 @@ class BackupNowButton(PocketEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         from .health import async_backup_now
-        await async_backup_now(self.hass, "HA-Pocket Backup")
+        await async_backup_now(self.hass, "HA-Droid Backup")

@@ -127,8 +127,8 @@ class HeatAlarm:
             text = tr(self.hass, "So klingt der Alarm. Es ist alles in Ordnung.", "This is how the alarm sounds. Everything is fine.")
         else:
             title = tr(self.hass, f"ALARM: Akku zu heiß ({temp} °C)", f"ALARM: battery too hot ({temp} °C)")
-            text = tr(self.hass, "Sofort nach dem HA-Pocket-Gerät sehen und das Ladegerät abziehen. Brennt oder raucht es: Abstand halten, 112 rufen.",
-                      "Check on the HA-Pocket device right away and unplug the charger. If it smokes or burns: keep away and call emergency services.")
+            text = tr(self.hass, "Sofort nach dem HA-Droid-Gerät sehen und das Ladegerät abziehen. Brennt oder raucht es: Abstand halten, 112 rufen.",
+                      "Check on the HA-Droid device right away and unplug the charger. If it smokes or burns: keep away and call emergency services.")
         # Android: über den Wecker-Kanal, klingelt auch lautlos; iPhone: kritische Mitteilung (dort einmal erlauben)
         data = {"ttl": 0, "priority": "high", "channel": "alarm_stream", "tag": TAG,
                 "actions": [{"action": STOP_ACTION, "title": tr(self.hass, "Stopp", "Stop")}],

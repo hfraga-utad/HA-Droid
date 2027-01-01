@@ -83,7 +83,7 @@ class LocalApi(
     private fun announce() {
         try {
             val info = NsdServiceInfo().apply {
-                serviceName = "HA-Pocket"
+                serviceName = "HA-Droid"
                 serviceType = "_hapocket._tcp"
                 port = PORT
             }
@@ -226,7 +226,7 @@ class LocalApi(
             .put("sd_card", try { paths.sdInfo() } catch (e: Exception) { JSONObject().put("error", e.toString()) })
     }
 
-    /** Spart Android bei HA-Pocket Akku (Dienst kann dann im Tiefschlaf beendet werden)? Für die Reparatur-Hinweise. */
+    /** Spart Android bei HA-Droid Akku (Dienst kann dann im Tiefschlaf beendet werden)? Für die Reparatur-Hinweise. */
     private fun batteryOptimized(): Boolean = try {
         val pm = ctx.getSystemService(android.os.PowerManager::class.java)
         pm != null && !pm.isIgnoringBatteryOptimizations(ctx.packageName)
@@ -407,9 +407,9 @@ class LocalApi(
                 })
                 reply(200, JSONObject().put("ok", true))
             }
-            // MQTT im Netzwerk (Seite „HA-Pocket“ in Home Assistant): /mqtt/lan?on=1|0,
+            // MQTT im Netzwerk (Seite „HA-Droid“ in Home Assistant): /mqtt/lan?on=1|0,
             // /mqtt/user?name=…&password=… (anlegen/ändern), /mqtt/user?name=…&delete=1
-            // Animation zum Weckwort ohne Ton zeigen (zum Ausprobieren von der Seite „HA-Pocket“ aus)
+            // Animation zum Weckwort ohne Ton zeigen (zum Ausprobieren von der Seite „HA-Droid“ aus)
             method == "POST" && path == "/wakeword/test" -> {
                 if (WakeWord.wakeScreen(ctx)) Screen.turnOn(ctx)
                 Screen.wakeAnimation()

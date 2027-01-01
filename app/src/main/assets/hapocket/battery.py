@@ -2,7 +2,7 @@
 
 Ein Gerät, das dauerhaft am Ladegerät hängt, steht ständig bei 100 % – das lässt den Akku schnell
 altern und kann ihn aufblähen. Mit einer schaltbaren Steckdose (oder einem USB-Relais) am Ladegerät
-lädt HA-Pocket nur noch zwischen einer unteren und einer oberen Grenze.
+lädt HA-Droid nur noch zwischen einer unteren und einer oberen Grenze.
 
 Regeln:
 - Akku <= untere Grenze  → Steckdose an
@@ -163,7 +163,7 @@ class BatteryGuard:
         persistent_notification.async_create(
             self.hass,
             MESSAGES[problem][0 if german else 1],
-            title="HA-Pocket Akkuschutz" if german else "HA-Pocket battery protection",
+            title="HA-Droid Akkuschutz" if german else "HA-Droid battery protection",
             notification_id=NOTIFICATION_ID,
         )
 

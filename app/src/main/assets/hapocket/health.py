@@ -4,7 +4,7 @@ Backup: nimmt die Einstellungen der automatischen Backups (Speicherorte, Passwor
 Ist dort noch nichts eingerichtet, landet das Backup lokal auf dem Gerät.
 
 Reparatur-Hinweise (Einstellungen → System → Reparaturen), werden nach jedem Statusabruf geprüft:
-- Akku-Optimierung von Android ist für HA-Pocket an
+- Akku-Optimierung von Android ist für HA-Droid an
 - das verbundene WLAN funkt auf dem Zigbee-Kanal
 - der ESP32-C6 (Zigbee über Bluetooth) ist länger als 5 Minuten getrennt
 - kein Backup-Speicherort außerhalb des Geräts

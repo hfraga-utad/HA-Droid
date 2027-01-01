@@ -8,7 +8,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Zählt, wie viel HA-Pocket auf den Speicher schreibt (Flash nutzt sich durch Schreiben ab).
+ * Zählt, wie viel HA-Droid auf den Speicher schreibt (Flash nutzt sich durch Schreiben ab).
  *
  * Android verrät für jedes eigene Programm in /proc/<pid>/io die bisher geschriebenen Bytes
  * (Home Assistant, Zigbee2MQTT, Mosquitto, proot und die App selbst). Jede Minute werden die

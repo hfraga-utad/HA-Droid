@@ -50,7 +50,7 @@ class PocketEspLink(PocketEntity, BinarySensorEntity):
 
 
 class PocketMotion(PocketEntity, BinarySensorEntity):
-    """Bewegung vor der Kamera (Bewegungsmelder auf der HA-Pocket-Seite unter „Display“ einschalten)."""
+    """Bewegung vor der Kamera (Bewegungsmelder auf der HA-Droid-Seite unter „Display“ einschalten)."""
 
     _attr_device_class = BinarySensorDeviceClass.MOTION
 

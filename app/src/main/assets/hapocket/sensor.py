@@ -52,7 +52,7 @@ class PocketBatteryTemp(PocketEntity, SensorEntity):
 
 
 class PocketWritten(PocketEntity, SensorEntity):
-    """Wie viel HA-Pocket auf den Speicher schreibt (Flash-Speicher nutzt sich durch Schreiben ab)."""
+    """Wie viel HA-Droid auf den Speicher schreibt (Flash-Speicher nutzt sich durch Schreiben ab)."""
 
     _attr_device_class = SensorDeviceClass.DATA_SIZE
     _attr_native_unit_of_measurement = UnitOfInformation.MEGABYTES
@@ -103,7 +103,7 @@ class PocketLight(PocketEntity, SensorEntity):
 
 
 class PocketNextAlarm(PocketEntity, SensorEntity):
-    """Nächster Wecker auf dem Gerät (Reiter „Wecker“ der HA-Pocket-Seite)."""
+    """Nächster Wecker auf dem Gerät (Reiter „Wecker“ der HA-Droid-Seite)."""
 
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 

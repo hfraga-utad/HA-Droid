@@ -37,10 +37,10 @@ class OnboardingActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled", "AddJavascriptInterface")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(0x18, 0xbc, 0xf2)
-        window.navigationBarColor = Color.rgb(0x18, 0xbc, 0xf2)
+        window.statusBarColor = Color.rgb(0x75, 0x66, 0xf2)
+        window.navigationBarColor = Color.rgb(0x75, 0x66, 0xf2)
         val web = WebView(this).apply {
-            setBackgroundColor(Color.rgb(0x18, 0xbc, 0xf2))
+            setBackgroundColor(Color.rgb(0x75, 0x66, 0xf2))
             settings.javaScriptEnabled = true
             settings.allowFileAccess = true
             webViewClient = object : WebViewClient() {
@@ -75,7 +75,7 @@ class OnboardingActivity : Activity() {
         @JavascriptInterface fun openBattery() = runOnUiThread {
             val tries = mutableListOf<Intent>()
             if (isXiaomi) tries += Intent().setClassName("com.miui.securitycenter", "com.miui.appmanager.ApplicationsDetailsActivity")
-                .putExtra("package_name", packageName).putExtra("package_label", "HA-Pocket")
+                .putExtra("package_name", packageName).putExtra("package_label", "HA-Droid")
             @Suppress("BatteryLife")
             tries += Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
             tries += Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))

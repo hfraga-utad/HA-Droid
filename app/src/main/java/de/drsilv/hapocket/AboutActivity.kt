@@ -13,7 +13,7 @@ import android.widget.TextView
 import java.util.Locale
 
 /**
- * „Über HA-Pocket & Lizenzen“: Version, Hinweis „inoffiziell“ und die Lizenztexte der fremden
+ * „Über HA-Droid & Lizenzen“: Version, Hinweis „inoffiziell“ und die Lizenztexte der fremden
  * Bestandteile (liegen in assets/licenses, vom Bau dorthin kopiert – siehe scripts/fetch-proot.sh).
  */
 class AboutActivity : Activity() {
@@ -37,40 +37,42 @@ class AboutActivity : Activity() {
                 this.text = text; textSize = size; setTextColor(color)
                 typeface = if (mono) Typeface.MONOSPACE else if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 setLineSpacing(0f, 1.15f); setTextIsSelectable(true)
-                setLinkTextColor(Color.rgb(0x18, 0xbc, 0xf2))
+                setLinkTextColor(Color.rgb(0x75, 0x66, 0xf2))
                 // nur echte Adressen verlinken (sonst werden Dateinamen wie libproot.so zu Links)
                 Linkify.addLinks(this, java.util.regex.Pattern.compile("https?://[^\\s)|,]+"), null)
                 setPadding(0, 0, 0, (14 * dp).toInt())
             })
         }
 
-        add("HA-Pocket ${AppUpdater.installedName(this)}", 24f, bold = true, color = Color.WHITE)
+        add("HA-Droid ${AppUpdater.installedName(this)}", 24f, bold = true, color = Color.WHITE)
         add(
-            if (de) "Inoffizielles Community-Projekt. HA-Pocket steht in keiner Verbindung zu Home Assistant, " +
+            if (de) "Inoffizielles Community-Projekt. HA-Droid steht in keiner Verbindung zu Home Assistant, " +
                 "Nabu Casa oder der Open Home Foundation und wird von ihnen weder unterstützt noch geprüft. " +
                 "„Home Assistant“ ist eine Marke ihres jeweiligen Inhabers."
-            else "Unofficial community project. HA-Pocket is not affiliated with, endorsed by or sponsored by " +
+            else "Unofficial community project. HA-Droid is not affiliated with, endorsed by or sponsored by " +
                 "Home Assistant, Nabu Casa or the Open Home Foundation. “Home Assistant” is a trademark of its respective owner.",
             16f,
         )
         add(
-            if (de) "Quelltext, Hilfe und Fehler melden: https://github.com/DrSilv/HA-Pocket\n" +
-                "HA-Pocket sammelt keine Daten und sendet nichts an uns."
-            else "Source code, help and bug reports: https://github.com/DrSilv/HA-Pocket\n" +
-                "HA-Pocket collects no data and sends nothing to us.",
+            if (de) "Quelltext, Hilfe und Fehler melden: https://github.com/hfraga-utad/HA-Pocket-Plus\n" +
+                "HA-Droid sammelt keine Daten und sendet nichts an uns.\n\n" +
+                "Aufgebaut auf HA-Pocket von DrSilv: https://github.com/DrSilv/HA-Pocket"
+            else "Source code, help and bug reports: https://github.com/hfraga-utad/HA-Pocket-Plus\n" +
+                "HA-Droid collects no data and sends nothing to us.\n\n" +
+                "Based on HA-Pocket by DrSilv: https://github.com/DrSilv/HA-Pocket",
             15f,
         )
         add(if (de) "Lizenzen" else "Licenses", 20f, bold = true, color = Color.WHITE)
         add(
-            if (de) "HA-Pocket steht unter der Apache-Lizenz 2.0. Die App enthält Programme anderer, " +
+            if (de) "HA-Droid steht unter der Apache-Lizenz 2.0. Die App enthält Programme anderer, " +
                 "unter anderem proot (GPL-2.0) und talloc (LGPL-3.0). Einzelheiten und wo es deren Quelltext gibt:"
-            else "HA-Pocket is licensed under the Apache License 2.0. The app contains software by others, " +
+            else "HA-Droid is licensed under the Apache License 2.0. The app contains software by others, " +
                 "including proot (GPL-2.0) and talloc (LGPL-3.0). Details and where to get their source code:",
             15f,
         )
         for (name in listOf("THIRD-PARTY-NOTICES.md", "proot-versions.txt", "NOTICE.txt", "LICENSE.txt", "firmware-LICENSE.txt")) {
             val text = try { assets.open("licenses/$name").use { it.readBytes().toString(Charsets.UTF_8) } } catch (_: Exception) { continue }
-            add(name, 14f, bold = true, color = Color.rgb(0x18, 0xbc, 0xf2))
+            add(name, 14f, bold = true, color = Color.rgb(0x75, 0x66, 0xf2))
             add(text.trim(), 11f, mono = true, color = Color.rgb(209, 213, 219))
         }
 

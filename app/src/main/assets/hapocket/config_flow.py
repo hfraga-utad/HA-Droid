@@ -1,6 +1,6 @@
 """Einrichtung: ein Klick, keine Eingaben – die App ist auf demselben Gerät.
 
-Die Einstellungen (Standby, Infos unter der Uhr) stehen auf der Seite „HA-Pocket“ in der Seitenleiste.
+Die Einstellungen (Standby, Infos unter der Uhr) stehen auf der Seite „HA-Droid“ in der Seitenleiste.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="HA-Pocket", data={})
+            return self.async_create_entry(title="HA-Droid", data={})
         return self.async_show_form(step_id="user")
 
     async def async_step_zeroconf(self, discovery_info: Any) -> ConfigFlowResult:
@@ -26,5 +26,5 @@ class PocketConfigFlow(ConfigFlow, domain=DOMAIN):
         self._abort_if_unique_id_configured()
         # Neue Installation: gleich dabei, ohne Nachfrage. Später (z. B. bewusst entfernt) nur noch als Vorschlag.
         if not onboarding.async_is_onboarded(self.hass):
-            return self.async_create_entry(title="HA-Pocket", data={})
+            return self.async_create_entry(title="HA-Droid", data={})
         return await self.async_step_user()

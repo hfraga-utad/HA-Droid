@@ -33,7 +33,7 @@
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
     <application
-        android:label="HA-Pocket"
+        android:label="HA-Droid"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
@@ -63,7 +63,7 @@
         <receiver
             android:name=".ScreenAdmin"
             android:exported="true"
-            android:label="HA-Pocket: Bildschirm aus"
+            android:label="HA-Droid: Bildschirm aus"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
             <meta-data android:name="android.app.device_admin" android:resource="@xml/screen_admin" />
             <intent-filter>
@@ -74,7 +74,7 @@
         <activity
             android:name=".AboutActivity"
             android:exported="false"
-            android:label="Über HA-Pocket"
+            android:label="Über HA-Droid"
             android:theme="@android:style/Theme.Material.NoActionBar" />
 
         <activity

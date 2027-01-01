@@ -31,18 +31,18 @@ object Diagnose {
     fun share(ctx: Context) {
         val text = build(ctx)
         val dir = File(ctx.cacheDir, "diagnose").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
-        val name = "HA-Pocket-Diagnose-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date()) + ".txt"
+        val name = "HA-Droid-Diagnose-" + SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.ROOT).format(Date()) + ".txt"
         File(dir, name).writeText(text)
         // Zusätzlich in die Zwischenablage, damit man es direkt in ein GitHub-Formular einfügen kann
         try {
             ctx.getSystemService(ClipboardManager::class.java)
-                .setPrimaryClip(ClipData.newPlainText("HA-Pocket-Diagnose", text))
+                .setPrimaryClip(ClipData.newPlainText("HA-Droid-Diagnose", text))
         } catch (_: Exception) {}
         val uri = Uri.parse("content://${ctx.packageName}.diagnose/$name")
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_STREAM, uri)
-            .putExtra(Intent.EXTRA_SUBJECT, tr("HA-Pocket Diagnose", "HA-Pocket diagnostics"))
+            .putExtra(Intent.EXTRA_SUBJECT, tr("HA-Droid Diagnose", "HA-Droid diagnostics"))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         ctx.startActivity(Intent.createChooser(send, tr("Diagnose teilen", "Share diagnostics")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         AppLog.i(tr("Diagnose erstellt (${text.length / 1024} KB) und in die Zwischenablage gelegt", "Diagnostics created (${text.length / 1024} KB) and copied to the clipboard"))
@@ -53,7 +53,7 @@ object Diagnose {
         val mi = ActivityManager.MemoryInfo().also { ctx.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
         val ha = try { paths.installedMarker.readLines().getOrNull(1)?.trim() } catch (_: Exception) { null }
         val sb = StringBuilder()
-        sb.appendLine(tr("HA-Pocket Diagnose – ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())}", "HA-Pocket diagnostics – ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())}"))
+        sb.appendLine(tr("HA-Droid Diagnose – ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())}", "HA-Droid diagnostics – ${SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date())}"))
         sb.appendLine("App: ${AppUpdater.installedName(ctx)}")
         sb.appendLine(tr("Gerät: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})", "Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})"))
         sb.appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), Kernel ${System.getProperty("os.version")}")
@@ -119,7 +119,7 @@ object Diagnose {
 class DiagnoseProvider : ContentProvider() {
     private fun file(uri: Uri): File? {
         val name = uri.lastPathSegment ?: return null
-        if (!name.matches(Regex("HA-Pocket-Diagnose-[0-9-]+\\.txt"))) return null
+        if (!name.matches(Regex("HA-Droid-Diagnose-[0-9-]+\\.txt"))) return null
         return File(File(context!!.cacheDir, "diagnose"), name).takeIf { it.exists() }
     }
     override fun onCreate() = true
