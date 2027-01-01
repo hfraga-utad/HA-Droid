@@ -13,16 +13,16 @@ app. You can talk to it, hang it on the wall, and let it look after its own batt
 ## Up and running in three steps
 
 1. **Install** [HA-Droid.apk](../../releases/download/aktuell/HA-Droid.apk) on a 64-bit phone or tablet with Android 8 or newer.
-2. **Hold “Start” for 3 seconds.** The app downloads the official Home Assistant and sets it up. That takes a few minutes.
+2. **Tap “Start”.** The app downloads the official Home Assistant and sets it up. That takes a few minutes.
 3. **Follow the welcome screens.** Every other device on your Wi-Fi can then open Home Assistant too.
 
 You need about 3 GB of free storage and 3 GB of memory. Keep the phone on a charger.
 
 ## What it looks like
 
-<p align="center"><img src="docs/img/app.jpg" alt="Four phone screens showing the HA-Droid page: Overview, Voice, Screen and System" width="100%"></p>
+<p align="center"><img src="docs/img/app.jpg" alt="Four phone screens showing the “Phone settings” page: Overview, Voice, Screen and System" width="100%"></p>
 
-<p align="center"><sub>The HA-Droid page inside Home Assistant, with sample data</sub></p>
+<p align="center"><sub>The “Phone settings” page inside Home Assistant, with sample data</sub></p>
 
 ## What it does
 
@@ -71,7 +71,7 @@ plus up to three values from your home. A tap wakes it. The camera can wake it t
 
 <p align="center"><img src="docs/img/esp32-flash.svg" alt="1: plug the ESP32-C6 into the phone. 2: flash it in the app, about 12 seconds. 3: unplug it, done." width="100%"></p>
 
-Plug an ESP32-C6 into the phone and choose **More → Flash Zigbee radio**. Afterwards it only needs a USB charger, anywhere
+Plug an ESP32-C6 into the phone and choose **Advanced → Flash Zigbee radio**. Afterwards it only needs a USB charger, anywhere
 in Bluetooth range of the phone. Zigbee2MQTT and the MQTT server are set up for you.
 
 <p align="center"><img src="docs/img/aufbau.svg" alt="Home Assistant, Zigbee2MQTT and Mosquitto run on the phone. Encrypted Bluetooth leads to the ESP32-C6, which talks Zigbee to your devices." width="100%"></p>

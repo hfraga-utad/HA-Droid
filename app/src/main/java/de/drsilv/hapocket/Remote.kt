@@ -78,7 +78,7 @@ object Remote {
         if (s != state || d != detail) AppLog.i(tr("Fernzugriff: ", "Remote access: ") + when (s) {
             "installing" -> tr("wird eingerichtet", "being set up")
             "starting" -> tr("startet", "starting")
-            "needs_login" -> tr("Anmeldung nötig", "sign-in required") + if (authUrl.isNotEmpty()) tr(" (Link auf der HA-Droid-Seite)", " (link on the HA-Droid page)") else ""
+            "needs_login" -> tr("Anmeldung nötig", "sign-in required") + if (authUrl.isNotEmpty()) tr(" (Link auf der Seite „Handy-Einstellungen“)", " (link on the page “Phone settings”)") else ""
             "running" -> tr("verbunden", "connected") + if (ip.isNotEmpty()) tr(" – Home Assistant unter http://$ip:8123", " – Home Assistant at http://$ip:8123") else ""
             "error" -> "Problem: $d"
             else -> tr("aus", "off")

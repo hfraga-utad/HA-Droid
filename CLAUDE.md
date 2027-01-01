@@ -800,3 +800,13 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - Repository is `hfraga-utad/HA-Droid`; `README.md` is English only (user's wish, no German README). Rewritten from scratch on
   2027-01-01 so it no longer resembles the original's; keep the table “How finished is it?” up to date. `docs/img/app.jpg` shows sample data.
 - Check on a device: update from 0.1.118, “More” menu, icon, `hass-more-info` window from “View”, link to Voice assistants.
+
+## 2027-01-01 – No start menu, clear names, no lamp (0.1.123, integration 0.32.0, untested on a device)
+- `MainActivity`: no button bar any more. `buildStart()`/`refreshStart()` = start screen over the web view while HA is not ready;
+  `showAdvanced()` = everything technical; `open(what)` is used by LocalApi `POST /app/open?what=`, the notification and the crash notice.
+  New: `POST /panel?on=`, `POST /ha/stop`, status `panel_mode`, `tablet`. `HaService.working/waiting` tell the start screen what to show.
+- Sidebar: `panel_title()` names our page; `frontend/sidebar.js` renames HA's own “Settings” by CSS only (HA has no option for it;
+  selector `#sidebar-config .item-text`, checked with 2026.12.4). If HA changes the sidebar, the original name simply stays.
+- `light.py` is gone; the old light entity is removed from the registry at setup. Never register the screen as a light again.
+- **Tested (PC):** HA 2026.12.4 in a browser with a simulated app. **Check on a device:** first start, Start/Stop, crash pause, “Advanced”
+  from all three places, back button, standby and full screen without the button bar, flashing (log opens).

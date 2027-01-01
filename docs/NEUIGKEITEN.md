@@ -4,6 +4,15 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.123
+
+- **No more start menu.** Home Assistant now fills the app right away. While it starts you see a simple screen with the progress, and a **Start** button if it is off.
+- **Everything technical is under “Advanced”:** stop, log, full screen, Zigbee2MQTT, flashing, ESPHome, background operation, help. You find it on the start screen, on the HA-Droid notification and in Home Assistant under “Phone settings” → “System”.
+- **Clear names in the sidebar:** “HA-Droid” is now **“Phone settings”** (“Tablet settings” on a tablet), and Home Assistant's own “Settings” is called **“General HA settings”**. Names follow the language of Home Assistant.
+- **The phone is no longer a lamp.** Its screen used to be a light, so “turn off all lights” switched it off too. It is now a switch (“Screen”) plus a number (“Screen brightness”). **Automations that used the old light need the new switch.**
+- Full screen (wall panel) can be switched on the “Screen” tab. Zigbee2MQTT and the flasher open from the “Devices” tab.
+- Stopping asks for confirmation instead of a 3-second press.
+
 ## 0.1.122
 
 - The release now contains only HA-Droid.apk. If you still have 0.1.118 or older, install HA-Droid.apk once by hand; your data stays. Nothing else changed.

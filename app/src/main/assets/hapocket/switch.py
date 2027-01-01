@@ -1,4 +1,7 @@
-"""Schalter für den Wandpanel-Betrieb: "Bildschirm bleibt an", Standby jetzt, Standby automatisch."""
+"""Schalter für den Bildschirm: an/aus, Vollbild (Wandpanel), "bleibt an", Standby jetzt, Standby automatisch.
+
+Der Bildschirm war bis 0.1.122 eine dimmbare Lampe – „alle Lichter aus“ schaltete ihn damit aus.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +19,8 @@ from .entity import PocketEntity
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback) -> None:
     c = entry.runtime_data
     async_add_entities([
+        PocketSwitch(c, "screen", "mdi:cellphone", "/screen?on={v}", None),
+        PocketSwitch(c, "panel_mode", "mdi:fullscreen", "/panel?on={v}", EntityCategory.CONFIG),
         PocketSwitch(c, "screen_keep_on", "mdi:monitor-lock", "/screen/keep_on?value={v}", EntityCategory.CONFIG),
         # Standby = schwarzes Bild (oder gedimmte Uhr) bei kleinster Helligkeit; Antippen weckt
         PocketSwitch(c, "standby", "mdi:sleep", "/standby?on={v}", None),
@@ -32,7 +37,7 @@ class PocketSwitch(PocketEntity, SwitchEntity):
 
     @property
     def is_on(self) -> bool | None:
-        v = self.data.get(self._key)
+        v = self.data.get("screen_on" if self._key == "screen" else self._key)
         return None if v is None else bool(v)
 
     async def async_turn_on(self, **kwargs: Any) -> None:

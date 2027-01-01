@@ -178,7 +178,7 @@ class Zigbee(private val ctx: Context, private val paths: Paths) {
                     } catch (_: InterruptedException) {}
                 }, "mqtt-lan").apply { isDaemon = true; start() }
                 Thread.sleep(3000)
-                AppLog.i(tr("Zigbee: Oberfläche von Zigbee2MQTT in der App über den Knopf „Zigbee“", "Zigbee: open the Zigbee2MQTT interface in the app with the “Zigbee” button"))
+                AppLog.i(tr("Zigbee: Oberfläche von Zigbee2MQTT in der App über „Erweitert“", "Zigbee: open the Zigbee2MQTT interface in the app under “Advanced”"))
                 Z2mUpdate.resumeProbation(paths, this)
                 loop(
                     "Zigbee2MQTT", 30,

@@ -66,12 +66,13 @@
         "name": "Motion"
       }
     },
-    "light": {
+    "switch": {
       "screen": {
         "name": "Screen"
-      }
-    },
-    "switch": {
+      },
+      "panel_mode": {
+        "name": "Full screen (wall panel)"
+      },
       "screen_keep_on": {
         "name": "Keep screen on"
       },
@@ -85,6 +86,9 @@
     "number": {
       "standby_after": {
         "name": "Standby after"
+      },
+      "screen_brightness": {
+        "name": "Screen brightness"
       }
     },
     "select": {
@@ -149,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "Android battery optimization is on for HA-Droid",
-      "description": "Android may stop or throttle HA-Droid while the device sleeps. Home Assistant is then unreachable at times and automations don't run.\n\nFix: In the HA-Droid app tap “More” → “Allow running in the background” and choose “Don't optimize” or “No restrictions”. On Samsung, Xiaomi and Huawei also allow autostart."
+      "description": "Android may stop or throttle HA-Droid while the device sleeps. Home Assistant is then unreachable at times and automations don't run.\n\nFix: Open “Phone settings” in the sidebar → “System” → “Advanced” → “Allow running in the background” (on the phone itself) and choose “Don't optimize” or “No restrictions”. On Samsung, Xiaomi and Huawei also allow autostart."
     },
     "wifi_on_zigbee_channel": {
       "title": "Wi-Fi transmits on the Zigbee channel",
@@ -161,19 +165,19 @@
     },
     "no_offsite_backup": {
       "title": "No backup outside this device",
-      "description": "Backups are only stored on this device (or its SD card). If it is lost or broken, all settings are gone.\n\nFix: Page “HA-Droid” → tab “System” → “Backup” → “Set up OneDrive”, or pick a cloud location under Settings → System → Backups and tick it for automatic backups."
+      "description": "Backups are only stored on this device (or its SD card). If it is lost or broken, all settings are gone.\n\nFix: Page “Phone settings” → tab “System” → “Backup” → “Set up OneDrive”, or pick a cloud location under Settings → System → Backups and tick it for automatic backups."
     },
     "local_voice_none": {
       "title": "Local voice does not work here",
-      "description": "Home Assistant is set to “{language}”. There is neither local speech recognition nor a local voice for it on this device, so the voice assistant will not work without internet.\n\nWhat works: set up an online provider (Google Gemini or OpenAI) under “HA-Droid” → “Voice”."
+      "description": "Home Assistant is set to “{language}”. There is neither local speech recognition nor a local voice for it on this device, so the voice assistant will not work without internet.\n\nWhat works: set up an online provider (Google Gemini or OpenAI) under “Phone settings” → “Voice”."
     },
     "local_voice_no_stt": {
       "title": "No local speech recognition for your language",
-      "description": "Home Assistant is set to “{language}”. There is no local speech recognition for it. Without internet the device can speak, but not listen.\n\nWhat works: set up an online provider (Google Gemini or OpenAI) for listening under “HA-Droid” → “Voice”."
+      "description": "Home Assistant is set to “{language}”. There is no local speech recognition for it. Without internet the device can speak, but not listen.\n\nWhat works: set up an online provider (Google Gemini or OpenAI) for listening under “Phone settings” → “Voice”."
     },
     "local_voice_no_tts": {
       "title": "No local voice for your language",
-      "description": "Home Assistant is set to “{language}”. There is no local voice for it, and the device's own text-to-speech has none either. The device understands you but cannot answer.\n\nWhat works: install voice data for this language in Android under “Text-to-speech”, or set up an online provider for speaking under “HA-Droid” → “Voice”."
+      "description": "Home Assistant is set to “{language}”. There is no local voice for it, and the device's own text-to-speech has none either. The device understands you but cannot answer.\n\nWhat works: install voice data for this language in Android under “Text-to-speech”, or set up an online provider for speaking under “Phone settings” → “Voice”."
     }
   }
 }

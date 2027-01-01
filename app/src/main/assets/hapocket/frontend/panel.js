@@ -18,9 +18,10 @@ const TEXT = {
   de: {
     tabs: { overview: "Übersicht", display: "Bildschirm", voice: "Sprache", clock: "Wecker & Timer", devices: "Geräte", system: "System" },
     open: "Öffnen", view: "Ansehen", noUpd: "Alles ist aktuell.", perDay2: "Durchschnitt pro Tag", adv: "Erweitert", wwAddHead: "Weckwort hinzufügen",
-    idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Panel-Modus der App (Knopf „Panel“).", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
+    idle: "Wenn niemand ihn berührt", idleHint: "Gilt im Vollbild.", idleDo: { device: "Wie am Gerät eingestellt", bright: "Bleibt hell", standby: "Geht in den Standby" },
     parts: "Hören, Antworten und Sprechen einzeln wählen", partsHint: "In Home Assistant unter Einstellungen → Sprachassistenten den Assistenten „{n}“ antippen.",
     nStick: "Der Zigbee-Funkstick ist getrennt.", nHeat: "Der Akku ist zu warm.",
+    where: "Hier stellst du dieses Gerät und die App HA-Droid ein. Lampen, Räume, Automationen und Benutzer findest du in den Einstellungen von Home Assistant.", whereGo: "Allgemeine HA-Einstellungen", full: "Vollbild (Wandpanel)", fullHint: "Home Assistant füllt den ganzen Bildschirm, ohne Leisten. Verlassen mit dem runden Knopf unten rechts.", advHint: "Selten nötig. Die Knöpfe öffnen etwas in der App am Gerät.", stopHa: "Home Assistant stoppen", stopHint: "Alles ist aus, bis du am Gerät wieder auf „Start“ tippst. Neu starten geht unter Einstellungen → System.", stopAsk: "Home Assistant stoppen? Automationen, Zigbee und der Zugriff von anderen Geräten sind dann aus. Einschalten geht nur am Gerät selbst: HA-Droid öffnen, „Start“.", stopping: "Home Assistant wird beendet", opened: "Am Gerät geöffnet", notOpen: "Öffne zuerst HA-Droid am Gerät und lass den Bildschirm an", z2mOpen: "Zigbee2MQTT öffnen", flash: "Funkstick flashen", acts: {"background": "Hintergrundbetrieb erlauben", "log": "Protokoll ansehen", "diagnose": "Diagnose teilen", "help": "Hilfe"},
     sub: "Home Assistant auf diesem Gerät",
     ok: "Alles in Ordnung", upd: "Update verfügbar", off: "App antwortet nicht", noStick: "Zigbee-Funkstick getrennt",
     battery: "Akku", charging: "lädt", discharging: "auf Akku", free: "Freier Speicher",
@@ -38,14 +39,14 @@ const TEXT = {
     infos: "Infos unter der Uhr",
     infosHint: "Bis zu drei Einträge. Die Beschriftung ist frei wählbar – ohne Beschriftung steht nur der Wert da.",
     entity: "Eintrag suchen (Name oder ID)", label: "Beschriftung", remove: "Entfernen", unknown: "Diesen Eintrag gibt es nicht",
-    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Panel-Modus", brightAuto: "Wie am Gerät", brightDev: "wie am Gerät", 
-    stickHint: "Der ESP32-C6 ist per Bluetooth mit diesem Gerät verbunden. Die Oberfläche von Zigbee2MQTT öffnest du in der App über den Knopf „Zigbee“.",
+    screen: "Bildschirm", screenOn: "Bildschirm eingeschaltet", brightness: "Helligkeit im Vollbild", brightAuto: "Wie am Gerät", brightDev: "wie am Gerät", 
+    stickHint: "Der ESP32-C6 ist per Bluetooth mit diesem Gerät verbunden. Neue Geräte lernst du in Zigbee2MQTT an.",
     restart: "Zigbee2MQTT neu starten",
     mqtt: "MQTT im Netzwerk",
     mqttHint: "Der eingebaute MQTT-Server ist normalerweise nur für dieses Gerät da. Eingeschaltet erreichen ihn auch andere Geräte im WLAN – nur mit Benutzer und Passwort.",
     mqttAllow: "MQTT im Netzwerk erlauben", mqttAddr: "Adresse für andere Geräte", port: "Port 1883", noWifi: "kein WLAN",
     users: "Benutzer", noUsers: "Noch kein Benutzer angelegt.", user: "Benutzername", pass: "Passwort (mind. 8 Zeichen)", addUser: "Benutzer speichern",
-    mqttNeed: "Der MQTT-Server gehört zu Zigbee. Richte zuerst Zigbee ein (in der App über „Mehr“ → „Zigbee-Funkstick flashen“).",
+    mqttNeed: "Der MQTT-Server gehört zu Zigbee. Richte zuerst Zigbee ein (oben: „Funkstick flashen“).",
     saved: "Gespeichert", failed: "Das hat nicht geklappt", sent: "Erledigt",
     wake: "Weckwort",
     wakeHint: "Das Gerät hört auf ein Weckwort – direkt auf dem Gerät, ohne Internet. Es wird nichts aufgezeichnet oder gesendet.",
@@ -54,7 +55,7 @@ const TEXT = {
     sensHint: "Empfindlicher heißt: Das Gerät reagiert leichter, aber auch öfter aus Versehen.",
     wakeDo: "Beim Weckwort", wakeBeep: "Kurzer Ton", wakeScreen: "Bildschirm wecken (beendet auch den Standby)",
     wakeState: "Zustand", wakeLast: "Zuletzt erkannt", never: "noch nie",
-    anim: "Animation", animHint: "Läuft auf dem Bildschirm, sobald das Weckwort erkannt wird – wenn HA-Droid am Gerät im Vordergrund ist (zum Beispiel im Panel-Modus). Antippen schließt sie.",
+    anim: "Animation", animHint: "Läuft auf dem Bildschirm, sobald das Weckwort erkannt wird – wenn HA-Droid am Gerät im Vordergrund ist (zum Beispiel im Vollbild). Antippen schließt sie.",
     animKind: "Was soll laufen?", animNone: "Nichts", animEclipse: "Eclipse", animCustom: "Eigene Datei",
     animFile: "Eigene Datei", animPick: "Datei wählen …", animTypes: "GIF, WebP, PNG, JPG, MP4 oder WebM, höchstens 15 MB. Videos laufen ohne Ton in Schleife.",
     animNoFile: "noch keine hochgeladen", animRemove: "Entfernen", animTest: "Animation jetzt zeigen",
@@ -138,7 +139,7 @@ const TEXT = {
     espOn: "ESPHome Builder einschalten", espState: "Zustand",
     espStates: { off: "Aus", installing: "Wird eingerichtet", starting: "Startet …", running: "Läuft", error: "Problem" },
     espOpen: "ESPHome öffnen",
-    espOpenHint: "Die Oberfläche von ESPHome lässt sich nur am Gerät selbst öffnen (in der HA-Droid-App: Knopf „Mehr“ → „ESPHome öffnen“).",
+    espOpenHint: "Die Oberfläche von ESPHome öffnet sich in der App am Gerät.",
     espRam: (mb) => `Das Gerät hat ${mb} MB Arbeitsspeicher – Bauen kann knapp werden.`,
     espBuilds: "Per USB flashen",
     espFlashHint: "Das erste Mal kommt die Firmware per Kabel auf den ESP, danach geht es in ESPHome drahtlos („Install“ → „Wirelessly“). In ESPHome zuerst „Install“ → „Manual download“ wählen, dann hier den ESP32-C6 per USB-C anstecken und „Flashen“ drücken. Geht bisher nur mit dem ESP32-C6.",
@@ -179,9 +180,10 @@ const TEXT = {
   en: {
     tabs: { overview: "Overview", display: "Screen", voice: "Voice", clock: "Alarm & timer", devices: "Devices", system: "System" },
     open: "Open", view: "View", noUpd: "Everything is up to date.", perDay2: "Average per day", adv: "Advanced", wwAddHead: "Add a wake word",
-    idle: "When nobody touches it", idleHint: "Applies in the app's panel mode (button “Panel”).", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
+    idle: "When nobody touches it", idleHint: "Applies in full screen.", idleDo: { device: "As set on the phone", bright: "Stays bright", standby: "Goes to standby" },
     parts: "Choose listening, answering and speaking separately", partsHint: "In Home Assistant under Settings → Voice assistants, tap the “{n}” assistant.",
     nStick: "The Zigbee radio is disconnected.", nHeat: "The battery is too hot.",
+    where: "This page is about this device and the HA-Droid app. Lights, rooms, automations and users are in the settings of Home Assistant.", whereGo: "General HA settings", full: "Full screen (wall panel)", fullHint: "Home Assistant fills the whole screen, without any bars. Leave it with the round button at the bottom right.", advHint: "Rarely needed. The buttons open something in the app on the device.", stopHa: "Stop Home Assistant", stopHint: "Everything is off until you tap “Start” on the device. To restart, use Settings → System.", stopAsk: "Stop Home Assistant? Automations, Zigbee and access from other devices will be off. It can only be started on the device itself: open HA-Droid, “Start”.", stopping: "Home Assistant is shutting down", opened: "Opened on the device", notOpen: "Open HA-Droid on the device first and keep its screen on", z2mOpen: "Open Zigbee2MQTT", flash: "Flash radio", acts: {"background": "Allow running in the background", "log": "Show log", "diagnose": "Share diagnostics", "help": "Help"},
     sub: "Home Assistant on this device",
     ok: "All good", upd: "Update available", off: "App does not answer", noStick: "Zigbee radio disconnected",
     battery: "Battery", charging: "charging", discharging: "on battery", free: "Free storage",
@@ -199,14 +201,14 @@ const TEXT = {
     infos: "Info below the clock",
     infosHint: "Up to three entities. The label is yours to choose – without a label only the value is shown.",
     entity: "Search entity (name or ID)", label: "Label", remove: "Remove", unknown: "This entity does not exist",
-    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in panel mode", brightAuto: "Same as device", brightDev: "same as device", 
-    stickHint: "The ESP32-C6 is linked to this device over Bluetooth. Open the Zigbee2MQTT interface in the app with the “Zigbee” button.",
+    screen: "Screen", screenOn: "Screen switched on", brightness: "Brightness in full screen", brightAuto: "Same as device", brightDev: "same as device", 
+    stickHint: "The ESP32-C6 is linked to this device over Bluetooth. You pair new devices in Zigbee2MQTT.",
     restart: "Restart Zigbee2MQTT",
     mqtt: "MQTT on the network",
     mqttHint: "The built-in MQTT server normally serves only this device. Switched on, other devices on your Wi-Fi can reach it too – only with user and password.",
     mqttAllow: "Allow MQTT on the network", mqttAddr: "Address for other devices", port: "port 1883", noWifi: "no Wi-Fi",
     users: "Users", noUsers: "No user yet.", user: "User name", pass: "Password (8 characters min.)", addUser: "Save user",
-    mqttNeed: "The MQTT server belongs to Zigbee. Set up Zigbee first (in the app via “More” → “Flash Zigbee radio”).",
+    mqttNeed: "The MQTT server belongs to Zigbee. Set up Zigbee first (above: “Flash radio”).",
     saved: "Saved", failed: "That did not work", sent: "Done",
     wake: "Wake word",
     wakeHint: "The device listens for a wake word – on the device itself, without internet. Nothing is recorded or sent.",
@@ -215,7 +217,7 @@ const TEXT = {
     sensHint: "More sensitive means the device reacts more easily, but also more often by mistake.",
     wakeDo: "On wake word", wakeBeep: "Short tone", wakeScreen: "Wake the screen (also ends standby)",
     wakeState: "State", wakeLast: "Last heard", never: "never",
-    anim: "Animation", animHint: "Plays on the screen as soon as the wake word is heard – when HA-Droid is in the foreground on the device (in panel mode, for example). A tap closes it.",
+    anim: "Animation", animHint: "Plays on the screen as soon as the wake word is heard – when HA-Droid is in the foreground on the device (in full screen, for example). A tap closes it.",
     animKind: "What should play?", animNone: "Nothing", animEclipse: "Eclipse", animCustom: "Own file",
     animFile: "Own file", animPick: "Choose file …", animTypes: "GIF, WebP, PNG, JPG, MP4 or WebM, 15 MB at most. Videos loop without sound.",
     animNoFile: "none uploaded yet", animRemove: "Remove", animTest: "Show animation now",
@@ -299,7 +301,7 @@ const TEXT = {
     espOn: "Switch on ESPHome Builder", espState: "State",
     espStates: { off: "Off", installing: "Setting up", starting: "Starting …", running: "Running", error: "Problem" },
     espOpen: "Open ESPHome",
-    espOpenHint: "The ESPHome interface can only be opened on the device itself (in the HA-Droid app: button “More” → “Open ESPHome”).",
+    espOpenHint: "The ESPHome interface opens in the app on the device.",
     espRam: (mb) => `This device has ${mb} MB of memory – building may be tight.`,
     espBuilds: "Flash via USB",
     espFlashHint: "The first time, the firmware goes onto the ESP by cable; after that ESPHome updates it wirelessly (“Install” → “Wirelessly”). In ESPHome choose “Install” → “Manual download” first, then plug the ESP32-C6 into this device via USB-C and press “Flash”. Only the ESP32-C6 is supported so far.",
@@ -473,7 +475,11 @@ class HaPocketPanel extends HTMLElement {
   }
   set narrow(v) { this._narrow = v; if (this._menu) this._menu.narrow = v; }
   set route(_) {}
-  set panel(_) {}
+  set panel(p) {
+    this._title = p?.config?.title;
+    const el = this._built && this._$("header span:last-child");
+    if (el && this._title) el.textContent = this._title;
+  }
 
   get _t() { return TEXT[(this._hass?.language || "en").startsWith("de") ? "de" : "en"]; }
   _$(sel) { return this.shadowRoot.querySelector(sel); }
@@ -486,13 +492,14 @@ class HaPocketPanel extends HTMLElement {
     const tile = (id, icon, label) => `<div class="tile"><div class="ic" id="${id}-ic"><ha-icon icon="${icon}"></ha-icon></div>
       <div><b id="${id}">–</b><span id="${id}-s">${label}</span></div></div>`;
     this.shadowRoot.innerHTML = `<style>${CSS}</style>
-      <header><span id="menu"></span><span>HA-Droid</span></header>
+      <header><span id="menu"></span><span>${this._title || "HA-Droid"}</span></header>
       <main>
         <div class="hero">${LOGO}<div class="grow"><h1>HA-Droid</h1><p id="sub">${t.sub}</p></div><span class="pill" id="pill">…</span></div>
         <nav role="tablist">${Object.entries(t.tabs).map(([k, v]) => `<button role="tab" data-tab="${k}">${v}</button>`).join("")}</nav>
 
         <div class="page" data-page="overview">
           <section id="notices" hidden></section>
+          <section><p class="hint" style="margin-bottom:10px">${t.where}</p><button class="act ghost" id="where-go">${t.whereGo}</button></section>
           <div class="tiles">
             ${tile("t-bat", "mdi:battery", t.battery)}${tile("t-free", "mdi:harddisk", t.free)}${tile("t-stick", "mdi:zigbee", t.stick)}${tile("t-scr", "mdi:tablet", t.screenTile)}
           </div>
@@ -506,6 +513,13 @@ class HaPocketPanel extends HTMLElement {
         </div>
 
         <div class="page" data-page="display">
+          <section>
+            <h2><ha-icon icon="mdi:brightness-6"></ha-icon>${t.screen}</h2>
+            <div class="row first"><span>${t.screenOn}</span>${sw("scr")}</div>
+            <div class="row"><span>${t.full}<small>${t.fullHint}</small></span>${sw("full")}</div>
+            <div class="row"><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="100" step="1"></div>
+            <div class="row"><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
+          </section>
           <section>
             <h2><ha-icon icon="mdi:sleep"></ha-icon>${t.standby}</h2><p class="hint">${t.standbyHint}</p>
             <div class="frame"><div class="screen"><div class="t" id="pt"></div><div class="d" id="pd"></div><div class="l" id="pl"></div></div></div>
@@ -525,12 +539,6 @@ class HaPocketPanel extends HTMLElement {
           <section class="fold">
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:format-list-bulleted"></ha-icon>${t.infos}</h2><p class="hint">${t.infosHint}</p>
             <div id="items"></div><datalist id="all"></datalist>
-          </section>
-          <section>
-            <h2><ha-icon icon="mdi:brightness-6"></ha-icon>${t.screen}</h2>
-            <div class="row first"><span>${t.screenOn}</span>${sw("scr")}</div>
-            <div class="row"><label for="bright">${t.brightness}<br><small id="bright-v"></small></label><input type="range" id="bright" min="1" max="255" step="1"></div>
-            <div class="row"><span></span><button class="act ghost" id="bright-auto">${t.brightAuto}</button></div>
           </section>
           <section class="fold">
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:motion-sensor"></ha-icon>${t.mot}<span class="use" id="use-motion"></span></h2><p class="hint">${t.motHint}</p>
@@ -665,7 +673,8 @@ class HaPocketPanel extends HTMLElement {
         <div class="page" data-page="devices">
           <section>
             <h2><ha-icon icon="mdi:zigbee"></ha-icon>${t.stick}</h2><p class="hint">${t.stickHint}</p>
-            <div class="row first"><span id="z-state">–</span><button class="act ghost" id="restart">${t.restart}</button></div>
+            <div class="row first"><span id="z-state">–</span><button class="act" data-open="zigbee">${t.z2mOpen}</button></div>
+            <div class="row"><button class="act ghost" data-open="flash">${t.flash}</button><button class="act ghost" id="restart">${t.restart}</button></div>
           </section>
           <section class="fold">
             <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:bluetooth"></ha-icon>${t.ble}<span class="use" id="use-ble"></span></h2><p class="hint">${t.bleHint}</p>
@@ -780,6 +789,11 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span>${t.wearQuiet}<small id="wr-hidden"></small></span>${sw("wr-quiet")}</div>
             <p class="hint">${t.wearQuietHint}</p>
           </section>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:tools"></ha-icon>${t.adv}</h2><p class="hint">${t.advHint}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px">${Object.entries(t.acts).map(([k, v]) => `<button class="act ghost" data-open="${k}">${v}</button>`).join("")}</div>
+            <div class="row"><span><small>${t.stopHint}</small></span><button class="act ghost" id="ha-off">${t.stopHa}</button></div>
+          </section>
         </div>
       </main>
       <div id="msg" role="status"></div>`;
@@ -814,7 +828,7 @@ class HaPocketPanel extends HTMLElement {
       await this._call("switch", r.value === "standby" ? "turn_on" : "turn_off", "standby_auto");
       await this._call("switch", r.value === "bright" ? "turn_on" : "turn_off", "screen_keep_on");
     }));
-    this._$("#scr").addEventListener("change", (e) => this._call("light", onoff(e), "screen"));
+    this._$("#scr").addEventListener("change", (e) => this._call("switch", onoff(e), "screen"));
     this._$("#after").addEventListener("change", (e) => {
       const v = Math.min(120, Math.max(1, parseInt(e.target.value, 10) || 1));
       e.target.value = v;
@@ -833,11 +847,18 @@ class HaPocketPanel extends HTMLElement {
     this._$("#font").addEventListener("change", (e) => this._sizeCall({ font: e.target.value }));
     this._$("#size").addEventListener("input", () => this._preview());
     this._$("#size").addEventListener("change", (e) => this._sizeCall({ size: parseInt(e.target.value, 10) }));
+    this._$("#full").addEventListener("change", (e) => this._call("switch", onoff(e), "panel_mode"));
+    this._all("[data-open]").forEach((b) => b.addEventListener("click", () => this._appOpen(b.dataset.open)));
+    this._$("#where-go").addEventListener("click", () => this._go("/config"));
+    this._$("#ha-off").addEventListener("click", async () => {
+      if (!window.confirm(this._t.stopAsk)) return;
+      try { await this._hass.callWS({ type: "hapocket/ha/stop" }); this._toast(this._t.stopping); } catch (err) { this._toast(err?.message || this._t.failed); }
+    });
     this._$("#bright-auto").addEventListener("click", async () => {
       try { await this._hass.callWS({ type: "hapocket/screen/auto_brightness" }); this._toast(this._t.saved); }
       catch (err) { this._toast(err?.message || this._t.failed); }
     });
-    this._$("#bright").addEventListener("change", (e) => this._call("light", "turn_on", "screen", { brightness: parseInt(e.target.value, 10) }));
+    this._$("#bright").addEventListener("change", (e) => this._call("number", "set_value", "screen_brightness", { value: parseInt(e.target.value, 10) }));
     this._$("#check").addEventListener("click", () => this._call("button", "press", "check_update", {}, t.sent));
     this._$("#restart").addEventListener("click", () => this._call("button", "press", "restart_zigbee", {}, t.sent));
     // Installieren geht im Update-Fenster von Home Assistant (mit Fortschritt und Neuigkeiten)
@@ -863,10 +884,9 @@ class HaPocketPanel extends HTMLElement {
     this._$("#r-logout").addEventListener("click", () => {
       if (window.confirm(this._t.remLogoutAsk)) this._remCall({ type: "hapocket/remote/logout" });
     });
-    this._$("#e-open").addEventListener("click", () => {
-      // Die Oberfläche lauscht nur auf 127.0.0.1 – erreichbar also nur in der App auf dem Gerät selbst
-      if (this._onDevice()) window.location.href = "http://127.0.0.1:6052/";
-      else this._toast(this._t.espOpenHint);
+    // Die Oberfläche lauscht nur auf 127.0.0.1 – erreichbar also nur auf dem Gerät selbst (App oder dortiger Browser)
+    this._$("#e-open").addEventListener("click", async () => {
+      if (!(await this._appOpen("esphome", this._onDevice())) && this._onDevice()) window.location.href = "http://127.0.0.1:6052/";
     });
     this._$("#g-save").addEventListener("click", () => this._guardSave());
     this._$("#w-on").addEventListener("change", (e) => this._wakeCall({ enabled: e.target.checked }));
@@ -1206,10 +1226,11 @@ class HaPocketPanel extends HTMLElement {
     this._all("input[name=idle]").forEach((r) => { if (r !== active) r.checked = r.value === idle; });
     this._$("#after-row").hidden = idle !== "standby";
     set("#scr", (el) => (el.checked = on("screen")));
+    set("#full", (el) => (el.checked = on("panel_mode")));
     set("#after", (el) => { const v = this._state("standby_after")?.state; if (v && !isNaN(v)) el.value = Math.round(v); });
     const style = this._state("standby_style")?.state;
     this._all("input[name=style]").forEach((r) => { if (r !== active) r.checked = r.value === style; });
-    set("#bright", (el) => { const b = this._state("screen")?.attributes?.brightness; el.value = b || 255; this._$("#bright-v").textContent = b ? `${Math.max(1, Math.round(b / 2.55))} %` : this._t.brightDev; });
+    set("#bright", (el) => { const b = parseInt(this._state("screen_brightness")?.state, 10); el.value = b || 100; this._$("#bright-v").textContent = b ? `${b} %` : this._t.brightDev; });
     this._preview();
   }
 
@@ -2107,6 +2128,16 @@ class HaPocketPanel extends HTMLElement {
     this._$("#b-sd-msg").textContent = m;
   }
 
+  // Etwas in der App am Gerät öffnen; true: Sie war zu sehen und hat es geöffnet
+  async _appOpen(what, quiet = false) {
+    try {
+      const r = await this._hass.callWS({ type: "hapocket/app/open", what });
+      if (!r.opened) { if (!quiet) this._toast(this._t.notOpen); return false; }
+      if (!this._onDevice()) this._toast(this._t.opened);
+      return true;
+    } catch (err) { this._toast(err?.message || this._t.failed); return true; }
+  }
+
   _go(path) {
     history.pushState(null, "", path);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
@@ -2213,3 +2244,6 @@ class HaPocketPanel extends HTMLElement {
 }
 
 customElements.define("hapocket-panel", HaPocketPanel);
+
+// Direkt nach dem Start von Home Assistant kann die Seite ohne diesen Zusatz geladen worden sein
+import(new URL("./sidebar.js", import.meta.url).href).catch(() => {});

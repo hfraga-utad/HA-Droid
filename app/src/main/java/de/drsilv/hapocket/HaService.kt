@@ -37,6 +37,13 @@ class HaService : Service() {
         private const val CRASH_CHANNEL = "crash"
         private const val CRASH_NOTIF_ID = 2
 
+        /** Ist Home Assistant an (läuft, startet oder wird eingerichtet)? */
+        val working: Boolean get() = instance?.let { it.worker?.isAlive == true && !it.stopping } == true
+
+        /** Wartet nach Abstürzen auf den nächsten Versuch; [start] beendet die Pause. */
+        @Volatile var waiting = false
+            private set
+
         fun start(ctx: Context) {
             ctx.startForegroundService(Intent(ctx, HaService::class.java).setAction(ACTION_START))
         }
@@ -414,6 +421,7 @@ class HaService : Service() {
             if (stopping && AppLog.status != St.STOPPED) AppLog.setStatus(St.STOPPED)
             if (updateRequested) { updateRequested = false; updating = false }
             running = false
+            waiting = false
         }
     }
 
@@ -460,8 +468,10 @@ class HaService : Service() {
     /** Wartet bis zum nächsten Versuch; „Start“, ein Update oder das Stoppen beenden die Pause sofort. */
     private fun waitForRetry(seconds: Long) {
         retryNow = false
+        waiting = true
         val end = android.os.SystemClock.elapsedRealtime() + seconds * 1000
         while (!stopping && !updateRequested && !retryNow && android.os.SystemClock.elapsedRealtime() < end) Thread.sleep(500)
+        waiting = false
     }
 
     /** Hinweis am Gerät, dass Home Assistant nicht hochkommt. Bleibt, bis es wieder stabil läuft. */
@@ -473,7 +483,7 @@ class HaService : Service() {
                 .setSmallIcon(R.drawable.ic_stat_hapocket)
                 .setContentTitle(tr("Home Assistant stürzt immer wieder ab", "Home Assistant keeps crashing"))
                 .setContentText(tr("HA-Droid versucht es weiter. Tippen für das Protokoll.", "HA-Droid keeps trying. Tap for the log."))
-                .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))
+                .setContentIntent(openApp("log", 11))
                 .setOnlyAlertOnce(true)
                 .build())
         } catch (e: Exception) { AppLog.e(tr("Hinweis auf Abstürze nicht möglich", "Could not show the crash notification"), e) }
@@ -560,6 +570,10 @@ class HaService : Service() {
         try { multicast?.release() } catch (_: Exception) {}
     }
 
+    /** Öffnet die App, wahlweise gleich mit dem Protokoll oder „Erweitert“. */
+    private fun openApp(what: String, code: Int): PendingIntent = PendingIntent.getActivity(this, code,
+        Intent(this, MainActivity::class.java).putExtra("open", what), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
     private fun notification(text: String): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
@@ -567,6 +581,7 @@ class HaService : Service() {
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_hapocket)
             .setContentIntent(open)
+            .addAction(Notification.Action.Builder(null, tr("Erweitert", "Advanced"), openApp("advanced", 12)).build())
             .setOngoing(true)
             .build()
     }

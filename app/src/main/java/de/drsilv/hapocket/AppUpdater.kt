@@ -96,6 +96,9 @@ object AppUpdater {
                 install(ctx, f)
             } catch (e: Exception) {
                 AppLog.e(tr("Update fehlgeschlagen", "Update failed"), e)
+                android.os.Handler(android.os.Looper.getMainLooper()).post {
+                    android.widget.Toast.makeText(ctx, tr("Update fehlgeschlagen: ", "Update failed: ") + (e.message ?: e.javaClass.simpleName), android.widget.Toast.LENGTH_LONG).show()
+                }
             } finally {
                 busy = false
             }

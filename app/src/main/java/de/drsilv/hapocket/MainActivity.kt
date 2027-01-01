@@ -21,26 +21,24 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Ein Bildschirm: oben Status + Knöpfe, darunter entweder das Protokoll oder Home Assistant selbst. */
+/**
+ * Zeigt Home Assistant auf der ganzen Fläche. Läuft es (noch) nicht, steht dort der Startbildschirm mit „Start“.
+ * Alles Technische (Stoppen, Protokoll, Funkstick flashen …) liegt im Menü „Erweitert“ ([showAdvanced]); dorthin
+ * führen der Startbildschirm, die Seite „Handy-Einstellungen“ in Home Assistant und die Benachrichtigung.
+ */
 class MainActivity : Activity() {
 
-    private lateinit var status: TextView
     private lateinit var logView: TextView
     private lateinit var logScroll: ScrollView
+    private lateinit var logBox: LinearLayout
     private lateinit var web: WebView
-    private lateinit var toggle: Button
-    private lateinit var diagBtn: Button
-    private var showingWeb = false
 
     private val logListener: (String) -> Unit = { line ->
         logView.append(line + "\n")
         if (logView.lineCount > 600) logView.text = AppLog.snapshot().joinToString("\n", postfix = "\n")
         logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
     }
-    private val statusListener: (String) -> Unit = { s ->
-        status.text = s
-        if (s == St.RUNNING && !showingWeb) showWeb(true)
-    }
+    private val statusListener: (String) -> Unit = { refreshStart() }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,43 +46,7 @@ class MainActivity : Activity() {
         AppLog.init(this)
 
         val dp = resources.displayMetrics.density
-        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.rgb(17, 24, 39)) }
-
-        status = TextView(this).apply {
-            setTextColor(Color.WHITE); textSize = 15f; setPadding((12 * dp).toInt(), (10 * dp).toInt(), (12 * dp).toInt(), (4 * dp).toInt())
-            text = AppLog.status
-        }
-        root.addView(status)
-
-        // Acht Knöpfe: auf schmalen Geräten zwei Reihen zu vier, sonst bricht die Schrift mitten im Wort um
-        val perRow = if (resources.configuration.screenWidthDp < 600) 3 else 6
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((6 * dp).toInt(), 0, (6 * dp).toInt(), (2 * dp).toInt()) }
-        var row: LinearLayout? = null
-        fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
-            text = label; isAllCaps = false; textSize = 13f
-            setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END
-            minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
-            setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
-            setOnClickListener { onClick() }
-            val line = row?.takeIf { it.childCount < perRow } ?: LinearLayout(this@MainActivity).also { row = it; bar.addView(it) }
-            line.addView(this, LinearLayout.LayoutParams(0, (44 * dp).toInt(), 1f))
-        }
-        holdToTrigger(btn("Start") {}, "Start") { startWithCheck() }
-        tr("Stopp", "Stop").let { l -> holdToTrigger(btn(l) {}, l) { HaService.stop(this) } }
-        toggle = btn(tr("Oberfläche", "Interface")) {
-            // Auf ESPHome/Zigbee führt der Knopf zurück zu Home Assistant, sonst Oberfläche ↔ Protokoll
-            if (showingWeb && loadedSite != null && loadedSite != haUrl) showWeb(true, haUrl) else showWeb(!showingWeb)
-        }
-        btn("Zigbee") {
-            if (Zigbee.enabled(Paths(this))) showWeb(true, zigbeeUrl)
-            else { showWeb(false); AppLog.i(tr("Zigbee ist noch nicht eingerichtet – zuerst über „Mehr“ → „Zigbee-Funkstick flashen“ einen ESP32-C6 flashen", "Zigbee is not set up yet – first flash an ESP32-C6 with “More” → “Flash Zigbee radio”")) }
-        }
-        panelBtn = btn("Panel") { setPanel(true) }
-        moreBtn = btn(tr("Mehr", "More")) { showMore() }
-        root.addView(bar)
-        topViews = listOf(status, bar)
-
-        val content = FrameLayout(this)
+        val content = FrameLayout(this).apply { setBackgroundColor(Color.rgb(17, 24, 39)) }
         logView = TextView(this).apply {
             setTextColor(Color.rgb(209, 213, 219)); typeface = Typeface.MONOSPACE; textSize = 10f
             setTextIsSelectable(true); setPadding((8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt())
@@ -92,37 +54,31 @@ class MainActivity : Activity() {
         }
         logScroll = ScrollView(this).apply { addView(logView) }
         web = buildWeb()
-        content.addView(logScroll, FrameLayout.LayoutParams(-1, -1))
         content.addView(web, FrameLayout.LayoutParams(-1, -1))
-        waitView = TextView(this).apply {
-            textSize = 18f; gravity = Gravity.CENTER; setTextColor(Color.WHITE)
-            setBackgroundColor(Color.rgb(0x75, 0x66, 0xf2))
-            setPadding((24 * dp).toInt(), 0, (24 * dp).toInt(), 0)
-            visibility = View.GONE
+        content.addView(buildStart(dp), FrameLayout.LayoutParams(-1, -1))
+        // Über Zigbee2MQTT/ESPHome: zurück zu Home Assistant (wie die Zurück-Taste, nur sichtbar)
+        siteBack = Button(this).apply {
+            text = tr("←  Home Assistant", "←  Home Assistant"); isAllCaps = false; textSize = 14f; setTextColor(Color.WHITE)
+            background = pill(Color.argb(225, 0x4a, 0x3c, 0xc4), dp); elevation = 8 * dp; visibility = View.GONE
+            setPadding((18 * dp).toInt(), 0, (18 * dp).toInt(), 0)
+            setOnClickListener { showWeb() }
         }
-        content.addView(waitView, FrameLayout.LayoutParams(-1, -1))
-        // Über dem Protokoll: Diagnose für einen Fehlerbericht teilen
-        diagBtn = Button(this).apply {
-            text = tr("Diagnose teilen", "Share diagnostics"); isAllCaps = false; textSize = 13f; alpha = 0.9f
-            setOnClickListener {
-                android.app.AlertDialog.Builder(this@MainActivity)
-                    .setTitle(tr("Diagnose teilen", "Share diagnostics"))
-                    .setMessage(tr("Erstellt eine Textdatei mit Geräte-Infos und dem Protokoll – für einen Fehlerbericht auf GitHub. " +
-                        "IP- und MAC-Adressen, Zigbee-Kennungen und E-Mail-Adressen werden unkenntlich gemacht; " +
-                        "bitte trotzdem kurz drüberschauen.\n\nDer Text liegt danach auch in der Zwischenablage. Verschickt wird nichts von selbst.",
-                        "Creates a text file with device info and the log – for a bug report on GitHub. " +
-                        "IP and MAC addresses, Zigbee IDs and e-mail addresses are masked; " +
-                        "please still have a quick look.\n\nThe text is also copied to the clipboard. Nothing is sent automatically."))
-                    .setPositiveButton(tr("Erstellen", "Create")) { _, _ ->
-                        try { Diagnose.share(this@MainActivity) } catch (e: Exception) { AppLog.e(tr("Diagnose fehlgeschlagen", "Diagnostics failed"), e) }
-                    }
-                    .setNegativeButton(tr("Abbrechen", "Cancel"), null)
-                    .show()
-            }
-        }
-        content.addView(diagBtn, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
-            setMargins(0, (6 * dp).toInt(), (14 * dp).toInt(), 0)
+        content.addView(siteBack, FrameLayout.LayoutParams(-2, (44 * dp).toInt(), Gravity.BOTTOM or Gravity.START).apply {
+            setMargins((16 * dp).toInt(), 0, 0, (16 * dp).toInt())
         })
+        // Protokoll: nur auf Wunsch, liegt über allem anderen
+        logBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.rgb(17, 24, 39)); isClickable = true
+            elevation = 10 * dp; visibility = View.GONE
+            addView(LinearLayout(this@MainActivity).apply {
+                fun b(label: String, go: () -> Unit) = Button(this@MainActivity).apply { text = label; isAllCaps = false; textSize = 14f; setOnClickListener { go() } }
+                addView(b(tr("←  Zurück", "←  Back")) { showLog(false) })
+                addView(View(this@MainActivity), LinearLayout.LayoutParams(0, 1, 1f))
+                addView(b(tr("Diagnose teilen", "Share diagnostics")) { askDiagnose() })
+            })
+            addView(logScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        }
+        content.addView(logBox, FrameLayout.LayoutParams(-1, -1))
         // Knopf rechts unten: Panel (Vollbild) verlassen. Dunkler Kreis mit Symbol, auf jedem Hintergrund sichtbar.
         panelExit = android.widget.ImageView(this).apply {
             setImageResource(R.drawable.ic_panel_exit)
@@ -160,8 +116,8 @@ class MainActivity : Activity() {
             setOnClickListener { setStandby(false) }
         }
         content.addView(standbyView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(content, LinearLayout.LayoutParams(-1, 0, 1f))
-        setContentView(root)
+        setContentView(content)
+        showWeb()
         Screen.attach(this)
         // Baut Android die Ansicht neu auf (z. B. andere Schriftgröße oder Sprache), gilt der Standby aus der alten
         // Ansicht noch, seine schwarze Fläche aber nicht: das Bild bliebe dunkel und Antippen würde nicht wecken.
@@ -180,6 +136,30 @@ class MainActivity : Activity() {
         askBluetooth()
         if (WakeWord.enabled(this) && !WakeWord.hasMic(this)) askMic() else askCamera()   // nacheinander, nicht gleichzeitig
         offerAppUpdate(fromNotification = intent?.getBooleanExtra("app_update", false) == true)
+        if (savedInstanceState == null) openFrom(intent)
+    }
+
+    /** Aus einer Benachrichtigung geöffnet: gleich das Protokoll oder „Erweitert“ zeigen. */
+    private fun openFrom(i: Intent?) {
+        val what = i?.getStringExtra("open") ?: return
+        i.removeExtra("open")
+        open(what)
+    }
+
+    /** Teile der App öffnen – auch von der Seite „Handy-Einstellungen“ in Home Assistant aus (LocalApi /app/open). */
+    fun open(what: String) {
+        if (isFinishing) return
+        setStandby(false)
+        when (what) {
+            "advanced" -> showAdvanced()
+            "log" -> showLog(true)
+            "zigbee" -> openZigbee()
+            "esphome" -> openEspHome()
+            "flash" -> askFlashEsp()
+            "background" -> askBatteryExemption(force = true)
+            "help" -> OnboardingActivity.start(this)
+            "diagnose" -> askDiagnose()
+        }
     }
 
     /** Die Ansicht für Home Assistant (und Zigbee2MQTT/ESPHome). */
@@ -189,7 +169,6 @@ class MainActivity : Activity() {
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
-            visibility = View.GONE
             webViewClient = object : WebViewClient() {
                 override fun onReceivedError(v: WebView, req: WebResourceRequest, err: WebResourceError) {
                     // Home Assistant (noch) nicht erreichbar: statt der Android-Fehlerseite den Warte-Hinweis
@@ -201,6 +180,7 @@ class MainActivity : Activity() {
                     // Zuletzt offene HA-Seite merken (z. B. ein Dashboard), damit ein Neuladen dorthin zurückführt
                     if (url != null && url.startsWith(haUrl) && haReady) lastHaPage = url
                     applyHaChrome()
+                    if (url != null && url.startsWith(haUrl)) v.evaluateJavascript(SIDEBAR_JS, null)
                 }
                 override fun onRenderProcessGone(v: WebView, d: android.webkit.RenderProcessGoneDetail): Boolean {
                     rebuildWeb(v, d.didCrash())
@@ -248,7 +228,7 @@ class MainActivity : Activity() {
         val again = web
         ui.postDelayed({
             if (web !== again || isDestroyed) return@postDelayed
-            showWeb(showingWeb, site)
+            showWeb(site)
             if (checking) { web.removeCallbacks(haCheck); web.post(haCheck) }
         }, if (webCrashes == 0) 300L else minOf(webCrashes, 6) * 10_000L)
     }
@@ -256,6 +236,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
         if (intent?.getBooleanExtra("app_update", false) == true) offerAppUpdate(fromNotification = true)
+        openFrom(intent)
     }
 
     /**
@@ -264,17 +245,25 @@ class MainActivity : Activity() {
      */
     private fun startWithCheck() {
         val paths = Paths(this)
-        if (paths.installedMarker.exists() || paths.stateFile.exists()) { HaService.start(this); return }
+        if (paths.installedMarker.exists() || paths.stateFile.exists()) { launchHa(); return }
         val problems = Requirements.problems(this, paths)
-        if (problems.isEmpty()) { HaService.start(this); return }
+        if (problems.isEmpty()) { launchHa(); return }
         AppLog.i(tr("Vor der Einrichtung: ", "Before the setup: ") + problems.joinToString(" | "))
         android.app.AlertDialog.Builder(this)
             .setTitle(tr("Bevor es losgeht", "Before you start"))
             .setMessage(problems.joinToString("\n\n") { "• $it" })
-            .setPositiveButton(tr("Trotzdem einrichten", "Set up anyway")) { _, _ -> HaService.start(this) }
+            .setPositiveButton(tr("Trotzdem einrichten", "Set up anyway")) { _, _ -> launchHa() }
             .setNegativeButton(tr("Abbrechen", "Cancel")) { _, _ -> AppLog.setStatus(tr("Bereit – Einrichtung noch nicht gestartet", "Ready – setup not started yet")) }
             .setCancelable(false)
             .show()
+    }
+
+    private var launchedAt = 0L
+
+    private fun launchHa() {
+        launchedAt = android.os.SystemClock.elapsedRealtime()
+        HaService.start(this)
+        refreshStart()
     }
 
     private var appUpdatePending = false
@@ -293,7 +282,7 @@ class MainActivity : Activity() {
             return
         }
         appUpdatePending = false
-        showWeb(false) // Protokoll zeigen, dort steht der Fortschritt
+        android.widget.Toast.makeText(this, tr("Die neue Version wird geladen …", "Downloading the new version …"), android.widget.Toast.LENGTH_LONG).show()
         AppUpdater.downloadAndInstall(applicationContext)
     }
 
@@ -566,9 +555,12 @@ class MainActivity : Activity() {
     }
 
     // --- Ist Home Assistant erreichbar? ----------------------------------------------------------
-    private lateinit var panelBtn: Button
-    private lateinit var moreBtn: Button
-    private lateinit var waitView: TextView
+    private lateinit var startView: LinearLayout
+    private lateinit var startTitle: TextView
+    private lateinit var startText: TextView
+    private lateinit var startSpin: View
+    private lateinit var startBtn: Button
+    private lateinit var siteBack: Button
     @Volatile private var haReady = false
     @Volatile private var checking = false
     private var loadedSite: String? = null
@@ -576,6 +568,8 @@ class MainActivity : Activity() {
     private var lastHaPage: String? = null
     /** Fehlgeschlagene Prüfungen hintereinander – erst ab [CHECK_FAILS] gilt HA als weg. */
     private var checkFails = 0
+    /** Wurde schon einmal nachgesehen? Vorher zeigt der Startbildschirm nur das Logo. */
+    private var checked = false
     private val CHECK_FAILS = 3
 
     /** Fragt alle 2 s, ob Home Assistant eine Seite liefert. Läuft, solange die App sichtbar ist. */
@@ -593,6 +587,7 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     // Eine einzelne langsame Antwort (HA kurz ausgelastet) soll das Panel nicht neu laden
                     checkFails = if (ok) 0 else checkFails + 1
+                    checked = true
                     if (ok || checkFails >= CHECK_FAILS || !haReady) setHaReady(ok)
                     if (checking) web.postDelayed(this, 2000)
                 }
@@ -604,7 +599,7 @@ class MainActivity : Activity() {
     private var siteIsDown = false
     private val siteRetry: Runnable = Runnable {
         val site = loadedSite
-        if (!checking || !showingWeb || !siteIsDown || site == null || site == haUrl) return@Runnable
+        if (!checking || !siteIsDown || site == null || site == haUrl) return@Runnable
         Thread({
             val ok = try {
                 val c = java.net.URL(site).openConnection() as java.net.HttpURLConnection
@@ -627,21 +622,87 @@ class MainActivity : Activity() {
         ui.removeCallbacks(siteRetry); ui.postDelayed(siteRetry, 5000)
     }
 
-    private fun waitText() = when {
-        !onOtherSite() -> tr("Home Assistant startet …\n\nDie Oberfläche erscheint von selbst, sobald sie bereit ist.", "Home Assistant is starting …\n\nThe interface appears by itself as soon as it is ready.")
-        loadedSite == zigbeeUrl -> tr("Zigbee2MQTT läuft gerade nicht.\n\nMeist ist der ESP32-C6 nicht erreichbar: Hat er Strom, ist er in Reichweite?\n\nDie Seite erscheint von selbst, sobald es läuft.",
-            "Zigbee2MQTT is not running right now.\n\nUsually the ESP32-C6 cannot be reached: does it have power, is it in range?\n\nThe page appears by itself as soon as it is running.")
-        else -> tr("ESPHome antwortet gerade nicht.\n\nDie Seite erscheint von selbst, sobald es bereit ist.", "ESPHome is not responding right now.\n\nThe page appears by itself as soon as it is ready.")
+    private fun pill(color: Int, dp: Float) = android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius = 30 * dp }
+
+    /** Der Startbildschirm: Logo, was gerade geschieht, „Start“ und ganz unten „Erweitert“. */
+    private fun buildStart(dp: Float): View {
+        fun text(size: Float, color: Int) = TextView(this).apply { textSize = size; setTextColor(color); gravity = Gravity.CENTER }
+        startTitle = text(24f, Color.WHITE)
+        startText = text(16f, Color.rgb(0xe4, 0xe0, 0xff)).apply { setLineSpacing(0f, 1.2f); setPadding(0, (10 * dp).toInt(), 0, (22 * dp).toInt()) }
+        startSpin = android.widget.ProgressBar(this).apply { indeterminateTintList = android.content.res.ColorStateList.valueOf(Color.WHITE) }
+        startBtn = Button(this).apply {
+            isAllCaps = false; textSize = 18f; setTextColor(Color.rgb(0x4a, 0x3c, 0xc4)); background = pill(Color.WHITE, dp)
+            setPadding((36 * dp).toInt(), 0, (36 * dp).toInt(), 0); visibility = View.GONE
+        }
+        val middle = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            addView(android.widget.ImageView(this@MainActivity).apply { setImageResource(R.drawable.ic_launcher_foreground) }, LinearLayout.LayoutParams((168 * dp).toInt(), (168 * dp).toInt()))
+            addView(startTitle); addView(startText)
+            addView(startSpin, LinearLayout.LayoutParams((36 * dp).toInt(), (36 * dp).toInt()))
+            addView(startBtn, LinearLayout.LayoutParams(-2, (54 * dp).toInt()))
+        }
+        startView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; isClickable = true
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(Color.rgb(0x75, 0x66, 0xf2), Color.rgb(0x4a, 0x3c, 0xc4)))
+            setPadding((28 * dp).toInt(), 0, (28 * dp).toInt(), (12 * dp).toInt())
+            // Füllt den Bildschirm, lässt sich aber schieben, wenn lange Texte oder große Schrift nicht passen
+            addView(ScrollView(this@MainActivity).apply { isFillViewport = true; addView(middle, FrameLayout.LayoutParams(-1, -1)) }, LinearLayout.LayoutParams(-1, 0, 1f))
+            addView(Button(this@MainActivity).apply {
+                text = tr("Erweitert", "Advanced"); isAllCaps = false; textSize = 15f; setTextColor(Color.rgb(0xe4, 0xe0, 0xff)); background = null
+                setOnClickListener { showAdvanced() }
+            }, LinearLayout.LayoutParams(-2, (48 * dp).toInt()))
+        }
+        return startView
+    }
+
+    /** Text und Knopf des Startbildschirms nach dem, was gerade geschieht. */
+    private fun refreshStart() {
+        if (!::startView.isInitialized) return
+        val other = onOtherSite()
+        val working = HaService.working || android.os.SystemClock.elapsedRealtime() - launchedAt < 5000
+        val status = AppLog.status
+        var button: Pair<String, () -> Unit>? = null
+        when {
+            other -> {
+                startTitle.text = if (loadedSite == zigbeeUrl) "Zigbee2MQTT" else "ESPHome"
+                startText.text = if (loadedSite == zigbeeUrl) tr("Läuft gerade nicht. Meist ist der ESP32-C6 nicht erreichbar: Hat er Strom, ist er in Reichweite?\n\nDie Seite erscheint von selbst, sobald es läuft.",
+                    "Not running right now. Usually the ESP32-C6 cannot be reached: does it have power, is it in range?\n\nThe page appears by itself as soon as it is running.")
+                    else tr("Antwortet gerade nicht.\n\nDie Seite erscheint von selbst, sobald es bereit ist.", "Not responding right now.\n\nThe page appears by itself as soon as it is ready.")
+            }
+            !checked && working -> { startTitle.text = "HA-Droid"; startText.text = "" }
+            working -> {
+                val waiting = HaService.waiting
+                startTitle.text = if (waiting) tr("Home Assistant startet nicht", "Home Assistant does not start") else tr("Einen Moment …", "One moment …")
+                val first = if (Paths(this).installedMarker.exists()) "" else tr("\n\nDas erste Mal dauert ein paar Minuten. Du kannst das Handy so lange benutzen.", "\n\nThe first time takes a few minutes. You can use the phone in the meantime.")
+                startText.text = (if (status == St.RUNNING) tr("Home Assistant wird geöffnet", "Opening Home Assistant") else status) + first
+                if (waiting) button = tr("Jetzt versuchen", "Try now") to { launchHa() }
+            }
+            !Paths(this).wasSetUp() && !Paths(this).installedMarker.exists() -> {
+                startTitle.text = tr("Willkommen bei HA-Droid", "Welcome to HA-Droid")
+                startText.text = tr("„Start“ lädt Home Assistant (etwa 660 MB) und richtet es ein. Am besten im WLAN und am Ladegerät.",
+                    "“Start” downloads Home Assistant (about 660 MB) and sets it up. Best on Wi-Fi and on the charger.")
+                button = "Start" to { startWithCheck() }
+            }
+            else -> {
+                startTitle.text = tr("Home Assistant ist aus", "Home Assistant is off")
+                // Ein Grund (z. B. kein Speicherplatz) gehört dazu, die üblichen Zustände nicht
+                startText.text = if (status == St.STOPPED || status == St.RUNNING) tr("Automationen laufen nicht, solange es aus ist.", "Automations do not run while it is off.") else status
+                button = "Start" to { startWithCheck() }
+            }
+        }
+        startSpin.visibility = if (button == null) View.VISIBLE else View.GONE
+        startBtn.visibility = if (button == null) View.GONE else View.VISIBLE
+        button?.let { (label, go) -> startBtn.text = label; startBtn.setOnClickListener { go() } }
     }
 
     private fun setHaReady(ok: Boolean) {
         val was = haReady
         haReady = ok
-        listOf(toggle, panelBtn).forEach { it.isEnabled = ok || (it === toggle && showingWeb); it.alpha = if (it.isEnabled) 1f else 0.4f }
-        val onHa = showingWeb && (loadedSite == null || loadedSite == haUrl)
-        val wait = (onHa && !ok) || (showingWeb && onOtherSite() && siteIsDown)
-        if (wait) waitView.text = waitText()
-        waitView.visibility = if (wait) View.VISIBLE else View.GONE
+        val onHa = !onOtherSite()
+        val wait = (onHa && !ok) || (!onHa && siteIsDown)
+        refreshStart()
+        startView.visibility = if (wait) View.VISIBLE else View.GONE
+        siteBack.visibility = if (onHa) View.GONE else View.VISIBLE
         // Verdeckte Fehlerseite auch für Vorleseprogramme ausblenden
         web.importantForAccessibility = if (wait) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         // Wieder da → frisch laden (die Fehlerseite bzw. alte Verbindung loswerden)
@@ -661,7 +722,6 @@ class MainActivity : Activity() {
         if (web.url?.startsWith(haUrl) == true) web.reload() else { web.loadUrl(lastHaPage ?: haUrl); loadedSite = haUrl }
     }
 
-    private var topViews: List<View> = emptyList()
     private lateinit var panelExit: View
     private var panel = false
 
@@ -670,13 +730,13 @@ class MainActivity : Activity() {
      * dann auch über dem Sperrbildschirm, damit "Bildschirm an" aus Home Assistant direkt das Panel zeigt.
      */
     @Suppress("DEPRECATION")
-    private fun setPanel(on: Boolean, save: Boolean = true) {
+    fun setPanel(on: Boolean, save: Boolean = true) {
+        if (on == panel && save) return
         if (!on) setStandby(false)
         panel = on
         if (save) Screen.setPanelMode(this, on)
-        topViews.forEach { it.visibility = if (on) View.GONE else View.VISIBLE }
         panelExit.visibility = if (on) View.VISIBLE else View.GONE
-        if (on) showWeb(true)
+        if (on) { showLog(false); showWeb() }
         if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(on); setTurnScreenOn(on) }
         applyImmersive()
         applyScreenSettings()
@@ -747,8 +807,7 @@ class MainActivity : Activity() {
         if (!::standbyView.isInitialized || Screen.standby == on) return
         Screen.standby = on
         standbyView.visibility = if (on) View.VISIBLE else View.GONE
-        // Ohne Panel-Modus verschwinden Knopfleiste und Systemleisten nur, solange der Standby läuft
-        if (!panel) { topViews.forEach { it.visibility = if (on) View.GONE else View.VISIBLE }; applyImmersive() }
+        if (!panel) applyImmersive()   // ohne Panel-Modus verschwinden die Systemleisten nur, solange der Standby läuft
         ui.removeCallbacks(tickRun)
         if (on) { updateStandbyText(); ui.postDelayed(tickRun, 15_000) }
         Voice.refreshHa()   // Schalter „Standby“ in Home Assistant gleich nachziehen
@@ -847,72 +906,80 @@ class MainActivity : Activity() {
     private val zigbeeUrl = "http://127.0.0.1:${Zigbee.FRONTEND_PORT}"
 
     /** Zeigt Home Assistant (Standard), die Zigbee2MQTT- oder die ESPHome-Oberfläche in der App. */
-    private fun showWeb(on: Boolean, site: String = haUrl) {
-        showingWeb = on
-        web.visibility = if (on) View.VISIBLE else View.GONE
-        logScroll.visibility = if (on) View.GONE else View.VISIBLE
-        diagBtn.visibility = if (on) View.GONE else View.VISIBLE
-        toggle.text = if (!on) tr("Oberfläche", "Interface") else if (site != haUrl) tr("Zurück zu HA", "Back to HA") else tr("Protokoll", "Log")
-        if (on) {
-            if (site != loadedSite) siteIsDown = false
-            else if (siteIsDown) { ui.removeCallbacks(siteRetry); ui.post(siteRetry) }
-            // Home Assistant noch nicht da: Warte-Hinweis statt Fehlerseite; [haCheck] lädt nach
-            if (site == haUrl && !haReady) { loadedSite = haUrl; setHaReady(false); return }
-            if (loadedSite != site || web.url?.startsWith(site) != true) { web.loadUrl(site); loadedSite = site }
-        }
+    private fun showWeb(site: String = haUrl) {
+        if (site != loadedSite) siteIsDown = false
+        else if (siteIsDown) { ui.removeCallbacks(siteRetry); ui.post(siteRetry) }
+        // Home Assistant noch nicht da: Startbildschirm statt Fehlerseite; [haCheck] lädt nach
+        if (site == haUrl && !haReady) { loadedSite = haUrl; setHaReady(false); return }
+        if (loadedSite != site || web.url?.startsWith(site) != true) { web.loadUrl(site); loadedSite = site }
         setHaReady(haReady)
     }
 
-    /**
-     * Knopf, der erst nach 3 s Gedrückthalten auslöst (Start/Stopp sollen nicht aus Versehen passieren).
-     * Während des Haltens zählt die Beschriftung herunter.
-     */
-    @SuppressLint("ClickableViewAccessibility")
-    private fun holdToTrigger(b: Button, label: String, action: () -> Unit) {
-        val h = android.os.Handler(mainLooper)
-        var left = 0
-        val tick = object : Runnable {
-            override fun run() {
-                if (left <= 0) { b.text = label; b.isPressed = false; action(); return }
-                b.text = "$label … $left"
-                left--
-                h.postDelayed(this, 1000)
-            }
-        }
-        b.setOnClickListener(null)
-        b.setOnTouchListener { v, e ->
-            when (e.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> { left = 3; v.isPressed = true; h.post(tick) }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
-                    if (left > 0) {
-                        h.removeCallbacks(tick); b.text = label; v.isPressed = false
-                        if (e.actionMasked == android.view.MotionEvent.ACTION_UP)
-                            android.widget.Toast.makeText(this, tr("$label: 3 Sekunden gedrückt halten", "$label: hold for 3 seconds"), android.widget.Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-            true
-        }
+    private fun showLog(on: Boolean) {
+        logBox.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) logScroll.post { logScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     /** Alles, was man selten braucht. */
-    private fun showMore() {
-        val items = listOf<Pair<String, () -> Unit>>(
-            tr("Zigbee-Funkstick flashen (ESP32-C6)", "Flash Zigbee radio (ESP32-C6)") to { askFlashEsp() },
-            tr("ESPHome öffnen", "Open ESPHome") to { openEspHome() },
-            tr("Hintergrundbetrieb erlauben", "Allow running in the background") to { askBatteryExemption(force = true) },
-            tr("Hilfe", "Help") to { OnboardingActivity.start(this) },
-        )
-        android.widget.PopupMenu(this, moreBtn).apply {
-            items.forEachIndexed { i, (label, _) -> menu.add(0, i, i, label) }
-            setOnMenuItemClickListener { items[it.itemId].second(); true }
-            show()
-        }
+    private fun showAdvanced() {
+        val items = mutableListOf<Pair<String, () -> Unit>>()
+        if (HaService.working) items += tr("Home Assistant stoppen", "Stop Home Assistant") to { askStop() }
+        else items += tr("Home Assistant starten", "Start Home Assistant") to { startWithCheck() }
+        if (haReady || panel) items += (if (panel) tr("Vollbild beenden", "Leave full screen") else tr("Vollbild (Wandpanel)", "Full screen (wall panel)")) to { setPanel(!panel) }
+        if (Zigbee.enabled(Paths(this))) items += tr("Zigbee2MQTT öffnen", "Open Zigbee2MQTT") to { openZigbee() }
+        items += tr("Zigbee-Funkstick flashen (ESP32-C6)", "Flash Zigbee radio (ESP32-C6)") to { askFlashEsp() }
+        if (EspHome.enabled(Paths(this))) items += tr("ESPHome öffnen", "Open ESPHome") to { openEspHome() }
+        items += tr("Hintergrundbetrieb erlauben", "Allow running in the background") to { askBatteryExemption(force = true) }
+        items += tr("Protokoll ansehen", "Show log") to { showLog(true) }
+        items += tr("Diagnose teilen", "Share diagnostics") to { askDiagnose() }
+        items += tr("Hilfe", "Help") to { OnboardingActivity.start(this) }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("Erweitert", "Advanced"))
+            .setItems(items.map { it.first }.toTypedArray()) { _, i -> items[i].second() }
+            .setNegativeButton(tr("Schließen", "Close"), null)
+            .show()
+    }
+
+    private fun askStop() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("Home Assistant stoppen?", "Stop Home Assistant?"))
+            .setMessage(tr("Automationen, Zigbee und der Zugriff von anderen Geräten sind aus, bis du hier wieder auf „Start“ tippst.",
+                "Automations, Zigbee and access from other devices are off until you tap “Start” here again."))
+            .setPositiveButton(tr("Stoppen", "Stop")) { _, _ -> launchedAt = 0L; HaService.stop(this) }
+            .setNegativeButton(tr("Abbrechen", "Cancel"), null)
+            .show()
+    }
+
+    private fun askDiagnose() {
+        android.app.AlertDialog.Builder(this)
+            .setTitle(tr("Diagnose teilen", "Share diagnostics"))
+            .setMessage(tr("Erstellt eine Textdatei mit Geräte-Infos und dem Protokoll – für einen Fehlerbericht auf GitHub. " +
+                "IP- und MAC-Adressen, Zigbee-Kennungen und E-Mail-Adressen werden unkenntlich gemacht; " +
+                "bitte trotzdem kurz drüberschauen.\n\nDer Text liegt danach auch in der Zwischenablage. Verschickt wird nichts von selbst.",
+                "Creates a text file with device info and the log – for a bug report on GitHub. " +
+                "IP and MAC addresses, Zigbee IDs and e-mail addresses are masked; " +
+                "please still have a quick look.\n\nThe text is also copied to the clipboard. Nothing is sent automatically."))
+            .setPositiveButton(tr("Erstellen", "Create")) { _, _ ->
+                try { Diagnose.share(this) } catch (e: Exception) { AppLog.e(tr("Diagnose fehlgeschlagen", "Diagnostics failed"), e) }
+            }
+            .setNegativeButton(tr("Abbrechen", "Cancel"), null)
+            .show()
+    }
+
+    /** Kurzer Hinweis, den man bestätigt. */
+    private fun say(title: String, text: String) {
+        android.app.AlertDialog.Builder(this).setTitle(title).setMessage(text).setPositiveButton("OK", null).show()
+    }
+
+    private fun openZigbee() {
+        if (Zigbee.enabled(Paths(this))) { showLog(false); showWeb(zigbeeUrl) }
+        else say("Zigbee", tr("Zigbee ist noch nicht eingerichtet. Dafür brauchst du einen ESP32-C6: per USB-C anstecken, dann „Erweitert“ → „Zigbee-Funkstick flashen“.",
+            "Zigbee is not set up yet. You need an ESP32-C6 for it: plug it in via USB-C, then “Advanced” → “Flash Zigbee radio”."))
     }
 
     /** ESP32-C6 am USB-C mit der Zigbee-Firmware bespielen. */
     private fun askFlashEsp() {
-        showWeb(false) // Protokoll zeigen, dort steht der Fortschritt
+        if (EspFlasher.busy) showLog(true)
         if (EspFlasher.busy) { AppLog.i(tr("ESP: Flashen läuft bereits", "ESP: flashing is already in progress")); return }
         val found = EspFlasher.findDevice(this) != null
         android.app.AlertDialog.Builder(this)
@@ -924,21 +991,20 @@ class MainActivity : Activity() {
             )
             .setPositiveButton(tr("Flashen", "Flash")) { _, _ ->
                 val app = applicationContext
+                showLog(true)   // dort steht der Fortschritt
                 Thread({ EspFlasher(app).run() }, "esp-flash").start()
             }
             .setNegativeButton(tr("Abbrechen", "Cancel"), null)
             .show()
     }
 
-    /** ESPHome Builder: eingeschaltet wird er auf der HA-Droid-Seite in Home Assistant (Reiter „Geräte“). */
+    /** ESPHome Builder: eingeschaltet wird er in Home Assistant auf der Seite „Handy-Einstellungen“ (Reiter „Geräte“). */
     private fun openEspHome() {
-        val paths = Paths(this)
         when {
-            EspHome.enabled(paths) && EspHome.state == "running" -> { showWeb(true, EspHome.URL); return }
-            !EspHome.enabled(paths) -> AppLog.i(tr("ESPHome ist aus – einschalten in Home Assistant: Seite „HA-Droid“ → Reiter „Geräte“", "ESPHome is off – turn it on in Home Assistant: page “HA-Droid” → tab “Devices”"))
-            else -> AppLog.i(tr("ESPHome: noch nicht bereit (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})", "ESPHome: not ready yet (${EspHome.state}${if (EspHome.detail.isNotEmpty()) ", " + EspHome.detail else ""})"))
+            EspHome.enabled(Paths(this)) && EspHome.state == "running" -> { showLog(false); showWeb(EspHome.URL) }
+            !EspHome.enabled(Paths(this)) -> say("ESPHome", tr("ESPHome ist aus. Einschalten in Home Assistant: „Handy-Einstellungen“ → „Geräte“ → „ESPHome Builder“.", "ESPHome is off. Turn it on in Home Assistant: “Phone settings” → “Devices” → “ESPHome Builder”."))
+            else -> say("ESPHome", tr("Noch nicht bereit", "Not ready yet") + (if (EspHome.detail.isNotEmpty()) ": ${EspHome.detail}" else "."))
         }
-        showWeb(false) // Protokoll zeigen, dort steht der Grund
     }
 
     @SuppressLint("BatteryLife")
@@ -960,7 +1026,7 @@ class MainActivity : Activity() {
         checking = true; web.removeCallbacks(haCheck); web.post(haCheck)
         if (siteIsDown) { ui.removeCallbacks(siteRetry); ui.post(siteRetry) }
         AppLog.listen(logListener); AppLog.listenStatus(statusListener)
-        status.text = AppLog.status
+        refreshStart()
     }
 
     override fun onStop() {
@@ -978,18 +1044,30 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (Screen.standby) { setStandby(false); return }
-        val other = loadedSite?.takeIf { showingWeb && it != haUrl }
+        if (logBox.visibility == View.VISIBLE) { showLog(false); return }
+        val other = loadedSite?.takeIf { it != haUrl }
         if (other != null) {
             // ESPHome/Zigbee: innerhalb der Seite zurück, sonst zurück zu Home Assistant
             val h = web.copyBackForwardList()
             val prev = if (h.currentIndex > 0) h.getItemAtIndex(h.currentIndex - 1)?.url else null
-            if (prev?.startsWith(other) == true) web.goBack() else showWeb(true, haUrl)
+            if (prev?.startsWith(other) == true) web.goBack() else showWeb()
         }
-        else if (showingWeb && web.canGoBack()) web.goBack()
+        else if (haReady && web.canGoBack()) web.goBack()
         else if (panel) Unit // im Panel bleibt Home Assistant stehen; verlassen über den Eckknopf
-        else if (showingWeb) showWeb(false) else super.onBackPressed()
+        else super.onBackPressed()
     }
 }
+
+/**
+ * Lädt den Zusatz für die Seitenleiste (assets/hapocket/frontend/sidebar.js) nach. Home Assistant bindet ihn erst ein, wenn die
+ * Erweiterung fertig geladen ist – beim Start ist die Seite schneller. Jeder Versuch mit eigener Adresse, sonst bliebe der Fehler gemerkt.
+ */
+private const val SIDEBAR_JS = """
+(function t(n){
+  if (window.__hapSidebar || n > 20) return;
+  import('/hapocket_static/sidebar.js?t=' + n).catch(function(){ setTimeout(function(){ t(n + 1); }, 10000); });
+})(0);
+"""
 
 /** Skript für [MainActivity.applyHaChrome]: blendet HA-Seitenleiste und Kopfzeile aus bzw. wieder ein. */
 private const val PANEL_JS = """

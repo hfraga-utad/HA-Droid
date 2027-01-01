@@ -181,6 +181,8 @@ class LocalApi(
             .put("esp_fw_version", BleLink.fwVersion ?: JSONObject.NULL)
             .put("esp_fw_bundled_rev", EspFlasher.FW_REV)
             .put("screen_on", Screen.isOn(ctx))
+            .put("panel_mode", Screen.panelMode(ctx))
+            .put("tablet", ctx.resources.configuration.smallestScreenWidthDp >= 600)
             .put("screen_brightness", Screen.brightness(ctx).let { if (it > 0) it else JSONObject.NULL })
             .put("screen_keep_on", Screen.keepOn(ctx))
             .put("screen_can_turn_off", Screen.canTurnOff(ctx))
@@ -388,6 +390,14 @@ class LocalApi(
             }
             // Standby im Panel: /standby?on=1|0, /standby/config?auto=1&after=5&style=clock|black,
             // /standby/info?l1=…&l2=…&l3=… (Zeilen unter der Uhr, URL-kodiert)
+            // Seite „Handy-Einstellungen“: /app/open?what=advanced|log|zigbee|esphome|flash|background|help, /panel?on=1|0, /ha/stop
+            method == "POST" && path == "/app/open" -> reply(200, status().put("opened", Screen.open(query["what"] ?: "")))
+            method == "POST" && path == "/panel" -> { Screen.requestPanel(ctx, query["on"] == "1"); reply(200, status()) }
+            method == "POST" && path == "/ha/stop" -> {
+                reply(200, JSONObject().put("ok", true))
+                Thread.sleep(1500)   // die Antwort soll noch durch Home Assistant bis zur Seite kommen
+                HaService.stop(ctx)
+            }
             method == "POST" && path == "/screen/reload" -> reply(200, JSONObject().put("ok", Screen.reloadPage()))
             method == "POST" && path == "/standby" -> {
                 val on = query["on"] == "1"

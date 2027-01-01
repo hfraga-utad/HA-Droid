@@ -24,6 +24,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -45,11 +46,20 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 PLATFORMS = [
-    Platform.UPDATE, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.LIGHT,
+    Platform.UPDATE, Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON,
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.26.1"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.27.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+
+
+def panel_title(language: str, tablet: bool) -> str:
+    """Name in der Seitenleiste: sagt, worum es geht, damit ihn niemand mit „Einstellungen“ von Home Assistant verwechselt."""
+    return {
+        "de": ("Handy-Einstellungen", "Tablet-Einstellungen"),
+        "pt": ("Configurações do telemóvel", "Configurações do tablet"),
+        "pt-BR": ("Configurações do celular", "Configurações do tablet"),
+    }.get(language if language == "pt-BR" else language.split("-")[0], ("Phone settings", "Tablet settings"))[tablet]
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -130,8 +140,8 @@ class PocketCoordinator(DataUpdateCoordinator[dict]):
                 ) from err
             if err.status == 409:
                 raise HomeAssistantError(
-                    tr(self.hass, "Ausschalten nicht erlaubt: In HA-Droid einmal „Panel“ öffnen und die Freigabe erteilen.",
-                       "Turning off is not allowed: open “Panel” once in HA-Droid and grant the permission.")
+                    tr(self.hass, "Ausschalten nicht erlaubt: Am Gerät in HA-Droid einmal „Erweitert“ → „Vollbild“ öffnen und die Freigabe erteilen.",
+                       "Turning off is not allowed: on the device, open “Advanced” → “Full screen” in HA-Droid once and grant the permission.")
                 ) from err
             raise HomeAssistantError(f"HA-Droid: {err}") from err
         await self.async_request_refresh()
@@ -922,6 +932,26 @@ async def _ws_auto_brightness(hass: HomeAssistant, connection: websocket_api.Act
         await entry.runtime_data.async_refresh()
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/app/open",
+    vol.Required("what"): vol.In(["log", "zigbee", "esphome", "flash", "background", "help", "diagnose"]),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_app_open(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Öffnet am Gerät einen Teil der App. opened = False: Die App ist dort gerade nicht zu sehen."""
+    await _mqtt_call(hass, connection, msg, "POST", "/app/open", {"what": msg["what"]},
+                     view=lambda body: {"opened": bool(body.get("opened"))})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "hapocket/ha/stop"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_ha_stop(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Stoppt Home Assistant ganz; einschalten geht danach nur noch in der App am Gerät."""
+    await _mqtt_call(hass, connection, msg, "POST", "/ha/stop", view=lambda body: {})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/wakeword/get"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1084,7 +1114,7 @@ async def _ws_animation_get(hass: HomeAssistant, connection: websocket_api.Activ
     connection.send_result(msg["id"], {"custom": await hass.async_add_executor_job(_animation_info, hass)})
 
 
-async def _async_register_panel(hass: HomeAssistant) -> None:
+async def _async_register_panel(hass: HomeAssistant, tablet: bool) -> None:
     """Seite „HA-Droid“ in der Seitenleiste (nur für Administratoren)."""
     if not hass.data.get(f"{DOMAIN}_static"):
         hass.data[f"{DOMAIN}_static"] = True
@@ -1111,6 +1141,8 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_battery_set)
         websocket_api.async_register_command(hass, _ws_heat)
         websocket_api.async_register_command(hass, _ws_auto_brightness)
+        websocket_api.async_register_command(hass, _ws_app_open)
+        websocket_api.async_register_command(hass, _ws_ha_stop)
         websocket_api.async_register_command(hass, _ws_standby_size)
         websocket_api.async_register_command(hass, _ws_heat_alarm)
         websocket_api.async_register_command(hass, _ws_wake_get)
@@ -1136,16 +1168,19 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         hass.http.register_view(AnimationView())
         hass.http.register_view(WakeWordView())
     if DOMAIN not in hass.data.get(frontend.DATA_PANELS, {}):
+        title = panel_title(hass.config.language, tablet)
         await panel_custom.async_register_panel(
             hass,
             frontend_url_path=DOMAIN,
             webcomponent_name="hapocket-panel",
-            sidebar_title="HA-Droid",
-            sidebar_icon="mdi:tablet-dashboard",
+            sidebar_title=title,
+            sidebar_icon="mdi:tablet" if tablet else "mdi:cellphone",
             module_url=f"/{DOMAIN}_static/panel.js?v={PANEL_VERSION}",
             require_admin=True,
-            config={},
+            config={"title": title, "tablet": tablet},
+            config_panel_domain=DOMAIN,   # „Konfigurieren“ bei der Integration öffnet dieselbe Seite
         )
+        frontend.add_extra_js_url(hass, f"/{DOMAIN}_static/sidebar.js?v={PANEL_VERSION}")
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -1155,9 +1190,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if entry.title == "HA-Pocket":   # Name bis 0.1.118
         hass.config_entries.async_update_entry(entry, title="HA-Droid")
     await coordinator.local_voice.async_start()
+    registry = er.async_get(hass)
+    if old := registry.async_get_entity_id("light", DOMAIN, f"{DOMAIN}_screen"):   # bis 0.1.122 war der Bildschirm eine Lampe
+        registry.async_remove(old)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     try:
-        await _async_register_panel(hass)
+        await _async_register_panel(hass, bool(coordinator.data.get("tablet")))
     except Exception as err:  # noqa: BLE001 – die Seite ist ein Extra, der Rest soll trotzdem laufen
         _LOGGER.warning("Seite in der Seitenleiste konnte nicht angelegt werden: %s", err)
     coordinator.async_watch_standby_info()

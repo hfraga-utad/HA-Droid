@@ -45,20 +45,22 @@ Chromebook nutzen will, kann Home Assistant dort in der eingebauten Linux-Umgebu
 ## 2. Erster Start
 
 1. App öffnen. Der Willkommens-Bildschirm zeigt die wichtigsten Schritte – du findest ihn später
-   jederzeit über **„Hilfe“** wieder.
-2. **„Start“ 3 Sekunden gedrückt halten.** (Start und Stopp brauchen absichtlich einen langen
-   Druck, damit nichts aus Versehen passiert.)
+   jederzeit über **„Erweitert“ → „Hilfe“** wieder.
+2. **„Start“ antippen.**
 3. Die App lädt jetzt Home Assistant (etwa 660 MB) und richtet es ein. Das dauert **4–6 Minuten**;
-   im Protokoll siehst du den Fortschritt. Bricht der Download ab, macht die App beim nächsten
+   der Bildschirm zeigt den Fortschritt. Bricht der Download ab, macht die App beim nächsten
    Start dort weiter.
-4. Sobald oben **„Home Assistant läuft“** steht, auf **„Oberfläche“** tippen.
+4. Home Assistant öffnet sich von selbst, sobald es bereit ist.
+
+Alles, was man selten braucht (Stoppen, Protokoll, Flashen, Hilfe), steht unter **„Erweitert“**: auf dem Startbildschirm, in Home
+Assistant unter **„Handy-Einstellungen“ → „System“ → „Erweitert“** und als Knopf in der Benachrichtigung von HA-Droid.
 
 ## 3. Gerät wach halten
 
 Android schickt Apps gern schlafen. Für einen Server ist das Gift – diese Einstellungen sind
 deshalb wichtig:
 
-- **Akku:** **„Mehr“ → „Hintergrundbetrieb erlauben“** in der App → „Nicht optimieren“ bzw. „Keine Beschränkungen“.
+- **Akku:** **„Erweitert“ → „Hintergrundbetrieb erlauben“** in der App → „Nicht optimieren“ bzw. „Keine Beschränkungen“.
 - **Benachrichtigung** von HA-Droid erlauben – sie hält den Dienst am Leben.
 - **Autostart** erlauben, falls dein Hersteller das anbietet (Xiaomi, Huawei, Oppo …). Der
   Willkommens-Bildschirm hat dafür auf Xiaomi-Geräten einen eigenen Knopf.
@@ -92,7 +94,7 @@ Ohne diese zwei Schalter beendet das System die App nach einiger Zeit.
 
 1. Den **ESP32-C6 per USB-C** an das Handy oder Tablet stecken. Android fragt, ob HA-Droid auf
    das USB-Gerät zugreifen darf → **erlauben**.
-2. In der App auf **„Mehr“ → „Zigbee-Funkstick flashen“** tippen → **„Flashen“**.
+2. In der App auf **„Erweitert“ → „Zigbee-Funkstick flashen“** tippen → **„Flashen“**.
 3. Nach etwa **12 Sekunden** steht im Protokoll, dass der Flash geprüft und erfolgreich ist.
 4. ESP **abziehen** und an ein beliebiges **USB-Netzteil** stecken. Stell ihn dorthin, wo deine
    Zigbee-Geräte gut erreichbar sind – er muss nur in Bluetooth-Reichweite des Handys bleiben.
@@ -116,7 +118,7 @@ Das war es. Die App richtet Zigbee2MQTT und den MQTT-Server jetzt selbst ein (be
 
 ### Geräte anlernen
 
-1. In der App auf **„Zigbee“** tippen – das öffnet die Oberfläche von Zigbee2MQTT.
+1. **„Handy-Einstellungen“ → „Geräte“ → „Zigbee2MQTT öffnen“** antippen – das öffnet die Oberfläche von Zigbee2MQTT.
 2. Oben **„Anlernen erlauben“ (Permit join)** einschalten.
 3. Dein Zigbee-Gerät in den Anlern-Modus bringen (meist: Knopf 5 Sekunden halten, bis es blinkt).
 4. Das Gerät erscheint in Zigbee2MQTT und kurz darauf automatisch in Home Assistant.
@@ -133,7 +135,7 @@ auf 25. Achtung: Danach müssen alle Zigbee-Geräte neu angelernt werden.
 
 Der mitgelieferte MQTT-Server (Mosquitto) ist normalerweise nur für das Gerät selbst da. Braucht
 ein anderes Gerät im WLAN einen MQTT-Server (zum Beispiel ein Akku-Speicher), dann öffne in Home
-Assistant die Seite **„HA-Droid“ → „Geräte“ → „MQTT im Netzwerk“**:
+Assistant die Seite **„Handy-Einstellungen“ → „Geräte“ → „MQTT im Netzwerk“**:
 „MQTT im Netzwerk erlauben“ einschalten und einen Benutzer mit Passwort anlegen.
 Der Server ist danach unter der WLAN-Adresse des Geräts auf Port 1883 erreichbar – von außen nur
 mit Benutzer und Passwort. Home Assistant und Zigbee2MQTT im Gerät laufen unverändert weiter.
@@ -151,18 +153,18 @@ wiederherstellen, ESP neu flashen.
 
 ## 7. Wandpanel
 
-Hängt das Tablet an der Wand, tippe auf **„Panel“**: Home Assistant füllt dann den ganzen
+Hängt das Tablet an der Wand, schalte **„Handy-Einstellungen“ → „Bildschirm“ → „Vollbild (Wandpanel)“** ein: Home Assistant füllt dann den ganzen
 Bildschirm, ohne Leisten. Der runde Knopf **unten rechts** beendet den Modus.
 
 Beim ersten Mal fragt die App nach der Freigabe „Geräteadministrator“. Sie wird nur gebraucht,
 damit Home Assistant den **Bildschirm ausschalten** kann (zum Beispiel nachts oder wenn niemand
 im Raum ist). Einschalten und Helligkeit gehen auch ohne. In Home Assistant findest du dafür beim
-Gerät „HA-Droid“ das Licht **„Bildschirm“** und den Schalter **„Bildschirm bleibt an“**.
+Gerät „HA-Droid“ die Schalter **„Bildschirm“**, **„Vollbild“** und **„Bildschirm bleibt an“** sowie die Zahl **„Bildschirmhelligkeit“**.
 
-### Die Seite „HA-Droid“ in Home Assistant
+### Die Seite „Handy-Einstellungen“ in Home Assistant
 
-In der Seitenleiste von Home Assistant gibt es den Eintrag **„HA-Droid“** (für Administratoren).
-Dort stellst du alles ein, was das Gerät betrifft. Im Panel-Modus ist die Seitenleiste ausgeblendet –
+In der Seitenleiste von Home Assistant gibt es den Eintrag **„Handy-Einstellungen“** (für Administratoren).
+Dort stellst du alles ein, was das Gerät betrifft. Im Vollbild ist die Seitenleiste ausgeblendet –
 öffne die Seite dann vom PC oder Handy aus, oder verlasse den Panel-Modus kurz.
 
 <p align="center"><img src="img/seite-display.jpg" alt="Seite HA-Droid, Bereich Bildschirm: Standby mit Vorschau." width="80%"></p>
@@ -209,7 +211,7 @@ Er hängt davon ab, dass das Gerät noch funktioniert, und ersetzt keinen Rauchm
 ### Sprachassistent mit Weckwort (Beta)
 
 Das Gerät kann auf ein Weckwort hören und dann deine Frage beantworten – wie ein smarter Lautsprecher.
-Alles stellst du auf der Seite „HA-Droid“ im Bereich **Sprache** ein:
+Alles stellst du auf der Seite „Handy-Einstellungen“ im Bereich **Sprache** ein:
 
 1. **Weckwort:** „Auf das Weckwort hören“ einschalten und ein Weckwort wählen („Hey Jarvis“, „Okay Nabu“,
    „Hey Mycroft“). Das Weckwort wird direkt auf dem Gerät erkannt, ohne Internet. Beim ersten Mal fragt
@@ -248,14 +250,14 @@ schneller. Mit dem Weckwort lässt sich eine laufende Antwort unterbrechen, Anti
 
 - **Timer per Sprache** (braucht den Sprachassistenten): „Stell einen Timer auf 10 Minuten“, „Wie lange noch?“,
   „Brich den Timer ab“. Laufende Timer stehen oben im Bild, ✕ bricht ab. Beim Ablauf klingelt es, „Stopp“ beendet.
-- **Wecker:** „HA-Droid“ → „Wecker & Timer“ → „Wecker hinzufügen“, Uhrzeit und Wochentage wählen (ohne Wochentage
+- **Wecker:** „Handy-Einstellungen“ → „Wecker & Timer“ → „Wecker hinzufügen“, Uhrzeit und Wochentage wählen (ohne Wochentage
   klingelt er einmal). Unter „Klingeln“: Weckton oder Piepen, wie schnell er lauter wird, Lautstärke, Schlummern.
   Der Wecker klingelt auf dem Gerät selbst, auch wenn Home Assistant gerade neu startet oder das Internet fehlt.
 - In Home Assistant gibt es dazu den Sensor „Nächster Wecker“.
 
 ### Bewegungsmelder und Helligkeit (ab 0.1.135)
 
-- **Kamera als Bewegungsmelder** (standardmäßig aus): „HA-Droid“ → „Bildschirm“ → „Bewegungsmelder“. Beim
+- **Kamera als Bewegungsmelder** (standardmäßig aus): „Handy-Einstellungen“ → „Bildschirm“ → „Bewegungsmelder“. Beim
   Einschalten fragt die App einmal nach der Kamera-Erlaubnis (dazu HA-Droid am Gerät öffnen). In Home Assistant
   erscheint „Bewegung“; auf Wunsch weckt Bewegung das Display aus dem Standby. Es werden keine Bilder
   gespeichert oder gesendet. Andere Apps können die Kamera in der Zeit nicht nutzen.
@@ -263,7 +265,7 @@ schneller. Mit dem Weckwort lässt sich eine laufende Antwort unterbrechen, Anti
 
 ### Bluetooth-Sensoren über das Handy (Beta)
 
-Standardmäßig aus. „HA-Droid“ → „Geräte“ → „Bluetooth-Sensoren“ → **„Sensoren empfangen“** einschalten. Android fragt nach dem Standort,
+Standardmäßig aus. „Handy-Einstellungen“ → „Geräte“ → „Bluetooth-Sensoren“ → **„Sensoren empfangen“** einschalten. Android fragt nach dem Standort,
 weil es die Bluetooth-Suche dazu zählt: **„Immer zulassen“** wählen und den Standort am Gerät eingeschaltet lassen. Den Standort
 selbst fragt HA-Droid nie ab. Gefundene Geräte erscheinen unter Einstellungen → Geräte & Dienste.
 
@@ -289,7 +291,7 @@ selbst fragt HA-Droid nie ab. Gefundene Geräte erscheinen unter Einstellungen �
 
 | Problem | Das hilft |
 |---|---|
-| „Oberfläche“ ist grau | Home Assistant startet noch. Der Knopf wird frei, sobald es bereit ist. |
+| „Einen Moment …“ steht lange da | Home Assistant startet noch. „Erweitert“ → „Protokoll ansehen“ zeigt, was es gerade macht. |
 | App läuft nach einiger Zeit nicht mehr | Akku-Einstellung und Autostart prüfen (Schritt 3). |
 | ESP wird am USB nicht erkannt | Anderes Kabel (manche laden nur), USB-Zugriff erlauben, Handy ohne OTG? |
 | „ESP über Bluetooth verbunden“ erscheint nicht | Bluetooth eingeschaltet? Erlaubnis „Geräte in der Nähe“ erteilt? ESP hat Strom? |
@@ -300,4 +302,4 @@ selbst fragt HA-Droid nie ab. Gefundene Geräte erscheinen unter Einstellungen �
 | Im Protokoll steht `Permission denied … /proc/net` | Harmlos – Android erlaubt das ohne Root nicht. |
 
 **Fehler melden:** Bitte ein [Issue](../../../issues) aufmachen und Gerät, Android-Version und die
-letzten Zeilen aus dem Protokoll der App dazuschreiben (Knopf „Protokoll“, Text lässt sich markieren).
+letzten Zeilen aus dem Protokoll der App dazuschreiben („Erweitert“ → „Protokoll ansehen“, Text lässt sich markieren).

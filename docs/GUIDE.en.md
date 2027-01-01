@@ -38,17 +38,20 @@ built-in Linux environment instead (“Home Assistant Container”).
 
 ## 2. First start
 
-1. Open the app. The welcome screen shows the key steps – you can reopen it any time with **“Help”**.
-2. **Hold “Start” for 3 seconds.** (Start and stop need a long press on purpose.)
+1. Open the app. The welcome screen shows the key steps – you can reopen it any time with **“Advanced” → “Help”**.
+2. **Tap “Start”.**
 3. The app downloads Home Assistant (about 660 MB) and sets it up. This takes **4–6 minutes**;
-   the log shows the progress. If the download is interrupted, it resumes on the next start.
-4. When the top line says **“Home Assistant is running”**, tap **“Interface”**.
+   the screen shows the progress. If the download is interrupted, it resumes on the next start.
+4. Home Assistant opens by itself when it is ready.
+
+Everything you rarely need (stop, log, flashing, help) is under **“Advanced”**: on the start screen, in Home Assistant under
+**“Phone settings” → “System” → “Advanced”**, and as a button on the HA-Droid notification.
 
 ## 3. Keep the device awake
 
 Android likes to put apps to sleep. For a server that is fatal, so these settings matter:
 
-- **Battery:** **“More” → “Allow running in the background”** in the app → “Don't optimise” / “No restrictions”.
+- **Battery:** **“Advanced” → “Allow running in the background”** in the app → “Don't optimise” / “No restrictions”.
 - Allow the HA-Droid **notification** – it keeps the service alive.
 - Allow **autostart** if your vendor has such a switch (Xiaomi, Huawei, Oppo …).
 - Ideally keep the device **on its charger**.
@@ -81,7 +84,7 @@ Without these two switches the system stops the app after a while.
 
 1. Plug the **ESP32-C6 into the phone or tablet with USB-C**. Android asks whether HA-Droid may
    access the USB device → **allow**.
-2. In the app tap **“More” → “Flash Zigbee radio”** → **“Flash”**.
+2. In Home Assistant open **“Phone settings” → “Devices” → “Flash radio”** (or “Advanced” → “Flash Zigbee radio”) → **“Flash”**.
 3. After about **12 seconds** the log reports that the flash was verified and succeeded.
 4. **Unplug** the ESP and power it from any **USB charger**. Put it where your Zigbee devices are
    within reach – it only has to stay within Bluetooth range of the phone.
@@ -103,7 +106,7 @@ first time) and connects to the ESP over Bluetooth.
 
 ### Pair devices
 
-1. Tap **“Zigbee”** in the app – this opens the Zigbee2MQTT interface.
+1. Tap **“Phone settings” → “Devices” → “Open Zigbee2MQTT”** – it opens in the app on the phone. “← Home Assistant” takes you back.
 2. Turn on **Permit join** at the top.
 3. Put your Zigbee device into pairing mode (usually: hold its button for 5 seconds until it blinks).
 4. The device shows up in Zigbee2MQTT and shortly after in Home Assistant.
@@ -120,7 +123,7 @@ Note that all Zigbee devices must be paired again afterwards.
 
 The bundled MQTT server (Mosquitto) normally serves only the device itself. If another device on
 your Wi-Fi needs an MQTT server (a battery storage unit, for example), open the page
-**“HA-Droid” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
+**“Phone settings” → “Devices” → “MQTT on the network”** in Home Assistant: switch on
 “Allow MQTT on the network” and create a user with a password. The server is then
 reachable at the device’s Wi-Fi address on port 1883 – from outside only with user and password.
 Home Assistant and Zigbee2MQTT on the device keep working as before.
@@ -138,21 +141,22 @@ ESP again.
 
 ## 7. Wall panel
 
-With the tablet on the wall, tap **“Panel”**: Home Assistant fills the whole screen, without any
+With the tablet on the wall, turn on **“Phone settings” → “Screen” → “Full screen (wall panel)”**: Home Assistant fills the whole screen, without any
 bars. The round button at the **bottom right** leaves the mode.
 
 The first time, the app asks for the “device admin” permission. It is only needed so that Home
 Assistant can turn the **screen off**. Turning it on and setting the brightness work without it.
-In Home Assistant, the device “HA-Droid” offers the light **“Screen”** and the switch
-**“Keep screen on”**.
+In Home Assistant, the device “HA-Droid” offers the switches **“Screen”**, **“Full screen”** and
+**“Keep screen on”** and the number **“Screen brightness”**.
 
-### The “HA-Droid” page in Home Assistant
+### “Phone settings” and “General HA settings”
 
-The Home Assistant sidebar has an entry **“HA-Droid”** (for administrators). It holds every
-setting for the device. In panel mode the sidebar is hidden – open the page from a PC or phone, or
-leave panel mode for a moment.
+The sidebar has two kinds of settings (for administrators): **“Phone settings”** holds everything about the phone and the app
+(on a tablet: “Tablet settings”). **“General HA settings”** is Home Assistant's own settings page, with devices, rooms,
+automations and users. In full screen the sidebar is hidden – open the page from a PC or phone, or
+leave full screen for a moment.
 
-<p align="center"><img src="img/page-display.jpg" alt="HA-Droid page, display section: standby with preview." width="80%"></p>
+<p align="center"><img src="img/page-display.jpg" alt="Phone settings page, display section: standby with preview." width="80%"></p>
 
 ### Standby
 
@@ -196,7 +200,7 @@ It depends on the device still working and does not replace a smoke detector. Do
 ### Voice assistant with wake word (beta)
 
 The device can listen for a wake word and then answer your question – like a smart speaker. You set
-everything up on the “HA-Droid” page in the **Voice** section:
+everything up on the “Phone settings” page in the **Voice** section:
 
 1. **Wake word:** turn on “Listen for the wake word” and pick one (“Hey Jarvis”, “Okay Nabu”, “Hey Mycroft”).
    It is detected on the device itself, without internet. The first time, Android asks for the microphone
@@ -232,21 +236,21 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
 - **Timers by voice** (needs the voice assistant): “Set a timer for 10 minutes”, “How much time is left?”,
   “Cancel the timer”. Running timers show at the top of the screen, ✕ cancels. It rings when done, “Stop” ends it.
-- **Alarm clock:** “HA-Droid” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
+- **Alarm clock:** “Phone settings” → “Alarm & timer” → “Add alarm”, pick the time and weekdays (without weekdays it
   rings once). Under “Ringing”: alarm tone or beeps, how fast it gets louder, volume, snooze.
   The alarm rings on the device itself, even while Home Assistant restarts or the internet is down.
 - Home Assistant gets a “Next alarm” sensor.
 
 ### Motion sensor and illuminance (from 0.1.135)
 
-- **Camera as motion sensor** (off by default): “HA-Droid” → “Screen” → “Motion sensor”. When you switch it on,
+- **Camera as motion sensor** (off by default): “Phone settings” → “Screen” → “Motion sensor”. When you switch it on,
   the app asks once for camera permission (open HA-Droid on the device). Home Assistant gets “Motion”; optionally
   motion wakes the display from standby. No pictures are stored or sent. Other apps can't use the camera meanwhile.
 - **Illuminance:** if the device has a light sensor, “Illuminance” (lx) appears in Home Assistant.
 
 ### Bluetooth sensors through the phone (beta)
 
-Off by default. Turn on “HA-Droid” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
+Off by default. Turn on “Phone settings” → “Devices” → “Bluetooth sensors” → **“Receive sensors”**. Android asks for the location because it counts
 Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Droid never reads the location
 itself. Devices that are found appear under Settings → Devices & services.
 
@@ -272,15 +276,15 @@ itself. Devices that are found appear under Settings → Devices & services.
 
 | Problem | What helps |
 |---|---|
-| “Interface” is greyed out | Home Assistant is still starting. The button unlocks when it is ready. |
+| “One moment …” stays for a long time | Home Assistant is still starting. “Advanced” → “Show log” tells you what it is doing. |
 | The app stops after a while | Check battery setting and autostart (step 3). |
 | ESP not detected on USB | Try another cable (some only charge), allow USB access, phone without OTG? |
 | No “ESP connected via Bluetooth” in the log | Bluetooth on? “Nearby devices” permission granted? ESP powered? |
 | Zigbee reacts slowly | Check the channel (see above), move the ESP closer to the devices. |
 | App update says “Signatur passt nicht zur installierten App” (signature mismatch) | Affects Android 12 and older with a version before 0.1.112. Install the new APK by hand once (as in step 1, [download](../../../releases/tag/aktuell)) – settings and Home Assistant are kept. After that, updates from the app work again. |
 | Zigbee is stuck | In Home Assistant, press **“Restart Zigbee2MQTT”** on the device “HA-Droid”. |
-| I want to report a bug | In the app, tap **“Share diagnostics”** above the log and paste the text into a [bug report](../../../issues/new/choose). |
+| I want to report a bug | In the app, tap **“Advanced” → “Share diagnostics”** and paste the text into a [bug report](../../../issues/new/choose). |
 | Log shows `Permission denied … /proc/net` | Harmless – Android does not allow this without root. |
 
 **Reporting bugs:** please open an [issue](../../../issues) with device, Android version and the
-last lines of the app's log (button “Log”; the text can be selected).
+last lines of the app's log (“Advanced” → “Show log”; the text can be selected).

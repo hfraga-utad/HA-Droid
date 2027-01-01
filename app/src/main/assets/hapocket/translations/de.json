@@ -66,12 +66,13 @@
         "name": "Bewegung"
       }
     },
-    "light": {
+    "switch": {
       "screen": {
         "name": "Bildschirm"
-      }
-    },
-    "switch": {
+      },
+      "panel_mode": {
+        "name": "Vollbild (Wandpanel)"
+      },
       "screen_keep_on": {
         "name": "Bildschirm bleibt an"
       },
@@ -85,6 +86,9 @@
     "number": {
       "standby_after": {
         "name": "Standby nach"
+      },
+      "screen_brightness": {
+        "name": "Bildschirmhelligkeit"
       }
     },
     "select": {
@@ -149,7 +153,7 @@
   "issues": {
     "battery_optimization": {
       "title": "Android-Akku-Optimierung ist für HA-Droid an",
-      "description": "Android darf HA-Droid im Tiefschlaf beenden oder bremsen. Dann ist Home Assistant zeitweise nicht erreichbar und Automationen laufen nicht.\n\nAbhilfe: In der HA-Droid-App auf „Mehr“ → „Hintergrundbetrieb erlauben“ tippen und „Nicht optimieren“ bzw. „Keine Beschränkungen“ wählen. Bei Samsung, Xiaomi und Huawei zusätzlich den Autostart erlauben."
+      "description": "Android darf HA-Droid im Tiefschlaf beenden oder bremsen. Dann ist Home Assistant zeitweise nicht erreichbar und Automationen laufen nicht.\n\nAbhilfe: In der Seitenleiste „Handy-Einstellungen“ → „System“ → „Erweitert“ → „Hintergrundbetrieb erlauben“ (am Gerät selbst) und „Nicht optimieren“ bzw. „Keine Beschränkungen“ wählen. Bei Samsung, Xiaomi und Huawei zusätzlich den Autostart erlauben."
     },
     "wifi_on_zigbee_channel": {
       "title": "WLAN funkt auf dem Zigbee-Kanal",
@@ -161,19 +165,19 @@
     },
     "no_offsite_backup": {
       "title": "Kein Backup außerhalb des Geräts",
-      "description": "Backups liegen nur auf diesem Gerät (oder seiner SD-Karte). Geht es verloren oder kaputt, sind alle Einstellungen weg.\n\nAbhilfe: Seite „HA-Droid“ → Reiter „System“ → „Backup“ → „OneDrive einrichten“, oder unter Einstellungen → System → Backups einen Cloud-Speicherort wählen und bei den automatischen Backups anhaken."
+      "description": "Backups liegen nur auf diesem Gerät (oder seiner SD-Karte). Geht es verloren oder kaputt, sind alle Einstellungen weg.\n\nAbhilfe: Seite „Handy-Einstellungen“ → Reiter „System“ → „Backup“ → „OneDrive einrichten“, oder unter Einstellungen → System → Backups einen Cloud-Speicherort wählen und bei den automatischen Backups anhaken."
     },
     "local_voice_none": {
       "title": "Lokale Sprache geht hier nicht",
-      "description": "Home Assistant steht auf „{language}“. Dafür gibt es auf diesem Gerät weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert ohne Internet also nicht.\n\nWas geht: unter „HA-Droid“ → „Sprache“ einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es auf diesem Gerät weder eine lokale Spracherkennung noch eine lokale Stimme. Der Sprachassistent funktioniert ohne Internet also nicht.\n\nWas geht: unter „Handy-Einstellungen“ → „Sprache“ einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
     },
     "local_voice_no_stt": {
       "title": "Lokale Spracherkennung fehlt für deine Sprache",
-      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Spracherkennung. Das Gerät kann ohne Internet sprechen, aber nicht hören.\n\nWas geht: unter „HA-Droid“ → „Sprache“ zum Hören einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Spracherkennung. Das Gerät kann ohne Internet sprechen, aber nicht hören.\n\nWas geht: unter „Handy-Einstellungen“ → „Sprache“ zum Hören einen Online-Anbieter (Google Gemini oder OpenAI) einrichten."
     },
     "local_voice_no_tts": {
       "title": "Lokale Stimme fehlt für deine Sprache",
-      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Stimme, auch nicht in der Sprachausgabe des Geräts. Das Gerät versteht dich, kann aber nicht antworten.\n\nWas geht: in Android unter „Text-in-Sprache“ Sprachdaten für diese Sprache installieren oder unter „HA-Droid“ → „Sprache“ zum Sprechen einen Online-Anbieter einrichten."
+      "description": "Home Assistant steht auf „{language}“. Dafür gibt es keine lokale Stimme, auch nicht in der Sprachausgabe des Geräts. Das Gerät versteht dich, kann aber nicht antworten.\n\nWas geht: in Android unter „Text-in-Sprache“ Sprachdaten für diese Sprache installieren oder unter „Handy-Einstellungen“ → „Sprache“ zum Sprechen einen Online-Anbieter einrichten."
     }
   }
 }

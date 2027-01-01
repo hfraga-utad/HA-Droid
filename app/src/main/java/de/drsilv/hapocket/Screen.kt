@@ -53,7 +53,7 @@ object Screen {
 
     fun turnOff(ctx: Context): Boolean {
         if (!canTurnOff(ctx)) {
-            AppLog.i(tr("Bildschirm: Ausschalten nicht erlaubt – in HA-Droid „Panel“ öffnen und die Freigabe erteilen", "Screen: turning it off is not allowed – open “Panel” in HA-Droid and grant the permission"))
+            AppLog.i(tr("Bildschirm: Ausschalten nicht erlaubt – am Gerät „Erweitert“ → „Vollbild“ öffnen und die Freigabe erteilen", "Screen: turning it off is not allowed – on the device open “Advanced” → “Full screen” and grant the permission"))
             return false
         }
         ctx.getSystemService(DevicePolicyManager::class.java).lockNow()
@@ -93,6 +93,19 @@ object Screen {
         if (activity == null) return false
         main.post { activity?.reloadPage() }
         return true
+    }
+
+    /** Öffnet einen Teil der App ([MainActivity.open]). false: Die App ist gerade nicht zu sehen. */
+    fun open(what: String): Boolean {
+        if (!visible || activity == null) return false
+        main.post { activity?.open(what) }
+        return true
+    }
+
+    /** Vollbild (Wandpanel) ein/aus; ist die App zu, gilt es beim nächsten Öffnen. */
+    fun requestPanel(ctx: Context, on: Boolean) {
+        setPanelMode(ctx, on)
+        main.post { activity?.setPanel(on) }
     }
 
     fun requestStandby(on: Boolean) { main.post { activity?.setStandby(on) } }
