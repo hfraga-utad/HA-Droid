@@ -1,5 +1,6 @@
 ## What's new
 
+- **Fits small phones:** the Voice tab was wider than the screen and cut off. Its sections now fold, the tabs take one line, and the app's buttons are in two rows with readable labels.
 - **Voice tab redesigned:** one switch, Local or Internet; the part that is not in use is greyed out. One button sets up everything for local voice.
 - **HA-Pocket is active from the start:** new installations no longer need to add the integration by hand.
 - **More wake words:** about 900 from five open collections on GitHub, or from any GitHub repository you enter. The format used by the Dicio app (openWakeWord) works too.

@@ -56,11 +56,18 @@ class MainActivity : Activity() {
         }
         root.addView(status)
 
-        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding((6 * dp).toInt(), 0, (6 * dp).toInt(), 0) }
+        // Acht Knöpfe: auf schmalen Geräten zwei Reihen zu vier, sonst bricht die Schrift mitten im Wort um
+        val perRow = if (resources.configuration.screenWidthDp < 600) 4 else 8
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding((6 * dp).toInt(), 0, (6 * dp).toInt(), (2 * dp).toInt()) }
+        var row: LinearLayout? = null
         fun btn(label: String, onClick: () -> Unit) = Button(this).apply {
             text = label; isAllCaps = false; textSize = 13f
+            setSingleLine(); ellipsize = android.text.TextUtils.TruncateAt.END
+            minHeight = 0; minimumHeight = 0; minWidth = 0; minimumWidth = 0
+            setPadding((4 * dp).toInt(), 0, (4 * dp).toInt(), 0)
             setOnClickListener { onClick() }
-            bar.addView(this, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            val line = row?.takeIf { it.childCount < perRow } ?: LinearLayout(this@MainActivity).also { row = it; bar.addView(it) }
+            line.addView(this, LinearLayout.LayoutParams(0, (44 * dp).toInt(), 1f))
         }
         holdToTrigger(btn("Start") {}, "Start") { startWithCheck() }
         tr("Stopp", "Stop").let { l -> holdToTrigger(btn(l) {}, l) { HaService.stop(this) } }

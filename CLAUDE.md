@@ -748,3 +748,8 @@ Danach P1-Punkt 23 (nur geänderte Schichten laden) – nur zusammen mit Test am
 - **Tested (PC):** Home Assistant 2026.12.4 with a simulated app and a real browser (setup, switch, search, two wake words);
   `OpenWakeWord.kt` with the real models gives the same values as Python. **Check on a device:** microphone, CPU load and battery
   with an openWakeWord model, recognition rate.
+
+## 2027-01-01 – Small phones (integration 0.28.1)
+- The Voice tab was cut off at 360 dp: a grid without columns grows with its widest child. `main` and `.page` now use
+  `minmax(0,1fr)`. Sections of the Voice tab fold (`.fold`, `_fold()`), on narrow screens the tabs scroll in one line.
+- App buttons: two rows of four below 600 dp. **Always check pages at 360 and 320 px and with 1.3× text**, not only at 412.

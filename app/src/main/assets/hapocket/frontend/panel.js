@@ -321,7 +321,7 @@ const CSS = `
           color:var(--primary-text-color); font-family:var(--paper-font-body1_-_font-family, Roboto, sans-serif); }
   header { display:flex; align-items:center; gap:4px; height:56px; padding:0 8px; position:sticky; top:0; z-index:3;
            background:var(--app-header-background-color, var(--primary-color)); color:var(--app-header-text-color, #fff); font-size:20px; }
-  main { max-width:900px; margin:0 auto; padding:16px 16px 48px; display:grid; gap:16px; }
+  main { max-width:900px; margin:0 auto; padding:16px 16px 48px; display:grid; gap:16px; grid-template-columns:minmax(0,1fr); }
   .hero { display:flex; align-items:center; gap:16px; padding:20px; border-radius:20px; color:#fff;
           background:linear-gradient(135deg, var(--hp) 0%, var(--hp-dark) 100%); box-shadow:0 6px 20px rgba(11,132,181,.28); flex-wrap:wrap; }
   .hero svg { width:64px; height:64px; flex:none; }
@@ -334,8 +334,14 @@ const CSS = `
   nav { display:flex; gap:6px; padding:5px; border-radius:26px; background:var(--card-background-color); border:1px solid var(--divider-color); width:fit-content; max-width:100%; box-sizing:border-box; flex-wrap:wrap; }
   nav button { background:none; color:var(--secondary-text-color); border:none; border-radius:999px; padding:9px 18px; font:inherit; font-weight:500; cursor:pointer; white-space:nowrap; }
   nav button[aria-selected=true] { background:var(--hp); color:#fff; }
-  @media (max-width:600px) { nav { gap:2px; } nav button { padding:8px 12px; font-size:14px; } }
-  .page { display:none; gap:16px; } .page.on { display:grid; }
+  @media (max-width:600px) {
+    nav { gap:2px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; width:auto; } nav::-webkit-scrollbar { display:none; }
+    nav button { padding:8px 12px; font-size:14px; flex:none; }
+    .hero { padding:10px 14px; gap:12px; border-radius:16px; flex-wrap:nowrap; } .hero svg { width:34px; height:34px; }
+    .hero .grow { flex:1 1 0; } .hero h1 { font-size:17px; } .hero p { display:none; } .pill { padding:5px 10px; font-size:13px; min-width:0; white-space:normal; }
+    header { height:48px; }
+  }
+  .page { display:none; gap:16px; grid-template-columns:minmax(0,1fr); } .page.on { display:grid; }
   .tiles { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:12px; }
   .tile { display:flex; gap:12px; align-items:center; padding:14px; border-radius:16px; background:var(--card-background-color); border:1px solid var(--divider-color); min-width:0; }
   .tile .ic { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; flex:none; background:rgba(24,188,242,.14); color:var(--hp); }
@@ -364,6 +370,12 @@ const CSS = `
   .step { display:flex; align-items:center; gap:10px; }
   .step i { width:10px; height:10px; border-radius:50%; flex:none; background:var(--disabled-text-color, #9e9e9e); } .step i.ok { background:#43a047; }
   section.idle { opacity:.45; filter:grayscale(1); }
+  .fold > h2 { cursor:pointer; margin:0; user-select:none; } .fold.open > h2 { margin-bottom:6px; }
+  .fold > h2::after { content:""; width:8px; height:8px; flex:none; margin:0 4px 4px auto; border:solid var(--secondary-text-color); border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .fold.open > h2::after { transform:rotate(225deg); margin-bottom:-4px; } .use + * { margin-left:0; }
+  .fold:not(.open) > :not(h2) { display:none !important; } .fold > h2:focus-visible { outline:2px solid var(--hp); border-radius:6px; }
+  .fold > h2:has(.use:not(:empty))::after { margin-left:8px; }
+  .vm-btns { display:flex; gap:8px; margin-top:12px; } .vm-btns button { flex:1 1 0; min-width:0; }
   .use { margin-left:auto; font-size:13px; font-weight:400; color:var(--secondary-text-color); }
   .switch { position:relative; width:46px; height:26px; flex:none; }
   .switch input { opacity:0; width:100%; height:100%; margin:0; cursor:pointer; position:absolute; z-index:1; }
@@ -385,7 +397,7 @@ const CSS = `
   .item:first-of-type { border-top:none; }
   .item small { grid-column:1 / -1; color:var(--secondary-text-color); min-height:1.2em; font-size:13px; }
   .item small.bad, .bad { color:var(--error-color); }
-  @media (max-width:560px) { .item { grid-template-columns:minmax(0,1fr) auto; } .item input.lab { grid-column:1 / -1; grid-row:2; } main { padding:12px 12px 48px; } }
+  @media (max-width:560px) { .item { grid-template-columns:minmax(0,1fr) auto; } .item input.lab { grid-column:1 / -1; grid-row:2; } main { padding:10px 10px 40px; gap:10px; } .page { gap:10px; } section { padding:14px; } }
   .frame { max-width:520px; margin:4px auto 0; padding:12px; border-radius:22px; background:#1f2937; box-shadow:0 8px 24px rgba(0,0,0,.25); }
   .screen { background:#000; border-radius:10px; aspect-ratio:16 / 10; display:flex; flex-direction:column; align-items:center; justify-content:center;
             overflow:hidden; text-align:center; padding:12px; container-type:size; }
@@ -508,11 +520,11 @@ class HaPocketPanel extends HTMLElement {
             <div class="mode"><b id="vm-l">${t.vmLocal}</b>${sw("vm-net")}<b id="vm-n">${t.vmNet}</b></div>
             <p class="hint" id="vm-hint" style="text-align:center"></p>
             <p class="bad" id="vm-warn" hidden></p>
-            ${["speech", "mic", "wake"].map((k, i) => `<div class="row${i ? "" : " first"}"><span class="step"><i id="vm-d-${k}"></i>${t.vmStep[k]}</span><b id="vm-s-${k}" style="font-weight:500;text-align:right"></b></div>`).join("")}
-            <div class="row"><span></span><span style="display:flex;gap:8px;flex:none"><button class="act" id="vm-setup" hidden></button><button class="act" id="vm-try" hidden>${t.vmTry}</button></span></div>
+            ${["speech", "mic", "wake"].map((k, i) => `<div class="row${i ? "" : " first"}" style="flex-wrap:nowrap"><span class="step" style="flex:1 1 0"><i id="vm-d-${k}"></i>${t.vmStep[k]}</span><b id="vm-s-${k}" style="font-weight:500;text-align:right;min-width:0;max-width:60%"></b></div>`).join("")}
+            <div class="vm-btns"><button class="act" id="vm-setup" hidden></button><button class="act" id="vm-try" hidden>${t.vmTry}</button></div>
           </section>
-          <section id="sec-local">
-            <h2><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}<span class="use" id="use-local"></span></h2><p class="hint">${t.lvHint}</p>
+          <section class="fold" id="sec-local">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:home-account"></ha-icon>${t.lv}<span class="use" id="use-local"></span></h2><p class="hint">${t.lvHint}</p>
             <p class="bad" id="lv-warn" hidden></p>
             <div class="row first"><span>${t.lvLang}<small>${t.lvLangHint}</small></span><b style="font-weight:500" id="lv-lang"></b></div>
             ${["tinyasr", "fastconformer", "piper", "phone"].map((k) =>
@@ -520,8 +532,8 @@ class HaPocketPanel extends HTMLElement {
             <div class="row" id="lv-voice-row" hidden><span>${t.lvVoice}<small>${t.lvVoiceHint}</small></span><select id="lv-voice" style="max-width:260px"></select></div>
             <p class="bad" id="lv-err" hidden></p>
           </section>
-          <section id="sec-net">
-            <h2><ha-icon icon="mdi:cloud-outline"></ha-icon>${t.ai}<span class="use" id="use-net"></span></h2><p class="hint">${t.aiHint}</p>
+          <section class="fold" id="sec-net">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:cloud-outline"></ha-icon>${t.ai}<span class="use" id="use-net"></span></h2><p class="hint">${t.aiHint}</p>
             <div class="row first"><span>${t.aiProvider}</span><select id="ai-prov">
               ${Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join("")}</select></div>
             <div class="row"><span>${t.aiKey}<small id="ai-where"></small></span>
@@ -533,8 +545,8 @@ class HaPocketPanel extends HTMLElement {
             <p class="hint" id="ai-nospeech" hidden style="margin:8px 0 0">${t.aiNoSpeech}</p>
             <div class="row"><span></span><button class="act" id="ai-setup" disabled>${t.aiSetup}</button></div>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:microphone-message"></ha-icon>${t.wake}</h2><p class="hint">${t.wakeHint}</p>
             <div class="tiles" style="margin-bottom:8px">
               ${tile("w-state", "mdi:microphone", t.wakeState)}${tile("w-last", "mdi:clock-outline", t.wakeLast)}${tile("v-state", "mdi:account-voice", t.voiceState)}
             </div>
@@ -545,7 +557,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span>${t.ww}<small>${t.wwHint}</small></span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="ww-src" style="flex:1 1 150px;min-width:0"></select><input type="search" id="ww-q" placeholder="${t.wwSearch}" autocomplete="off" spellcheck="false" style="flex:1 1 150px;min-width:0"></div>
             <div id="ww-list"></div>
-            <div class="row"><span>${t.wwRepo}<small>${t.wwRepoHint}</small></span><span style="display:flex;gap:8px;flex:0 1 300px;min-width:0"><input type="text" id="ww-repo" placeholder="name/repo" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="act ghost" id="ww-repo-add">${t.wwRepoAdd}</button></span></div>
+            <div class="row"><span>${t.wwRepo}<small>${t.wwRepoHint}</small></span><span style="display:flex;gap:8px;flex:1 1 220px;min-width:0"><input type="text" id="ww-repo" placeholder="name/repo" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex:1;min-width:0"><button class="act ghost" id="ww-repo-add">${t.wwRepoAdd}</button></span></div>
             <div id="ww-repos"></div>
             <div class="row"><span>${t.ownWake}<small>${t.ownWakeHint}</small><span id="w-own" style="display:flex;flex-direction:column;gap:4px;margin-top:6px"></span></span>
               <span style="flex:none;display:flex;gap:8px;align-items:center">
@@ -559,8 +571,8 @@ class HaPocketPanel extends HTMLElement {
             <div class="row first"><span>${t.wakeBeep}</span>${sw("w-beep")}</div>
             <div class="row"><span>${t.wakeScreen}</span>${sw("w-wake")}</div>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:account-voice"></ha-icon>${t.voice}</h2><p class="hint">${t.voiceHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:account-voice"></ha-icon>${t.voice}</h2><p class="hint">${t.voiceHint}</p>
             <p class="bad" id="v-need" hidden>${t.voiceNeedsWake}</p>
             <div class="row first"><span>${t.voiceOn}</span>${sw("v-on")}</div>
             <div class="row"><span>${t.voicePipe}</span><select id="v-pipe"></select></div>
@@ -573,16 +585,16 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><span>${t.voiceListen}<small>${t.voiceListenHint}</small></span><button class="act ghost" id="v-listen">${t.voiceListen}</button></div>
             <p class="hint" style="margin:12px 0 0">${t.voiceTap}</p>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:tune-variant"></ha-icon>${t.vmFine}</h2><p class="hint">${t.vmFineHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:tune-variant"></ha-icon>${t.vmFine}</h2><p class="hint">${t.vmFineHint}</p>
             <div class="row"><span><b style="font-weight:500">${t.aiUses}</b><small id="ai-pipe-state"></small></span></div>
             <div class="row first"><span>${t.aiAnswer}</span><select id="ai-conv" style="max-width:260px"></select></div>
             <div class="row"><span>${t.aiStt}</span><select id="ai-stt" style="max-width:260px"></select></div>
             <div class="row"><span>${t.aiTts}</span><select id="ai-tts" style="max-width:260px"></select></div>
             <p class="bad" id="ai-need-stt" hidden>${t.aiNeedStt}</p>
           </section>
-          <section>
-            <h2><ha-icon icon="mdi:creation"></ha-icon>${t.anim}</h2><p class="hint">${t.animHint}</p>
+          <section class="fold">
+            <h2 role="button" tabindex="0" aria-expanded="false"><ha-icon icon="mdi:creation"></ha-icon>${t.anim}</h2><p class="hint">${t.animHint}</p>
             <div class="row first"><span>${t.animKind}</span><div class="choice" id="w-anim">
               ${[["none", t.animNone], ["eclipse", t.animEclipse], ["custom", t.animCustom]].map(([k, v]) =>
                 `<label><input type="radio" name="w-anim" value="${k}"><span>${v}</span></label>`).join("")}</div></div>
@@ -819,6 +831,11 @@ class HaPocketPanel extends HTMLElement {
     this._$("#ai-load").addEventListener("click", () => this._aiModels());
     this._$("#ai-setup").addEventListener("click", () => this._aiSetup());
     for (const k of ["tinyasr", "fastconformer", "piper", "phone"]) this._$(`#lv-${k}`).addEventListener("change", (e) => this._lvSet({ part: k, on: e.target.checked }));
+    this._all(".fold > h2").forEach((h) => {
+      const flip = () => this._fold(h.parentElement);
+      h.addEventListener("click", flip);
+      h.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+    });
     this._$("#vm-net").addEventListener("change", (e) => this._vmSwitch(e.target.checked));
     this._$("#vm-setup").addEventListener("click", () => this._vmSetup());
     this._$("#vm-try").addEventListener("click", () => this._$("#v-listen").click());
@@ -877,6 +894,8 @@ class HaPocketPanel extends HTMLElement {
     this._tab = tab;
     try { sessionStorage.setItem("hapocket-tab", tab); } catch (e) { /* egal */ }
     this._all("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    const nav = this._$("nav"), cur = this._$(`nav [data-tab="${tab}"]`);   // schmal: Reiter in einer Zeile, den gewählten zeigen
+    nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     this._all(".page").forEach((p) => p.classList.toggle("on", p.dataset.page === tab));
     if (tab === "zigbee" && this._hass) this._mqttCall({ type: "hapocket/mqtt/get" }, true);
     clearInterval(this._blePoll);
@@ -1384,19 +1403,25 @@ class HaPocketPanel extends HTMLElement {
     for (const [id, off] of [["local", net], ["net", !net]]) {
       const sec = this._$(`#sec-${id}`);
       sec.classList.toggle("idle", off); sec.inert = off;
+      if (off) this._fold(sec, false);
       this._$(`#use-${id}`).textContent = off ? t.vmIdle : ready ? t.vmUse : "";
     }
     const mic = !!w?.mic, wake = !!(w?.enabled && w?.voice);
     const step = (k, ok, text) => { this._$(`#vm-d-${k}`).className = ok ? "ok" : ""; this._$(`#vm-s-${k}`).textContent = text; };
     step("speech", ready, ready ? t.vmOk : busy ? (v.percent == null ? t.vmBusy : t.lvLoad.replace("{p}", v.percent)) : t.vmTodo);
     step("mic", mic, mic ? t.vmMic : t.vmNoMic);
-    step("wake", wake, wake ? t.vmSay.replace("{w}", w.models?.[w.model] || w.model) : t.vmOff);
+    step("wake", wake && !w.error, wake && mic && w.error ? w.error : wake ? t.vmSay.replace("{w}", w.models?.[w.model] || w.model) : t.vmOff);
     const p = this._vmParts(), todo = [p.stt, p.tts].filter((k) => k && !v.parts[k].ready);
     const mb = todo.reduce((n, k) => n + v.parts[k].mb, 0), done = ready && wake && mic;
     const btn = this._$("#vm-setup");
     btn.hidden = done || (!net && !!warn) || (net && !ready); btn.disabled = busy;
     btn.textContent = busy ? t.vmBusy : !net && mb ? t.vmSetupMb.replace("{n}", mb) : t.vmSetup;
     this._$("#vm-try").hidden = !done;
+  }
+
+  _fold(sec, open = !sec.classList.contains("open")) {
+    sec.classList.toggle("open", open);
+    sec.querySelector("h2").setAttribute("aria-expanded", open);
   }
 
   async _vmSwitch(net) {
@@ -1406,7 +1431,7 @@ class HaPocketPanel extends HTMLElement {
     const list = this._aiEng?.stt || [], voices = this._aiEng?.tts || [];
     if (net) {
       const stt = list.find((e) => !this._vmLocalId(e.engine_id)), tts = voices.find((e) => !this._vmLocalId(e.engine_id));
-      if (!stt || !tts) { this._toast(t.vmNeedNet); return; }
+      if (!stt || !tts) { this._fold(this._$("#sec-net"), true); this._toast(t.vmNeedNet); return; }
       const agent = (this._aiEng.conv || []).find((a) => a.id !== "conversation.home_assistant");
       await this._aiPipeline({ conversation: agent?.id, stt: stt.engine_id, tts: tts.engine_id });
     } else if (this._vmPartsReady()) await this._vmUseLocal();
