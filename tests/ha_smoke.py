@@ -32,8 +32,9 @@ async def fake_app():
     runner = web.AppRunner(app); await runner.setup(); await web.TCPSite(runner, "127.0.0.1", 8765).start()
 
 
-async def check(session):
+async def check(session, ha):
     for _ in range(300):
+        assert ha.returncode is None, "Home Assistant has quit"
         try:
             async with session.get(f"{BASE}/api/onboarding") as r:
                 if r.status == 200: break
@@ -94,7 +95,7 @@ async def main():
         log = open(conf / "out.log", "wb")
         ha = await asyncio.create_subprocess_exec(sys.executable, "-m", "homeassistant", "-c", tmp, stdout=log, stderr=log)
         try:
-            async with aiohttp.ClientSession() as session: await asyncio.wait_for(check(session), 1500)
+            async with aiohttp.ClientSession() as session: await asyncio.wait_for(check(session, ha), 1500)
             text = (conf / "out.log").read_text(errors="replace")
             bad = [line for line in text.splitlines() if "custom_components.hapocket" in line and " ERROR " in line]
             assert not bad, "errors in the log:\n" + "\n".join(bad)

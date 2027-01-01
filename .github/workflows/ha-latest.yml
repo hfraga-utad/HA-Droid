@@ -29,8 +29,25 @@ jobs:
       - name: Install Home Assistant
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libturbojpeg0-dev libpcap-dev >/dev/null
-          pip install -q uv
-          if [ "${{ matrix.version }}" = beta ]; then uv pip install --system -q --prerelease=if-necessary-or-explicit "homeassistant>=2026.1.0b0"; else uv pip install --system -q homeassistant; fi
-          uv pip list --system | grep -i "^homeassistant "
+          # Newest version by number, betas only in the beta run
+          VERSION=$(python - <<'PY'
+          import json, re, urllib.request
+          data = json.load(urllib.request.urlopen("https://pypi.org/pypi/homeassistant/json"))
+          pattern = r"(\d+)\.(\d+)\.(\d+)" + (r"(?:b(\d+))?" if "${{ matrix.version }}" == "beta" else "")
+          found = []
+          for version, files in data["releases"].items():
+              m = re.fullmatch(pattern, version)
+              if m and files and not files[0]["yanked"]:
+                  n = [int(x) if x else 999 for x in m.groups()]   # 2027.1.0 is newer than 2027.1.0b5
+                  found.append((n, version))
+          print(max(found)[1])
+          PY
+          )
+          echo "Home Assistant $VERSION"
+          # Home Assistant refuses to start outside a virtual environment
+          python -m venv "$RUNNER_TEMP/ha" && "$RUNNER_TEMP/ha/bin/pip" install -q uv
+          VIRTUAL_ENV="$RUNNER_TEMP/ha" "$RUNNER_TEMP/ha/bin/uv" pip install -q "homeassistant==$VERSION"
       - name: Start it with HA-Droid
-        run: python tests/ha_smoke.py
+        run: |
+          . "$RUNNER_TEMP/ha/bin/activate"
+          python tests/ha_smoke.py
