@@ -394,7 +394,10 @@
     "discharging": "A batteria fino al limite inferiore",
     "heat": "Troppo calda: la carica riprende quando la batteria si è raffreddata",
     "holding": "In attesa",
-    "failsafe": "Livello della batteria sconosciuto: in carica per sicurezza"
+    "failsafe": "Livello della batteria sconosciuto: in carica per sicurezza",
+    "quiet": "Orario senza carica: non carica fino alle {u}",
+    "emergency": "Orario senza carica, ma batteria quasi scarica: carica fino al 20 %",
+    "prepare": "In carica prima dell’orario senza carica"
   },
   "problem": {
     "switch_unavailable": "La presa non è raggiungibile in questo momento.",
@@ -521,5 +524,13 @@
     "heat": "{v} in attesa: batteria troppo calda",
     "space": "{v} in attesa: servono 4 GB liberi",
     "failed": "{v} non è riuscito, si riprova con la prossima versione"
-  }
+  },
+  "quiet": "Non caricare mai in questi orari",
+  "quietHint": "Per esempio mentre dormi. Nelle due ore prima, il dispositivo si carica fino al limite superiore.",
+  "quietAdd": "Aggiungi orario",
+  "quietFrom": "dalle",
+  "quietTo": "alle",
+  "quietSos": "Carica comunque in caso di emergenza",
+  "quietSosHint": "Al 10 % si carica fino al 20 %. Senza questo il dispositivo può spegnersi: Home Assistant e le sveglie si fermano e la presa va riaccesa a mano.",
+  "quietNeed": "Richiede la protezione della batteria con presa, qui sopra."
 }

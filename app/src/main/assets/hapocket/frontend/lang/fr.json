@@ -394,7 +394,10 @@
     "discharging": "Sur batterie jusqu’à la limite basse",
     "heat": "Trop chaude : la charge reprendra quand la batterie aura refroidi",
     "holding": "En attente",
-    "failsafe": "Niveau de batterie inconnu : charge par sécurité"
+    "failsafe": "Niveau de batterie inconnu : charge par sécurité",
+    "quiet": "Plage sans charge : pas de charge jusqu’à {u}",
+    "emergency": "Plage sans charge, mais batterie presque vide : charge jusqu’à 20 %",
+    "prepare": "Charge avant la plage sans charge"
   },
   "problem": {
     "switch_unavailable": "La prise est injoignable pour le moment.",
@@ -521,5 +524,13 @@
     "heat": "{v} en attente : batterie trop chaude",
     "space": "{v} en attente : 4 Go libres nécessaires",
     "failed": "{v} n’a pas fonctionné, nouvel essai avec la prochaine version"
-  }
+  },
+  "quiet": "Ne jamais charger à ces heures",
+  "quietHint": "Par exemple pendant votre sommeil. Dans les deux heures qui précèdent, l’appareil se charge jusqu’à la limite haute.",
+  "quietAdd": "Ajouter une plage",
+  "quietFrom": "de",
+  "quietTo": "à",
+  "quietSos": "Charger quand même en cas d’urgence",
+  "quietSosHint": "À 10 %, il se charge jusqu’à 20 %. Sans cela, l’appareil peut s’éteindre : Home Assistant et les alarmes s’arrêtent, et il faut rallumer la prise à la main.",
+  "quietNeed": "Nécessite la protection de la batterie avec une prise, ci-dessus."
 }

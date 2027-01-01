@@ -394,7 +394,10 @@
     "discharging": "Usando la batería hasta el límite inferior",
     "heat": "Demasiado caliente: volverá a cargar cuando la batería se enfríe",
     "holding": "Esperando",
-    "failsafe": "Nivel de batería desconocido: cargando por seguridad"
+    "failsafe": "Nivel de batería desconocido: cargando por seguridad",
+    "quiet": "Horario sin carga: no carga hasta las {u}",
+    "emergency": "Horario sin carga, pero batería casi vacía: cargando hasta el 20 %",
+    "prepare": "Cargando antes del horario sin carga"
   },
   "problem": {
     "switch_unavailable": "Ahora mismo no se puede acceder al enchufe.",
@@ -521,5 +524,13 @@
     "heat": "{v} en espera: batería demasiado caliente",
     "space": "{v} en espera: hacen falta 4 GB libres",
     "failed": "{v} no funcionó, se probará con la próxima versión"
-  }
+  },
+  "quiet": "No cargar nunca a estas horas",
+  "quietHint": "Por ejemplo, mientras duermes. En las dos horas anteriores, el dispositivo carga hasta el límite superior.",
+  "quietAdd": "Añadir horario",
+  "quietFrom": "de",
+  "quietTo": "a",
+  "quietSos": "Cargar igualmente en una emergencia",
+  "quietSosHint": "Con un 10 %, carga hasta el 20 %. Sin esto, el dispositivo puede apagarse: Home Assistant y las alarmas se detienen y hay que encender el enchufe a mano.",
+  "quietNeed": "Necesita la protección de la batería con enchufe, arriba."
 }

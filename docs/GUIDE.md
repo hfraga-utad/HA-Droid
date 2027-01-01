@@ -204,6 +204,9 @@ the charger and two limits, for example 30 % and 80 %. HA-Droid then switches th
 itself – no automation needed.
 
 - If the battery level is unknown, it charges to be safe.
+- **“Never charge at these times”** keeps the charger off, for example from 23:00 to 07:00. In the two hours before, the device charges up to
+  the upper limit. At 10 % it charges to 20 % anyway: if the device switched off, Home Assistant could not turn the plug on again.
+  You can turn this exception off. Home Assistant has to be running to switch the plug at the start of the quiet time.
 - If the device does not charge although the plug is on, you get a warning (wrong plug?).
 - If your device has its own charge protection (“only up to 60 %”), set the upper limit below it.
 

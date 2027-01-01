@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.133
+
+- **Times without charging**, for example while you sleep: “Android settings” → “Battery” → “Never charge at these times”. In the two hours before, the device charges up to the upper limit. If the battery falls to 10 %, it charges to 20 % anyway, so the device does not switch off; you can turn that off. Needs battery protection with a switchable plug.
+
 ## 0.1.132
 
 - **Home Assistant can update itself at night.** Off by default: “Android settings” → “Overview” → “Updates”. It tries once a night at 04:10, makes a backup first, and only runs with enough battery and storage and a cool device. If the new version does not start, the previous one comes back. New monthly versions wait for their first fix.

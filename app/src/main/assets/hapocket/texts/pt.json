@@ -81,5 +81,6 @@
   "Home Assistant {0} did not start, the previous version is running again.": "O Home Assistant {0} não arrancou; a versão anterior está de novo a funcionar.",
   "The update to {0} failed {1} nights in a row: {2}": "A atualização para {0} falhou {1} noites: {2}",
   "The next version will be tried automatically again.": "A próxima versão volta a ser tentada automaticamente.",
-  "Home Assistant was not updated": "O Home Assistant não foi atualizado"
+  "Home Assistant was not updated": "O Home Assistant não foi atualizado",
+  "Start and end must be different.": "O início e o fim têm de ser diferentes."
 }

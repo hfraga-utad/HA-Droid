@@ -394,7 +394,10 @@
     "discharging": "A usar a bateria até ao limite inferior",
     "heat": "Demasiado quente – volta a carregar quando a bateria arrefecer",
     "holding": "A aguardar",
-    "failsafe": "Nível da bateria desconhecido – a carregar por segurança"
+    "failsafe": "Nível da bateria desconhecido – a carregar por segurança",
+    "quiet": "Horário sem carga: não carrega até às {u}",
+    "emergency": "Horário sem carga, mas bateria quase vazia: a carregar até aos 20 %",
+    "prepare": "A carregar antes do horário sem carga"
   },
   "problem": {
     "switch_unavailable": "Não é possível aceder à tomada neste momento.",
@@ -521,5 +524,13 @@
     "heat": "{v} à espera: bateria demasiado quente",
     "space": "{v} à espera: são precisos 4 GB livres",
     "failed": "{v} não resultou, tenta de novo com a próxima versão"
-  }
+  },
+  "quiet": "Nunca carregar nestas horas",
+  "quietHint": "Por exemplo, enquanto dormes. Nas duas horas antes, o dispositivo carrega até ao limite superior.",
+  "quietAdd": "Adicionar horário",
+  "quietFrom": "das",
+  "quietTo": "às",
+  "quietSos": "Carregar na mesma em caso de emergência",
+  "quietSosHint": "Aos 10 %, carrega até aos 20 %. Sem isto, o dispositivo pode desligar-se: o Home Assistant e os alarmes param, e tens de ligar a tomada à mão.",
+  "quietNeed": "Precisa da proteção da bateria com tomada, acima."
 }

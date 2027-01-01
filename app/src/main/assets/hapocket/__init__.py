@@ -25,7 +25,7 @@ from homeassistant.const import Platform
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from . import ai_setup
@@ -51,7 +51,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.34.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.35.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 CONF_HIDDEN = "entities_hidden"
@@ -916,8 +916,38 @@ def _ws_battery_set(hass: HomeAssistant, connection: websocket_api.ActiveConnect
         return
     hass.config_entries.async_update_entry(entry, options={
         **entry.options,
-        CONF_BATTERY_GUARD: {"enabled": msg["enabled"], "entity": entity, "low": msg["low"], "high": msg["high"]},
+        CONF_BATTERY_GUARD: {**(entry.options.get(CONF_BATTERY_GUARD) or {}), "enabled": msg["enabled"], "entity": entity, "low": msg["low"], "high": msg["high"]},
     })
+    guard = entry.runtime_data.battery_guard
+    guard.async_evaluate()
+    connection.send_result(msg["id"], guard.status())
+
+
+def _clock_time(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        raise vol.Invalid("HH:MM")
+    return value
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/battery/quiet",
+    vol.Optional("quiet"): vol.All([{vol.Required("start"): _clock_time, vol.Required("end"): _clock_time}], vol.Length(max=4)),
+    vol.Optional("emergency"): bool,
+})
+@websocket_api.require_admin
+@callback
+def _ws_battery_quiet(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Ruhezeiten, in denen das Gerät nie lädt."""
+    entry = _entry(hass)
+    if entry is None or getattr(entry, "runtime_data", None) is None:
+        connection.send_error(msg["id"], "not_found", tr(hass, "HA-Droid ist nicht eingerichtet", "HA-Droid is not set up"))
+        return
+    change = {k: msg[k] for k in ("quiet", "emergency") if k in msg}
+    if any(q["start"] == q["end"] for q in change.get("quiet", [])):
+        connection.send_error(msg["id"], "invalid_format", tr(hass, "Anfang und Ende müssen verschieden sein.", "Start and end must be different."))
+        return
+    hass.config_entries.async_update_entry(entry, options={
+        **entry.options, CONF_BATTERY_GUARD: {**(entry.options.get(CONF_BATTERY_GUARD) or {}), **change}})
     guard = entry.runtime_data.battery_guard
     guard.async_evaluate()
     connection.send_result(msg["id"], guard.status())
@@ -1213,6 +1243,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_remote_logout)
         websocket_api.async_register_command(hass, _ws_battery_get)
         websocket_api.async_register_command(hass, _ws_battery_set)
+        websocket_api.async_register_command(hass, _ws_battery_quiet)
         websocket_api.async_register_command(hass, _ws_heat)
         websocket_api.async_register_command(hass, _ws_auto_brightness)
         websocket_api.async_register_command(hass, _ws_app_open)
@@ -1276,6 +1307,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.warning("Seite in der Seitenleiste konnte nicht angelegt werden: %s", err)
     coordinator.async_watch_standby_info()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.battery_guard.async_evaluate))
+    # Jede Minute: Ruhezeiten beginnen und enden pünktlich, auch wenn die App nicht antwortet (dann meldet sich der Abruf nur einmal)
+    entry.async_on_unload(async_track_time_change(hass, coordinator.battery_guard.async_tick, second=5))
     coordinator.battery_guard.async_evaluate()
     entry.async_on_unload(coordinator.async_add_listener(coordinator.heat.async_evaluate))
     coordinator.heat.async_evaluate()

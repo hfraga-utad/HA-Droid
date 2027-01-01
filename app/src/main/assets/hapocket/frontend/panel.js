@@ -143,7 +143,8 @@ const TEXT = {
     guardOn: "Akkuschutz einschalten", guardEntity: "Steckdose am Ladegerät", guardSearch: "Schalter suchen (Name oder ID)",
     guardLow: "Laden ab", guardHigh: "Laden bis", guardSave: "Speichern",
     guardNow: "Akku jetzt", guardSwitch: "Steckdose",
-    phase: { off: "Akkuschutz ist aus", charging: "Lädt bis zur oberen Grenze", discharging: "Läuft auf Akku bis zur unteren Grenze",
+    quiet: "In diesen Zeiten nie laden", quietHint: "Zum Beispiel, während du schläfst. In den zwei Stunden davor lädt das Gerät bis zur oberen Grenze.", quietAdd: "Zeit hinzufügen", quietFrom: "von", quietTo: "bis", quietSos: "Im Notfall trotzdem laden", quietSosHint: "Bei 10 % lädt es bis 20 %. Ohne das kann das Gerät ausgehen: Dann laufen Home Assistant und Wecker nicht mehr, und die Steckdose muss von Hand eingeschaltet werden.", quietNeed: "Braucht den Akkuschutz mit Steckdose oben.",
+    phase: { quiet: "Ruhezeit: lädt nicht bis {u}", emergency: "Ruhezeit, aber Akku fast leer: lädt bis 20 %", prepare: "Lädt vor der Ruhezeit noch auf", off: "Akkuschutz ist aus", charging: "Lädt bis zur oberen Grenze", discharging: "Läuft auf Akku bis zur unteren Grenze",
              heat: "Zu heiß – lädt erst wieder, wenn der Akku abgekühlt ist", holding: "Wartet", failsafe: "Akkustand unbekannt – zur Sicherheit wird geladen" },
     problem: { switch_unavailable: "Die Steckdose ist gerade nicht erreichbar.",
                on_not_charging: "Die Steckdose ist an, aber das Gerät lädt nicht. Ist es die richtige Steckdose?",
@@ -309,7 +310,8 @@ const TEXT = {
     guardOn: "Enable battery protection", guardEntity: "Plug on the charger", guardSearch: "Search switch (name or ID)",
     guardLow: "Charge from", guardHigh: "Charge up to", guardSave: "Save",
     guardNow: "Battery now", guardSwitch: "Plug",
-    phase: { off: "Battery protection is off", charging: "Charging up to the upper limit", discharging: "Running on battery down to the lower limit",
+    quiet: "Never charge at these times", quietHint: "For example while you sleep. In the two hours before, the device charges up to the upper limit.", quietAdd: "Add time", quietFrom: "from", quietTo: "to", quietSos: "Charge anyway in an emergency", quietSosHint: "At 10 % it charges up to 20 %. Without this the device can switch off: Home Assistant and alarms stop, and the plug has to be switched on by hand.", quietNeed: "Needs battery protection with a plug above.",
+    phase: { quiet: "Quiet time: not charging until {u}", emergency: "Quiet time, but the battery is almost empty: charging to 20 %", prepare: "Charging up before the quiet time", off: "Battery protection is off", charging: "Charging up to the upper limit", discharging: "Running on battery down to the lower limit",
              heat: "Too hot – charging resumes once the battery has cooled down", holding: "Waiting", failsafe: "Battery level unknown – charging to be safe" },
     problem: { switch_unavailable: "The plug cannot be reached right now.",
                on_not_charging: "The plug is on but the device is not charging. Is it the right plug?",
@@ -753,6 +755,13 @@ class HaPocketPanel extends HTMLElement {
             <div class="row"><label for="g-high">${t.guardHigh}</label><span style="flex:none"><input type="number" id="g-high" min="20" max="100" step="5" inputmode="numeric"> %</span></div>
             <div class="row"><span><small id="g-name"></small></span><button class="act" id="g-save">${t.guardSave}</button></div>
             <p class="hint" style="margin:12px 0 0">${t.guardNote}</p>
+            <div class="part">
+            <h3><ha-icon icon="mdi:sleep"></ha-icon>${t.quiet}</h3><p class="hint">${t.quietHint}</p>
+            <p class="bad" id="q-need" hidden>${t.quietNeed}</p>
+            <div id="q-list"></div>
+            <div class="row"><span></span><button class="act ghost" id="q-add">${t.quietAdd}</button></div>
+            <div class="row" id="q-sos-row"><span>${t.quietSos}<small>${t.quietSosHint}</small></span>${sw("q-sos")}</div>
+            </div>
             <datalist id="switches"></datalist>
           </section>
           <section>
@@ -970,6 +979,8 @@ class HaPocketPanel extends HTMLElement {
     this._$("#w-wake").addEventListener("change", (e) => this._wakeCall({ wake: e.target.checked }));
     this._all("input[name=w-sens]").forEach((r) => r.addEventListener("change", () => this._wakeCall({ cutoff: parseFloat(r.value) })));
     this._$("#g-on").addEventListener("change", () => this._guardSave());
+    this._$("#q-sos").addEventListener("change", (e) => this._quietSave({ emergency: e.target.checked }));
+    this._$("#q-add").addEventListener("click", () => this._quietSave({ quiet: [...(this._guard?.quiet || []), { start: "23:00", end: "07:00" }] }));
     this._$("#h-on").addEventListener("change", (e) => this._heatSet({ on: e.target.checked }));
     this._$("#ha-test").addEventListener("click", () => this._haCall({ action: "test" }, this._t.haTested));
     this._$("#ha-stop").addEventListener("click", () => this._haCall({ action: "stop" }, this._t.saved));
@@ -1988,17 +1999,54 @@ class HaPocketPanel extends HTMLElement {
       this._$("#g-entity").value = g.entity || "";
       this._$("#g-low").value = g.low; this._$("#g-high").value = g.high;
       this._guardName();
+      this._quietFill();
     }
+    this._$("#q-need").hidden = !(g.quiet || []).length || (g.enabled && !!g.entity);
     this._$("#g-level").textContent = g.level == null ? "–" : `${g.level} %`;
     this._$("#g-level-s").textContent = `${t.guardNow} · ${g.charging ? t.charging : t.discharging}`;
     this._$("#g-level-ic").firstElementChild.setAttribute("icon", g.charging ? "mdi:battery-charging" : "mdi:battery");
     const sw = g.switch_state;
     this._$("#g-sw").textContent = !g.entity ? "–" : sw === "on" ? t.on : sw === "off" ? t.offS : "?";
     this._$("#g-sw-ic").className = "ic " + (sw === "on" ? "good" : "");
-    this._$("#g-phase").textContent = t.phase[g.phase] || "";
+    this._$("#g-phase").textContent = (t.phase[g.phase] || "").replace("{u}", g.quiet_until || "");
     this._use("guard", g.enabled ? t.on : t.offS, !!g.problem);
     const p = this._$("#g-problem");
     p.hidden = !g.problem; p.textContent = g.problem ? t.problem[g.problem] || g.problem : "";
+  }
+
+  /** Ruhezeiten: je Zeile von–bis, jede Änderung wird gleich gespeichert */
+  _quietFill() {
+    const t = this._t, g = this._guard, list = g.quiet || [], box = this._$("#q-list");
+    this._$("#q-sos").checked = g.emergency !== false;
+    this._$("#q-sos-row").hidden = !list.length;
+    this._$("#q-add").hidden = list.length >= 4;
+    box.replaceChildren(...list.map((q, i) => {
+      const row = Object.assign(document.createElement("div"), { className: "row" + (i ? "" : " first") });
+      const times = document.createElement("span");
+      times.style.cssText = "display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center";
+      for (const [key, label] of [["start", t.quietFrom], ["end", t.quietTo]]) {
+        const input = Object.assign(document.createElement("input"), { type: "time", value: q[key] });
+        input.setAttribute("aria-label", label); input.style.cssText = "font:inherit;padding:6px 8px;width:auto;border:1px solid var(--divider-color);border-radius:10px;background:transparent;color:inherit";
+        input.addEventListener("change", () => {
+          if (!input.value) { input.value = q[key]; return; }
+          this._quietSave({ quiet: list.map((x, n) => (n === i ? { ...x, [key]: input.value.slice(0, 5) } : x)) });
+        });
+        const pair = Object.assign(document.createElement("span"), { textContent: label });
+        pair.style.cssText = "display:inline-flex;gap:6px;align-items:center;white-space:nowrap";
+        pair.append(input); times.append(pair);
+      }
+      const del = Object.assign(document.createElement("button"), { className: "plain", textContent: "✕" });
+      del.setAttribute("aria-label", t.remove);
+      del.addEventListener("click", () => this._quietSave({ quiet: list.filter((_, n) => n !== i) }));
+      row.append(times, del);
+      return row;
+    }));
+  }
+
+  async _quietSave(change) {
+    try { this._guard = await this._hass.callWS({ type: "hapocket/battery/quiet", ...change }); this._toast(this._t.saved); }
+    catch (err) { this._toast(err?.message || this._t.failed); }
+    if (this._guard) { this._quietFill(); this._guardFill(false); }   // nicht die Felder darüber: dort kann Ungespeichertes stehen
   }
 
   // Hitzeschutz: lesen ({}), einstellen ({on})

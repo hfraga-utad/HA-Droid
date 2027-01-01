@@ -394,7 +394,10 @@
     "discharging": "Op batterij tot de ondergrens",
     "heat": "Te heet: het laden gaat verder als de batterij is afgekoeld",
     "holding": "Wacht",
-    "failsafe": "Batterijniveau onbekend: laadt voor de zekerheid"
+    "failsafe": "Batterijniveau onbekend: laadt voor de zekerheid",
+    "quiet": "Rusttijd: laadt niet tot {u}",
+    "emergency": "Rusttijd, maar batterij bijna leeg: laadt tot 20 %",
+    "prepare": "Laadt op vóór de rusttijd"
   },
   "problem": {
     "switch_unavailable": "De stekker is nu niet bereikbaar.",
@@ -521,5 +524,13 @@
     "heat": "{v} wacht: batterij te warm",
     "space": "{v} wacht: 4 GB vrije opslag nodig",
     "failed": "{v} is niet gelukt, volgende poging met de volgende versie"
-  }
+  },
+  "quiet": "Nooit laden op deze tijden",
+  "quietHint": "Bijvoorbeeld terwijl je slaapt. In de twee uur daarvoor laadt het apparaat tot de bovengrens.",
+  "quietAdd": "Tijd toevoegen",
+  "quietFrom": "van",
+  "quietTo": "tot",
+  "quietSos": "In noodgevallen toch laden",
+  "quietSosHint": "Bij 10 % laadt het tot 20 %. Zonder dit kan het apparaat uitgaan: Home Assistant en wekkers stoppen dan, en het stopcontact moet met de hand aan.",
+  "quietNeed": "Vereist de batterijbescherming met stopcontact hierboven."
 }

@@ -10,6 +10,9 @@ Regeln:
 - dazwischen             → bleibt, wie es ist
 - Akkustand unbekannt oder App nicht erreichbar → Steckdose an (lieber laden als leer)
 - Akku zu heiß (Hitzeschutz, heat.py) → Steckdose aus, egal bei welchem Stand, bis er abgekühlt ist
+- Ruhezeiten (z. B. nachts): nie laden, auch wenn der Akkustand unbekannt ist. In den zwei Stunden davor lädt das
+  Gerät bis zur oberen Grenze vor. Ausnahme, abschaltbar: Bei 10 % lädt es bis 20 % – geht das Gerät aus, kann
+  Home Assistant die Steckdose sonst nie wieder einschalten.
 - Ausgeschaltet wird der Akkuschutz mit eingeschalteter Steckdose verlassen.
 
 Passt das Laden nicht zur Steckdose (an, aber es lädt nicht – oder aus, aber es lädt weiter), steht
@@ -24,18 +27,22 @@ import time
 
 from homeassistant.components import persistent_notification
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.util import dt as dt_util
 
 from .const import CONF_BATTERY_GUARD, DOMAIN
 from .heat import STOP_CHARGING, heat_state
 
 _LOGGER = logging.getLogger(__name__)
 
-DEFAULTS = {"enabled": False, "entity": "", "low": 30, "high": 80}
+DEFAULTS = {"enabled": False, "entity": "", "low": 30, "high": 80, "quiet": [], "emergency": True}
 ALLOWED_DOMAINS = ("switch", "light", "input_boolean")
 MISMATCH_AFTER = 300  # s: so lange darf das Laden der Steckdose hinterherhinken
 MIN_SWITCH_GAP = 60   # s: nicht öfter schalten
 UNAVAILABLE_AFTER = 300  # s: kurze Aussetzer und der Start von Home Assistant sind kein Grund zur Warnung
 NOTIFICATION_ID = f"{DOMAIN}_battery_guard"
+PRECHARGE_MIN = 120   # so lange vor einer Ruhezeit wird vorgeladen
+EMERGENCY_ON, EMERGENCY_OFF = 10, 20
+DAY = 24 * 60
 
 # Text der Benachrichtigung je Problem: deutsch, englisch
 MESSAGES = {
@@ -56,6 +63,23 @@ MESSAGES = {
 }
 
 
+def minutes(text: str) -> int:
+    """„23:30“ → Minuten seit Mitternacht."""
+    h, m = text.split(":")
+    return int(h) * 60 + int(m)
+
+
+def quiet_now(quiet: list[dict], now: int) -> str | None:
+    """Ende der laufenden Ruhezeit („07:00“) oder None. Ruhezeiten dürfen über Mitternacht gehen."""
+    running = [q for q in quiet if (now - minutes(q["start"])) % DAY < (minutes(q["end"]) - minutes(q["start"])) % DAY]
+    return max(running, key=lambda q: (minutes(q["end"]) - now) % DAY)["end"] if running else None
+
+
+def quiet_soon(quiet: list[dict], now: int) -> bool:
+    """Beginnt in den nächsten zwei Stunden eine Ruhezeit?"""
+    return any(0 < (minutes(q["start"]) - now) % DAY <= PRECHARGE_MIN for q in quiet)
+
+
 def guard_options(entry) -> dict:
     return {**DEFAULTS, **(entry.options.get(CONF_BATTERY_GUARD) or {})}
 
@@ -71,7 +95,9 @@ class BatteryGuard:
         self._notified: str | None = None    # Problem, zu dem gerade eine Benachrichtigung steht
         self._gone_since: float | None = None  # seit wann die Steckdose nicht erreichbar ist
         self.problem: str | None = None      # Kurzschlüssel für die Seite
-        self.phase = "off"                   # off | charging | discharging | holding | failsafe | heat
+        self.phase = "off"                   # off | charging | discharging | holding | failsafe | heat | quiet | emergency | prepare
+        self.quiet_until: str | None = None  # Ende der laufenden Ruhezeit
+        self._rescue = False                 # Notladung in einer Ruhezeit läuft
         self._hot = False                    # bleibt beim letzten bekannten Stand, wenn die App nicht antwortet
 
     @property
@@ -86,10 +112,15 @@ class BatteryGuard:
             **opts,
             "phase": self.phase,
             "problem": self.problem,
+            "quiet_until": self.quiet_until,
             "switch_state": target.state if target else None,
             "level": data.get("battery_level") if self.coordinator.last_update_success else None,
             "charging": data.get("charging") if self.coordinator.last_update_success else None,
         }
+
+    @callback
+    def async_tick(self, _now=None) -> None:
+        self.async_evaluate()
 
     @callback
     def async_evaluate(self) -> None:
@@ -97,6 +128,7 @@ class BatteryGuard:
         if self.coordinator.last_update_success:
             self._hot = heat_state(self.coordinator.data) in STOP_CHARGING
         opts = self.options
+        self.quiet_until = None
         if not opts["enabled"] or not opts["entity"]:
             if self._was_enabled and opts["entity"]:
                 self._set(opts["entity"], True, force=True)  # beim Abschalten nicht ohne Strom dastehen
@@ -125,10 +157,20 @@ class BatteryGuard:
         charging = data.get("charging") if self.coordinator.last_update_success else None
         is_on = target.state == "on"
 
+        local = dt_util.now()
+        now_min = local.hour * 60 + local.minute
+        self.quiet_until = quiet_now(opts["quiet"], now_min)
+
         if self._hot:
             want, self.phase = False, "heat"
+        elif self.quiet_until:
+            rescue = opts["emergency"] and level is not None and (
+                level <= EMERGENCY_ON or (self._rescue and level < EMERGENCY_OFF))
+            want, self.phase = rescue, "emergency" if rescue else "quiet"
         elif level is None:
             want, self.phase = True, "failsafe"
+        elif quiet_soon(opts["quiet"], now_min) and (level <= opts["high"] - 5 or (is_on and level < opts["high"])):
+            want, self.phase = True, "prepare"
         elif level <= opts["low"]:
             want, self.phase = True, "charging"
         elif level >= opts["high"]:
@@ -137,6 +179,7 @@ class BatteryGuard:
             want = is_on
             self.phase = "charging" if is_on else "discharging"
 
+        self._rescue = self.phase == "emergency"
         if want != self._want:
             self._want, self._want_since = want, time.monotonic()
         if want != is_on:
