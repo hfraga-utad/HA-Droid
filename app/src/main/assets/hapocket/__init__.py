@@ -49,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.25.3"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.25.4"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -891,6 +891,23 @@ async def _ws_heat_alarm(hass: HomeAssistant, connection: websocket_api.ActiveCo
     })
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "hapocket/standby/size",
+    vol.Optional("size"): vol.All(vol.Coerce(int), vol.Range(min=50, max=200)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def _ws_standby_size(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict) -> None:
+    """Größe der Uhr im Standby (% der automatischen Größe) lesen oder setzen."""
+    def view(body: dict) -> dict:
+        return {"size": body.get("standby_size") if isinstance(body, dict) else None}
+
+    if "size" in msg:
+        await _mqtt_call(hass, connection, msg, "POST", "/standby/config", {"size": msg["size"]}, view=view)
+    else:
+        await _mqtt_call(hass, connection, msg, "GET", "/status", view=view)
+
+
 @websocket_api.websocket_command({vol.Required("type"): "hapocket/screen/auto_brightness"})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1090,6 +1107,7 @@ async def _async_register_panel(hass: HomeAssistant) -> None:
         websocket_api.async_register_command(hass, _ws_battery_set)
         websocket_api.async_register_command(hass, _ws_heat)
         websocket_api.async_register_command(hass, _ws_auto_brightness)
+        websocket_api.async_register_command(hass, _ws_standby_size)
         websocket_api.async_register_command(hass, _ws_heat_alarm)
         websocket_api.async_register_command(hass, _ws_wake_get)
         websocket_api.async_register_command(hass, _ws_wake_set)

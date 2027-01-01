@@ -29,7 +29,7 @@ const TEXT = {
     standby: "Standby",
     standbyHint: "Automatisch geht es nur im Panel-Modus der App (Knopf „Panel“), „Jetzt in den Standby“ immer, solange HA-Pocket offen ist. Der Bildschirm wird schwarz und ganz dunkel, bleibt aber wach für Berührungen.",
     auto: "Automatisch in den Standby", after: "… nach Minuten ohne Berührung", style: "Anzeige im Standby",
-    black: "Nur schwarz", clock: "Gedimmte Uhr", date: "Datum unter der Uhr", now: "Jetzt in den Standby", nowFail: "HA-Pocket ist auf dem Gerät gerade nicht offen",
+    black: "Nur schwarz", clock: "Gedimmte Uhr", date: "Datum unter der Uhr", size: "Größe der Uhr", sizeHint: "Datum und Infos wachsen mit. Größer als der Bildschirm wird sie nie.", now: "Jetzt in den Standby", nowFail: "HA-Pocket ist auf dem Gerät gerade nicht offen",
     infos: "Infos unter der Uhr",
     infosHint: "Bis zu drei Einträge. Die Beschriftung ist frei wählbar – ohne Beschriftung steht nur der Wert da.",
     entity: "Eintrag suchen (Name oder ID)", label: "Beschriftung", remove: "Entfernen", unknown: "Diesen Eintrag gibt es nicht",
@@ -186,7 +186,7 @@ const TEXT = {
     standby: "Standby",
     standbyHint: "Automatic standby works in the app's panel mode (button “Panel”). “Standby now” works whenever HA-Pocket is open. The screen turns black and very dim but stays awake for touch.",
     auto: "Go to standby automatically", after: "… after minutes without touch", style: "Standby display",
-    black: "Black only", clock: "Dimmed clock", date: "Date below the clock", now: "Standby now", nowFail: "HA-Pocket is not open on the device right now",
+    black: "Black only", clock: "Dimmed clock", date: "Date below the clock", size: "Clock size", sizeHint: "Date and info lines scale with it. It never gets wider than the screen.", now: "Standby now", nowFail: "HA-Pocket is not open on the device right now",
     infos: "Info below the clock",
     infosHint: "Up to three entities. The label is yours to choose – without a label only the value is shown.",
     entity: "Search entity (name or ID)", label: "Label", remove: "Remove", unknown: "This entity does not exist",
@@ -511,6 +511,7 @@ class HaPocketPanel extends HTMLElement {
               <label><input type="radio" name="style" value="black"><span>${t.black}</span></label>
               <label><input type="radio" name="style" value="clock"><span>${t.clock}</span></label></div></div>
             <div class="row"><span>${t.date}</span>${sw("date")}</div>
+            <div class="row"><label for="size">${t.size} <b id="size-v" style="font-weight:500">100 %</b><br><small>${t.sizeHint}</small></label><input type="range" id="size" min="50" max="200" step="10" value="100"></div>
             <div class="row"><span></span><button class="act" id="now">${t.now}</button></div>
           </section>
           <section>
@@ -822,6 +823,8 @@ class HaPocketPanel extends HTMLElement {
       // Ist die App nicht zu sehen, kann sie nicht in den Standby – das auch sagen
       setTimeout(() => { if (this._state("standby")?.state === "off") this._toast(t.nowFail); }, 2500);
     });
+    this._$("#size").addEventListener("input", () => this._preview());
+    this._$("#size").addEventListener("change", (e) => this._sizeCall({ size: parseInt(e.target.value, 10) }));
     this._$("#bright-auto").addEventListener("click", async () => {
       try { await this._hass.callWS({ type: "hapocket/screen/auto_brightness" }); this._toast(this._t.saved); }
       catch (err) { this._toast(err?.message || this._t.failed); }
@@ -966,6 +969,7 @@ class HaPocketPanel extends HTMLElement {
       this._clockPoll = setInterval(() => { if (this.isConnected) this._remCall({ type: "hapocket/remote/get" }, true); }, 3000);
     }
     if (tab === "display" && this._hass) {
+      this._sizeCall({});
       this._motionCall({ type: "hapocket/motion/get" }, true);
       this._clockPoll = setInterval(() => { if (this.isConnected) this._motionCall({ type: "hapocket/motion/get" }, true); }, 5000);
     }
@@ -2133,8 +2137,25 @@ class HaPocketPanel extends HTMLElement {
     this._toastTimer = setTimeout(() => m.classList.remove("on"), 2200);
   }
 
+  // Größe der Standby-Uhr lesen ({}) oder setzen ({size})
+  async _sizeCall(change) {
+    const el = this._$("#size");
+    try {
+      const r = await this._hass.callWS({ type: "hapocket/standby/size", ...change });
+      el.disabled = r.size == null;                       // ältere App
+      if (r.size != null) el.value = r.size;
+      if (change.size) this._toast(this._t.saved);
+    } catch (err) { if (change.size) this._toast(err?.message || this._t.failed); }
+    this._preview();
+  }
+
   _preview() {
     if (!this._built) return;
+    const size = parseInt(this._$("#size").value, 10) || 100;
+    this._$("#size-v").textContent = `${size} %`;
+    this._$("#pt").style.fontSize = `${0.24 * size}cqh`;
+    this._$("#pd").style.fontSize = `${0.05 * size}cqh`;
+    this._$("#pl").style.fontSize = `${0.046 * size}cqh`;
     const checked = this.shadowRoot.querySelector("input[name=style]:checked");
     const clock = (checked ? checked.value : this._state("standby_style")?.state) !== "black";
     const now = new Date();

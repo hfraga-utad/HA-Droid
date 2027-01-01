@@ -791,9 +791,14 @@ class MainActivity : Activity() {
         val hDp = dm.heightPixels / dp
         // Quer auf kleinen Geräten begrenzt die Höhe: Uhr + Datum + Infos brauchen etwa das 2,3-Fache der Uhr
         val clockDp = minOf(minOf(wDp, hDp) * 0.2f, hDp / (if (lines.isEmpty()) 1.9f else 2.6f)).coerceIn(48f, 130f)
+            .let { auto ->
+                // Gewählte Größe, aber nie breiter oder höher als der Bildschirm („00:00“ ist etwa 2,4-mal so breit wie die Schrift hoch)
+                val fits = minOf(wDp * 0.86f / 2.4f, hDp / (if (lines.isEmpty()) 1.7f else 2.4f))
+                (auto * Screen.standbySize(this) / 100f).coerceAtMost(maxOf(auto, fits))
+            }
         standbyClock.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, clockDp)
-        standbyDate.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, (clockDp * 0.2f).coerceIn(14f, 26f))
-        standbyInfo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, (clockDp * 0.18f).coerceIn(13f, 23f))
+        standbyDate.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, (clockDp * 0.2f).coerceIn(12f, 52f))
+        standbyInfo.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, (clockDp * 0.18f).coerceIn(12f, 46f))
         standbyInfo.maxWidth = (dm.widthPixels - 64 * dp).toInt()
         // Jede Minute ein Stück wandern, damit sich nichts einbrennt
         val m = java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE)
