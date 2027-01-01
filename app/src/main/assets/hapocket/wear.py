@@ -1,9 +1,10 @@
 """Speicher schonen (Ausbauplan Punkt 24): seltener in die Datenbank schreiben, harmlose Meldungen ausblenden.
 
 1. Datenbank: Home Assistant schreibt standardmäßig alle 5 s in seine Datenbank (`recorder: commit_interval`).
-   Ohne configuration.yaml anzufassen stellt die Erweiterung den Takt im laufenden Betrieb um (5/15/30/60 s).
+   Ohne configuration.yaml anzufassen stellt die Erweiterung den Takt im laufenden Betrieb um (5 s bis 5 min).
+   Länger bringt nichts: Alle 5 min rechnet Home Assistant Statistiken und schreibt vorher ohnehin alles.
    Hat jemand `commit_interval` selbst in der configuration.yaml gesetzt (≠ 5), bleibt das unangetastet.
-   Bei einem Absturz gehen höchstens die Werte der letzten Takt-Sekunden verloren.
+   Bei einem Absturz gehen höchstens die Werte seit dem letzten Schreiben verloren.
    Greift auf interne Teile des Recorders zu (`_commit_listener`, `_async_commit`) – fehlen sie in einer
    künftigen HA-Version, passiert nichts (Status „nicht möglich“), HA läuft normal weiter.
 
@@ -25,8 +26,8 @@ from homeassistant.helpers.event import async_call_later, async_track_time_inter
 _LOGGER = logging.getLogger(__name__)
 
 HA_DEFAULT_COMMIT = 5
-COMMIT_CHOICES = (5, 15, 30, 60)
-DEFAULT_COMMIT = 30
+COMMIT_CHOICES = (5, 15, 30, 60, 120, 300)
+DEFAULT_COMMIT = 60
 DEFAULT_QUIET = True
 DATA_ORIG = "hapocket_commit_orig"
 

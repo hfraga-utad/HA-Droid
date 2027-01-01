@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.131
+
+- **Less writing to the storage:** Home Assistant's history is now written every 60 seconds unless you chose something else (before: 30). New choices: 2 and 5 minutes (“Advanced” → “Save storage”). Longer would not help, because Home Assistant writes everything every 5 minutes for its statistics anyway.
+
 ## 0.1.130
 
 - **Delete backups** in the Android settings, tab “Backup”: tap the bin next to a backup. The list now also shows where each one is stored.

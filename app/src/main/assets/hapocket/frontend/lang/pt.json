@@ -427,7 +427,7 @@
   "wear": "Poupar o armazenamento",
   "wearHint": "Escrever menos faz o armazenamento do dispositivo durar mais – importante em dispositivos que funcionam durante anos.",
   "wearCommit": "Gravar a base de dados a cada",
-  "wearCommitHint": "O Home Assistant grava normalmente a cada 5 segundos. Um intervalo maior significa menos escrita; após uma falha, perdem-se no máximo os últimos segundos do histórico.",
+  "wearCommitHint": "O Home Assistant grava normalmente a cada 5 segundos. Um intervalo maior significa menos escrita; após uma falha, só falta no histórico o que veio desde a última gravação. As automações e as configurações não são afetadas.",
   "wearStd": "(predefinido)",
   "wearQuiet": "Ocultar mensagens inofensivas",
   "wearQuietHint": "Mensagens que aparecem sempre no Android sem root e não querem dizer nada.",

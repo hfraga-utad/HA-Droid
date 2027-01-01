@@ -427,7 +427,7 @@
   "wear": "Opslag sparen",
   "wearHint": "Minder schrijven laat de opslag langer meegaan, belangrijk voor apparaten die jarenlang draaien.",
   "wearCommit": "Database opslaan elke",
-  "wearCommitHint": "Home Assistant schrijft normaal elke 5 seconden. Langer betekent minder schrijven; na een crash ontbreken hooguit de laatste seconden van de geschiedenis.",
+  "wearCommitHint": "Home Assistant schrijft normaal elke 5 seconden. Langer betekent minder schrijven; na een crash ontbreekt in de geschiedenis alleen wat er sinds de laatste keer schrijven bij kwam. Automatiseringen en instellingen blijven buiten schot.",
   "wearStd": "(standaard)",
   "wearQuiet": "Onschuldige meldingen verbergen",
   "wearQuietHint": "Meldingen die op Android zonder root altijd verschijnen en niets betekenen.",

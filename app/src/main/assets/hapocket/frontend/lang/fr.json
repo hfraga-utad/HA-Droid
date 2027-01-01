@@ -427,7 +427,7 @@
   "wear": "Ménager le stockage",
   "wearHint": "Écrire moins prolonge la vie du stockage, important pour les appareils qui tournent pendant des années.",
   "wearCommit": "Écrire la base de données toutes les",
-  "wearCommitHint": "Home Assistant écrit normalement toutes les 5 secondes. Plus long signifie moins d’écritures ; après un plantage, il manque au plus les dernières secondes de l’historique.",
+  "wearCommitHint": "Home Assistant écrit normalement toutes les 5 secondes. Un intervalle plus long réduit les écritures ; après un plantage, il ne manque dans l’historique que ce qui a été ajouté depuis la dernière écriture. Les automatisations et les réglages ne sont pas concernés.",
   "wearStd": "(par défaut)",
   "wearQuiet": "Masquer les messages sans importance",
   "wearQuietHint": "Messages qui apparaissent toujours sur Android sans root et ne signifient rien.",

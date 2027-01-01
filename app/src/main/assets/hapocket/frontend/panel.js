@@ -162,7 +162,7 @@ const TEXT = {
     espFlash: "Flashen", espFlashAsk: (n) => `„${n}“ auf den angesteckten ESP32-C6 schreiben? Was bisher darauf war, wird überschrieben.`,
     espFlashing: "Flashen läuft – den Fortschritt zeigt das Protokoll in der HA-Droid-App.",
     wear: "Speicher schonen", wearHint: "Weniger Schreiben verlängert die Lebensdauer des Gerätespeichers – wichtig für Geräte, die jahrelang durchlaufen.",
-    wearCommit: "Datenbank schreiben alle", wearCommitHint: "Home Assistant schreibt normal alle 5 Sekunden. Länger heißt weniger Schreiben; bei einem Absturz fehlen dann höchstens die letzten Sekunden im Verlauf.",
+    wearCommit: "Datenbank schreiben alle", wearCommitHint: "Home Assistant schreibt normal alle 5 Sekunden. Länger heißt weniger Schreiben; bei einem Absturz fehlt im Verlauf höchstens, was seit dem letzten Schreiben dazukam. Automationen und Einstellungen betrifft das nicht.",
     wearStd: "(Standard)", wearQuiet: "Harmlose Meldungen ausblenden", wearQuietHint: "Meldungen, die ohne Root unter Android immer kommen und nichts bedeuten.",
     wearHidden: (n) => `${n} ausgeblendet seit dem Start`,
     wearStates: { warte: "wird gleich übernommen", aktiv: "aktiv", yaml: "in configuration.yaml festgelegt – bleibt so", nicht_moeglich: "bei dieser Home-Assistant-Version nicht möglich" },
@@ -327,7 +327,7 @@ const TEXT = {
     espFlash: "Flash", espFlashAsk: (n) => `Write “${n}” to the connected ESP32-C6? Whatever is on it now will be overwritten.`,
     espFlashing: "Flashing – the HA-Droid app's log shows the progress.",
     wear: "Save storage", wearHint: "Writing less makes the device's storage last longer – important for devices that run for years.",
-    wearCommit: "Write database every", wearCommitHint: "Home Assistant normally writes every 5 seconds. Longer means less writing; after a crash at most the last seconds of history are missing.",
+    wearCommit: "Write database every", wearCommitHint: "Home Assistant normally writes every 5 seconds. Longer means less writing; after a crash, the history only lacks what was added since the last write. Automations and settings are not affected.",
     wearStd: "(default)", wearQuiet: "Hide harmless messages", wearQuietHint: "Messages that always appear on Android without root and mean nothing.",
     wearHidden: (n) => `${n} hidden since start`,
     wearStates: { warte: "applied shortly", aktiv: "active", yaml: "set in configuration.yaml – left as is", nicht_moeglich: "not possible with this Home Assistant version" },
@@ -824,7 +824,7 @@ class HaPocketPanel extends HTMLElement {
             <div class="row first"><span>${t.written}</span><b id="t-wr" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.perDay2}</span><b id="t-wr-d" style="font-weight:500">–</b></div>
             <div class="row"><span>${t.wearCommit}<small id="wr-state"></small></span><div class="choice" id="wr-commit">
-              ${[5, 15, 30, 60].map((v) => `<label><input type="radio" name="wrc" value="${v}"><span>${v} s${v === 5 ? " " + t.wearStd : ""}</span></label>`).join("")}</div></div>
+              ${[5, 15, 30, 60, 120, 300].map((v) => `<label><input type="radio" name="wrc" value="${v}"><span>${v > 60 ? v / 60 + " min" : v + " s"}${v === 60 ? " " + t.wearStd : ""}</span></label>`).join("")}</div></div>
             <p class="hint">${t.wearCommitHint}</p>
             <div class="row"><span>${t.wearQuiet}<small id="wr-hidden"></small></span>${sw("wr-quiet")}</div>
             <p class="hint">${t.wearQuietHint}</p>

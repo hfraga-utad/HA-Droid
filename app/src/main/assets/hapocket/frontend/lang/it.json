@@ -427,7 +427,7 @@
   "wear": "Proteggi la memoria",
   "wearHint": "Scrivere meno fa durare di più la memoria del dispositivo, importante se resta acceso per anni.",
   "wearCommit": "Scrivi il database ogni",
-  "wearCommitHint": "Home Assistant di solito scrive ogni 5 secondi. Un intervallo più lungo riduce le scritture; dopo un arresto anomalo mancano al massimo gli ultimi secondi della cronologia.",
+  "wearCommitHint": "Home Assistant scrive normalmente ogni 5 secondi. Un intervallo più lungo significa meno scritture; dopo un blocco, nella cronologia manca solo ciò che è arrivato dall’ultima scrittura. Automazioni e impostazioni non sono interessate.",
   "wearStd": "(predefinito)",
   "wearQuiet": "Nascondi i messaggi innocui",
   "wearQuietHint": "Messaggi che su Android senza root appaiono sempre e non significano nulla.",
