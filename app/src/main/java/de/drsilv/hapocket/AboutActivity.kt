@@ -54,10 +54,10 @@ class AboutActivity : Activity() {
             16f,
         )
         add(
-            if (de) "Quelltext, Hilfe und Fehler melden: https://github.com/hfraga-utad/HA-Pocket-Plus\n" +
+            if (de) "Quelltext, Hilfe und Fehler melden: https://github.com/hfraga-utad/HA-Droid\n" +
                 "HA-Droid sammelt keine Daten und sendet nichts an uns.\n\n" +
                 "Aufgebaut auf HA-Pocket von DrSilv: https://github.com/DrSilv/HA-Pocket"
-            else "Source code, help and bug reports: https://github.com/hfraga-utad/HA-Pocket-Plus\n" +
+            else "Source code, help and bug reports: https://github.com/hfraga-utad/HA-Droid\n" +
                 "HA-Droid collects no data and sends nothing to us.\n\n" +
                 "Based on HA-Pocket by DrSilv: https://github.com/DrSilv/HA-Pocket",
             15f,

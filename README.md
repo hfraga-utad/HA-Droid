@@ -1,169 +1,175 @@
 <p align="center"><img src="docs/img/banner.svg" alt="HA-Droid – Home Assistant, Zigbee, ESP32-C6, Android" width="100%"></p>
 
-<p align="center"><b>Deutsch</b> · <a href="README.en.md">English</a></p>
-
 # HA-Droid
 
-**Dein altes Handy oder Tablet wird zur Smart-Home-Zentrale.**
-HA-Droid lässt den echten Home-Assistant-Server als normale Android-App laufen – ohne Root, ohne
-Bastelrechner, ohne Kommandozeile. Und mit einem ESP32-C6 für ein paar Euro kommt Zigbee gleich mit.
+**Turn your old phone or tablet into a smart home hub.**
+HA-Droid runs the real Home Assistant server as a normal Android app – no root, no extra computer,
+no command line. Add an ESP32-C6 for a few euros and you get Zigbee as well.
 
-> **Aufgebaut auf [HA-Pocket von DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid ist eine eigenständige Fassung mit eigenem
-> Namen und Aussehen. [Was sie ändert](docs/NEUIGKEITEN.md)
+> **Based on [HA-Pocket by DrSilv](https://github.com/DrSilv/HA-Pocket).** HA-Droid is an independent version with its own
+> name and look. [What it changes](docs/NEUIGKEITEN.md)
 
-> **Inoffizielles Community-Projekt.** HA-Droid steht in keiner Verbindung zu Home Assistant,
-> Nabu Casa oder der Open Home Foundation und wird von ihnen weder unterstützt noch geprüft.
+> **Unofficial community project.** HA-Droid is not affiliated with, endorsed by or sponsored by
+> Home Assistant, Nabu Casa or the Open Home Foundation.
 
-> **Stand: Beta.** Läuft bei uns im Dauerbetrieb, ist aber noch jung. Bitte Backups einrichten.
+> **Status: beta.** The base runs around the clock in the original project. The parts added here are new
+> and have hardly been tested on real phones yet. Please set up backups.
 >
-> **🙋 Tester gesucht!** Probier es aus und sag uns, wie es auf deinem Gerät läuft – mehr dazu [weiter unten](#tester-gesucht--sag-uns-wie-es-bei-dir-läuft).
+> **🙋 Testers wanted!** Try it and tell us how it runs on your device – see [below](#testers-wanted--tell-us-how-it-runs-for-you).
 
 ---
 
-## Die zwei großen Sachen
+## The two big things
 
-### 1. Home Assistant direkt auf Android
+### 1. Home Assistant directly on Android
 
-- **App installieren, „Start“ halten, fertig.** Die App lädt das offizielle Home-Assistant-Image
-  (das gleiche wie für Docker) und richtet alles selbst ein – etwa 4–6 Minuten.
-- **Kein Root, kein Termux, kein Raspberry Pi.**
-- **Bleibt an:** läuft als Dauer-Dienst weiter, auch bei ausgeschaltetem Bildschirm, startet nach
-  einem Geräte-Neustart und nach Abstürzen von selbst wieder.
-- **Updates wie gewohnt:** In Home Assistant erscheint ein Update-Eintrag – antippen, fertig.
-  Deine Einstellungen bleiben erhalten.
+- **Install the app, hold “Start”, done.** The app downloads the official Home Assistant image
+  (the same one used for Docker) and sets everything up by itself – about 4–6 minutes.
+- **No root, no Termux, no Raspberry Pi.**
+- **Stays on:** runs as a foreground service with the screen off, and comes back by itself after a
+  reboot or a crash.
+- **Updates as usual:** an update entry appears in Home Assistant – tap it, done. Your settings
+  are kept.
 
-### 2. Zigbee mit einem ESP32-C6 – flashen direkt aus der App ⚡
+### 2. Zigbee with an ESP32-C6 – flashed straight from the app ⚡
 
-<p align="center"><img src="docs/img/esp32-flash.svg" alt="1: ESP32-C6 per USB-C anstecken. 2: In der App flashen. 3: Abziehen – Zigbee läuft über Bluetooth." width="100%"></p>
+<p align="center"><img src="docs/img/esp32-flash.svg" alt="1: plug the ESP32-C6 into USB-C. 2: flash it in the app. 3: unplug – Zigbee runs over Bluetooth." width="100%"></p>
 
-**Das ist der Teil, auf den wir stolz sind:** Ein ESP32-C6 kostet wenige Euro – und HA-Droid
-macht daraus in etwa 12 Sekunden einen Zigbee-Funkstick. Ohne PC, ohne Flash-Programm, ohne Knöpfe
-am Board zu drücken.
+An ESP32-C6 costs a few euros – and HA-Droid turns it into
+a Zigbee radio in about 12 seconds. No PC, no flashing tool, no buttons to hold on the board.
 
-1. **Anstecken:** ESP32-C6 per USB-C ans Handy oder Tablet.
-2. **Flashen:** In der App auf **„Mehr“ → „Zigbee-Funkstick flashen“** tippen, dann auf **„Flashen“**. Die Firmware steckt schon
-   in der App.
-3. **Abziehen:** Den ESP an irgendein USB-Netzteil hängen – irgendwo in der Wohnung, wo der
-   Zigbee-Empfang gut ist. Er verbindet sich **per Bluetooth** von selbst mit deinem Gerät.
+1. **Plug in:** connect the ESP32-C6 to your phone or tablet with USB-C.
+2. **Flash:** in the app tap **“More” → “Flash Zigbee radio”**, then **“Flash”**. The firmware is already inside the app.
+3. **Unplug:** power the ESP from any USB charger – anywhere in your home where Zigbee reception
+   is good. It connects to your device **over Bluetooth** by itself.
 
-Was dabei im Hintergrund passiert:
+What happens behind the scenes:
 
-- **Verschlüsselt und nur für dein Gerät:** Beim Flashen schreibt die App einen geheimen Schlüssel
-  auf den ESP. Die Bluetooth-Strecke ist damit angemeldet (HMAC-SHA256) und verschlüsselt
-  (AES-256-GCM). Ein fremdes Handy kann sich nicht verbinden.
-- **Kein Kabel im Betrieb:** Der ESP muss nicht am Handy hängen. Im Test lief er 5 Meter entfernt
-  hinter einer Ziegelwand ohne einen Abriss.
-- **Alles dabei:** Zigbee2MQTT und der MQTT-Server Mosquitto werden automatisch mit eingerichtet.
-- **Schnell:** Schalten dauert typischerweise 0,1–0,2 Sekunden.
-- **Nichts wird verbaut:** Der ESP lässt sich jederzeit wieder mit anderer Firmware bespielen.
+- **Encrypted and paired to your device only:** while flashing, the app writes a secret key to the
+  ESP. The Bluetooth link is authenticated (HMAC-SHA256) and encrypted (AES-256-GCM). Another
+  phone cannot connect.
+- **No cable in operation:** the ESP does not need to stay on the phone. In our test it ran 5 m
+  away behind a brick wall without a single dropout.
+- **Everything included:** Zigbee2MQTT and the Mosquitto MQTT broker are set up automatically.
+- **Fast:** switching typically takes 0.1–0.2 seconds.
+- **Nothing is locked:** the ESP can be reflashed with other firmware at any time.
 
-<p align="center"><img src="docs/img/aufbau.svg" alt="Aufbau: Handy mit Home Assistant, Zigbee2MQTT und Mosquitto – per Bluetooth zum ESP32-C6 – per Zigbee zu den Geräten." width="100%"></p>
+<p align="center"><img src="docs/img/aufbau.svg" alt="Architecture: phone with Home Assistant, Zigbee2MQTT and Mosquitto – Bluetooth to the ESP32-C6 – Zigbee to your devices." width="100%"></p>
 
 ---
 
-## Neu: die HA-Droid-Seite in Home Assistant
+## New: the HA-Droid page in Home Assistant
 
-HA-Droid bekommt einen eigenen Platz in der Seitenleiste von Home Assistant. Dort siehst du auf
-einen Blick, wie es dem Gerät geht, und stellst alles ein, was das Tablet an der Wand betrifft.
+HA-Droid gets its own place in the Home Assistant sidebar. It shows how the device is doing at a
+glance and holds every setting for the tablet on your wall.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/seite-uebersicht.jpg" alt="Übersicht: Akku, Akku-Temperatur, freier Speicher, Zigbee-Funkstick, Bildschirm und Updates." width="100%"><br><b>Übersicht</b> – Akku, Speicher, Zigbee-Funkstick und Updates auf einen Blick.</td>
-<td width="50%"><img src="docs/img/seite-display.jpg" alt="Display: Standby mit gedimmter Uhr, Datum und drei eigenen Infos in der Vorschau." width="100%"><br><b>Standby fürs Wandpanel</b> – schwarz und ganz dunkel, Antippen weckt. Wahlweise mit gedimmter Uhr und bis zu drei Infos deiner Wahl.</td>
+<td width="50%"><img src="docs/img/page-overview.jpg" alt="Overview: battery, battery temperature, free storage, Zigbee radio, screen and updates." width="100%"><br><b>Overview</b> – battery, storage, Zigbee radio and updates at a glance.</td>
+<td width="50%"><img src="docs/img/page-display.jpg" alt="Display: standby with dimmed clock, date and three custom values in the preview." width="100%"><br><b>Standby for the wall panel</b> – black and very dim, a tap wakes it. Optionally with a dimmed clock and up to three values of your choice.</td>
 </tr>
 <tr>
-<td><img src="docs/img/seite-akku.jpg" alt="Akkuschutz: Steckdose am Ladegerät wählen, Laden ab 30 Prozent, Laden bis 80 Prozent." width="100%"><br><b>Akkuschutz</b> – eine schaltbare Steckdose am Ladegerät hält den Akku zwischen zwei Grenzen. Ohne eigene Automation.</td>
-<td><img src="docs/img/seite-zigbee-mqtt.jpg" alt="Zigbee und MQTT: Funkstick verbunden, MQTT im Netzwerk mit Adresse und Benutzern." width="100%"><br><b>Zigbee &amp; MQTT</b> – Funkstick-Status und der eingebaute MQTT-Server für andere Geräte im WLAN, nur mit Benutzer und Passwort.</td>
+<td><img src="docs/img/page-battery.jpg" alt="Battery protection: choose the plug on the charger, charge from 30 percent up to 80 percent." width="100%"><br><b>Battery protection</b> – a switchable plug on the charger keeps the battery between two limits. No automation needed.</td>
+<td><img src="docs/img/page-zigbee-mqtt.jpg" alt="Zigbee and MQTT: radio connected, MQTT on the network with address and users." width="100%"><br><b>Zigbee &amp; MQTT</b> – radio status and the built-in MQTT server for other devices on your Wi-Fi, with user and password only.</td>
 </tr>
 </table>
 
-*Die Bilder zeigen Beispieldaten.*
+*The screenshots show sample data.*
 
 ---
 
-## Was noch drin ist
+## What else is inside
 
-- **Sprachassistent mit Weckwort (Beta):** „Hey Jarvis, …“ – das Weckwort erkennt das Gerät selbst, ohne
-  Internet; auch ein eigenes lässt sich hochladen. Die Antwort kommt von der KI deiner Wahl: Google Gemini,
-  OpenAI, Claude, OpenRouter oder Mistral – Schlüssel einfügen, Modell wählen, fertig.
-- **Wandpanel-Modus:** Vollbild ohne Leisten – das Tablet an der Wand zeigt nur dein Dashboard.
-  Bildschirm an/aus, Helligkeit und Standby lassen sich aus Home Assistant steuern.
-- **Eigene Erweiterung in Home Assistant:** wird automatisch entdeckt („Entdeckt: HA-Droid“) und
-  zeigt Akku, Akku-Temperatur, Laden, Zigbee-Verbindung, freien Speicher und Updates.
-- **Backups:** über Home Assistant selbst, zum Beispiel nach OneDrive (nur anmelden).
-- **Erweiterungen aus der Community:** über den in Home Assistant eingebauten Marketplace.
-- **Keine Datensammlung:** HA-Droid sendet nichts an uns.
+- **Voice assistant with wake word (beta):** “Hey Jarvis, …” – the device detects the wake word itself, without
+  internet. Choose from open wake word collections or upload your own.
+- **Local or internet, one switch:** locally, listening and speaking run on the phone and nothing leaves your home. Online,
+  answers come from Google Gemini, OpenAI, Claude, OpenRouter or Mistral with your own key.
+- **Bluetooth sensors through the phone (beta):** thermometers, door and motion sensors that broadcast their values.
+- **Battery and heat protection:** charge only between two limits with a switchable plug. If the battery gets too hot, HA-Droid
+  warns you, stops charging, pauses work and finally sounds an alarm. It does not replace a smoke detector.
+- **Standby clock:** choose its font, size and brightness.
+- **Wall panel mode:** full screen without bars – the tablet on the wall shows just your
+  dashboard. Screen on/off, brightness and standby can be controlled from Home Assistant.
+- **Its own Home Assistant integration:** discovered automatically (“Discovered: HA-Droid”),
+  showing battery, battery temperature, charging, Zigbee link, free storage and updates.
+- **Backups:** through Home Assistant itself, for example to OneDrive (just sign in).
+- **Community extensions:** through the Marketplace built into Home Assistant.
+- **No data collection:** HA-Droid sends nothing to us.
 
-## Was du brauchst
+## What you need
 
 | | |
 |---|---|
-| **Gerät** | Android 8 oder neuer, 64-Bit (arm64), ab 3 GB Arbeitsspeicher |
-| **Speicher** | etwa 3 GB frei |
-| **Für Zigbee** | ein ESP32-C6-Board mit USB-C und ein USB-Netzteil dafür |
-| **Am besten** | das Gerät dauerhaft am Ladegerät |
+| **Device** | Android 8 or newer, 64-bit (arm64), 3 GB RAM or more |
+| **Storage** | about 3 GB free |
+| **For Zigbee** | an ESP32-C6 board with USB-C and a USB charger for it |
+| **Ideally** | keep the device on its charger |
 
-> **Wichtig: Nur 64-Bit-Geräte.** Ältere 32-Bit-Handys (z. B. Samsung Galaxy J5 und viele Geräte bis etwa 2016) werden nicht unterstützt – Android meldet dann nur „App wurde nicht installiert“. Ob dein Gerät passt, siehst du z. B. in der App „CPU-Z“: Unter „Kernel-Architektur“ bzw. „ABI“ muss „arm64-v8a“ stehen.
+> **Important: 64-bit devices only.** Older 32-bit phones (e.g. Samsung Galaxy J5 and many devices up to around 2016) are not supported – Android then just says “App not installed”. To check your device, use an app like “CPU-Z”: under “Kernel architecture” or “ABI” it must say “arm64-v8a”.
 
-> **„App wurde nicht installiert“ auf einem 64-Bit-Gerät?** Meist blockiert Play Protect oder bei Samsung der **Auto Blocker** (Einstellungen → Sicherheit und Datenschutz → Auto Blocker) die Installation. Kurz ausschalten, App installieren, danach wieder einschalten. Details in der [Anleitung](docs/ANLEITUNG.md).
+> **“App not installed” on a 64-bit device?** Usually Play Protect or, on Samsung, **Auto Blocker** (Settings → Security and privacy → Auto Blocker) is blocking the installation. Turn it off briefly, install the app, then turn it back on. Details in the [guide](docs/GUIDE.en.md).
 
-Getestet auf: Motorola moto g05 (Android 15), Redmi Pad 2 (Android 16), ZTE Blade A7 (Android 8.1).
+Tested by the original project on: Motorola moto g05 (Android 15), Redmi Pad 2 (Android 16), ZTE Blade A7 (Android 8.1).
 
-## Tester gesucht – sag uns, wie es bei dir läuft
+## Testers wanted – tell us how it runs for you
 
-HA-Droid ist eine **offene Beta**. Bei uns läuft es stabil, aber bisher nur auf drei Geräten –
-jede Rückmeldung von einem weiteren Handy oder Tablet hilft enorm.
+HA-Droid is an **open beta**. The original project tested the base on three devices – every
+report from another phone or tablet helps a lot.
 
-**Besonders spannend:** Samsung, Google Pixel, Xiaomi, Motorola, Huawei/Honor, Oppo/OnePlus –
-mit Android 11 bis 16. Wer einen **ESP32-C6** herumliegen hat: bitte gleich Zigbee mittesten!
+**Especially interesting:** Samsung, Google Pixel, Xiaomi, Motorola, Huawei/Honor, Oppo/OnePlus –
+running Android 11 to 16. If you have an **ESP32-C6** lying around: please test Zigbee too!
 
-**So gibst du Feedback:** ein [Issue aufmachen](../../issues/new) – auch wenn alles geklappt hat.
-Schreib kurz dazu:
+**How to give feedback:** [open an issue](../../issues/new) – even if everything just worked.
+Please include:
 
-- Gerät und Android-Version
-- Was hat geklappt, was nicht? (Einrichtung, Dauerbetrieb über Nacht, Zigbee, Updates)
-- Bei Problemen: die letzten Zeilen aus dem Protokoll der App
+- Device and Android version
+- What worked and what did not? (setup, running overnight, Zigbee, updates)
+- For problems: the last lines of the app's log
 
-## Loslegen
+## Get started
 
-1. **[HA-Droid.apk herunterladen](../../releases/tag/aktuell)** und installieren.
-2. App öffnen, **„Start“ 3 Sekunden halten**.
-3. Der Willkommens-Bildschirm führt dich durch den Rest.
+1. **[Download HA-Droid.apk](../../releases/tag/aktuell)** and install it.
+2. Open the app and **hold “Start” for 3 seconds**.
+3. The welcome screen walks you through the rest.
 
-Die ausführliche Anleitung mit allen Schritten und Stolpersteinen: **[docs/ANLEITUNG.md](docs/ANLEITUNG.md)**
+The full guide with every step and the usual pitfalls: **[docs/GUIDE.en.md](docs/GUIDE.en.md)**
 
-## Bekannte Grenzen
+The app is in English unless your phone is set to German. The Home Assistant integration follows the
+language set in Home Assistant.
 
-- **Keine Add-ons, kein Supervisor.** HA-Droid entspricht „Home Assistant Container“. Was man
-  sonst als Add-on hätte (Zigbee2MQTT, Mosquitto), bringt die App selbst mit.
-- **Nicht im Play Store.** Die Technik dahinter (ein Linux im App-Ordner) erlaubt Google dort
-  nicht. Beim Installieren warnt Android deshalb vor einer „unbekannten App“.
-- **USB-Zigbee-Sticks** werden nicht unterstützt – dafür ist der ESP32-C6 da.
-- **Bluetooth-Geräte in Home Assistant:** Sensoren, die ihre Werte aussenden, gehen (Beta, standardmäßig aus);
-  Geräte, die eine Verbindung brauchen, nicht.
-- **Ein Handy ist kein Server:** Akku, Hitze und Hersteller-Stromsparfunktionen brauchen etwas
-  Aufmerksamkeit – die Anleitung zeigt, worauf es ankommt.
+## Known limits
 
-## Mitmachen & Hilfe
+- **No add-ons, no Supervisor.** HA-Droid is equivalent to “Home Assistant Container”. What you
+  would otherwise run as add-ons (Zigbee2MQTT, Mosquitto) is built into the app.
+- **Not on the Play Store.** The technique behind it (a Linux inside the app folder) is not
+  allowed there. Android therefore warns about an “unknown app” during installation.
+- **USB Zigbee sticks** are not supported – that is what the ESP32-C6 is for.
+- **Bluetooth devices in Home Assistant:** sensors that broadcast their values work (beta, off by default); devices
+  that need a connection do not.
+- **A phone is not a server:** battery, heat and vendor power saving need a little attention –
+  the guide shows what matters.
 
-- Fehler und Wünsche: **[Issues](../../issues)** – bitte Gerät, Android-Version und das Protokoll
-  aus der App dazuschreiben.
-- Für Entwickler: **[docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)**, Pläne in [ROADMAP.md](ROADMAP.md).
+## Contributing & help
 
-## Lizenz
+- Bugs and wishes: **[Issues](../../issues)** – please include device, Android version and the
+  log from the app.
+- For developers: **[docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)** (in German).
 
-- Eigener Code: **Apache-Lizenz 2.0** (`LICENSE`, `NOTICE`)
-- Firmware in `firmware/`: MIT (Grundlage [esp-coordinator](https://github.com/tostmann/esp-coordinator))
-- Fremde Bestandteile wie proot (GPL-2.0) und talloc (LGPL-3.0) samt Quellcode-Hinweis:
-  [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) – auch in der App unter Hilfe → „Über HA-Droid & Lizenzen“.
+## License
 
-„Home Assistant“ ist eine Marke ihres jeweiligen Inhabers.
+- Our code: **Apache License 2.0** (`LICENSE`, `NOTICE`)
+- Firmware in `firmware/`: MIT (based on [esp-coordinator](https://github.com/tostmann/esp-coordinator))
+- Third-party components such as proot (GPL-2.0) and talloc (LGPL-3.0), including where to get
+  their source: [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md) – also in the app under
+  Help → “About HA-Droid & licenses”.
 
-## Danke an
+“Home Assistant” is a trademark of its respective owner.
+
+## Thanks to
 
 [Home Assistant](https://www.home-assistant.io) · [Zigbee2MQTT](https://www.zigbee2mqtt.io) ·
 [Mosquitto](https://mosquitto.org) · [proot / Termux](https://github.com/termux/proot) ·
-[esp-coordinator](https://github.com/tostmann/esp-coordinator) · und die Vorbilder
+[esp-coordinator](https://github.com/tostmann/esp-coordinator) · and the projects that showed the way:
 [proot-distro](https://github.com/termux/proot-distro),
 [HomeAssistant-Termux](https://github.com/huytungst/HomeAssistant-Termux),
 [Home-Assistant-For-Android](https://github.com/clutchthrower/Home-Assistant-For-Android)

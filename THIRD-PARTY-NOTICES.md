@@ -33,13 +33,13 @@ proot, talloc und libandroid-shmem werden **unverändert** als fertige Pakete au
 und wie sie eingepackt werden (nur Umbenennen und Anpassen der Bibliotheks-Verweise mit `patchelf`).
 Die genauen Paketversionen eines Baus stehen in der App unter `assets/licenses/proot-versions.txt`.
 Der vollständige Quelltext samt Bauanleitung liegt unter den oben genannten Adressen. Wer ihn dort
-nicht bekommt, kann ihn über ein Issue in https://github.com/hfraga-utad/HA-Pocket-Plus anfordern.
+nicht bekommt, kann ihn über ein Issue in https://github.com/hfraga-utad/HA-Droid anfordern.
 
 proot is executed as a separate program; HA-Droid's own code is not linked against it.
 proot, talloc and libandroid-shmem are shipped **unmodified** as built by the Termux project. The
 exact package versions of a build are recorded in `assets/licenses/proot-versions.txt` inside the
 APK. Complete corresponding source code and build recipes are available at the URLs above; if you
-cannot obtain them there, open an issue at https://github.com/hfraga-utad/HA-Pocket-Plus and we will provide
+cannot obtain them there, open an issue at https://github.com/hfraga-utad/HA-Droid and we will provide
 them.
 
 Lizenztexte / license texts: https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt ,

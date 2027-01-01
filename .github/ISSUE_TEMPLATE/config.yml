@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Anleitung / Guide
-    url: https://github.com/hfraga-utad/HA-Pocket-Plus/blob/main/docs/ANLEITUNG.md
-    about: Schritt für Schritt von der Installation bis Zigbee – Step-by-step guide (English version linked inside)
+  - name: Guide
+    url: https://github.com/hfraga-utad/HA-Droid/blob/main/docs/GUIDE.en.md
+    about: Step by step, from installation to Zigbee

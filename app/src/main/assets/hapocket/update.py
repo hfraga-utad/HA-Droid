@@ -92,7 +92,7 @@ class PocketAppUpdate(PocketUpdate):
     _running_key = "app_update_running"
     _attr_supported_features = UpdateEntityFeature.INSTALL | UpdateEntityFeature.PROGRESS
     _attr_title = "HA-Droid App"
-    _attr_release_url = "https://github.com/hfraga-utad/HA-Pocket-Plus/releases/tag/aktuell"
+    _attr_release_url = "https://github.com/hfraga-utad/HA-Droid/releases/tag/aktuell"
 
     @property
     def installed_version(self) -> str | None:

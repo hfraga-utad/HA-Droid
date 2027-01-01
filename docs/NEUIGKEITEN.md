@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.120
+
+- Links in the app and in Home Assistant point to the new project address, github.com/hfraga-utad/HA-Droid. The README is now in English only.
+
 ## 0.1.119
 
 - **New name and look: HA-Droid.** New logo, colours and pictures. The update installs over the old app and keeps all data. Devices and automations in Home Assistant keep their entity names.

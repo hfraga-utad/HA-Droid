@@ -2,7 +2,7 @@
 
 # Guide
 
-[Deutsche Fassung](ANLEITUNG.md) · [Back to the overview](../README.en.md)
+[Deutsche Fassung](ANLEITUNG.md) · [Back to the overview](../README.md)
 
 From installation to your first Zigbee device. Allow about **20 minutes** in total.
 The app follows your phone's language: German on German devices, English everywhere else.
