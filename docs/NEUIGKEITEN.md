@@ -4,6 +4,10 @@ Only what this fork changed. Everything older is part of the original project, [
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.113
+
+- The “Zigbee & MQTT” tab is now called **“Zigbee & Bluetooth”**. MQTT is still on the same page.
+
 ## 0.1.112
 
 - **Louder heat alarm:** the device and the speakers now play a siren instead of the wake-up tone. Android phones also speak the warning at full alarm volume.

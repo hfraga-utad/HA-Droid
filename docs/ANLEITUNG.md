@@ -133,7 +133,7 @@ auf 25. Achtung: Danach müssen alle Zigbee-Geräte neu angelernt werden.
 
 Der mitgelieferte MQTT-Server (Mosquitto) ist normalerweise nur für das Gerät selbst da. Braucht
 ein anderes Gerät im WLAN einen MQTT-Server (zum Beispiel ein Akku-Speicher), dann öffne in Home
-Assistant die Seite **„HA-Pocket“ → „Zigbee & MQTT“** (oder drücke in der App lange auf „Zigbee“):
+Assistant die Seite **„HA-Pocket“ → „Zigbee & Bluetooth“** (oder drücke in der App lange auf „Zigbee“):
 „MQTT im Netzwerk erlauben“ einschalten und einen Benutzer mit Passwort anlegen.
 Der Server ist danach unter der WLAN-Adresse des Geräts auf Port 1883 erreichbar – von außen nur
 mit Benutzer und Passwort. Home Assistant und Zigbee2MQTT im Gerät laufen unverändert weiter.
@@ -260,7 +260,7 @@ schneller. Mit dem Weckwort lässt sich eine laufende Antwort unterbrechen, Anti
 
 ### Bluetooth-Sensoren über das Handy (Beta)
 
-Standardmäßig aus. „HA-Pocket“ → „Zigbee & MQTT“ → **„Sensoren empfangen“** einschalten. Android fragt nach dem Standort,
+Standardmäßig aus. „HA-Pocket“ → „Zigbee & Bluetooth“ → **„Sensoren empfangen“** einschalten. Android fragt nach dem Standort,
 weil es die Bluetooth-Suche dazu zählt: **„Immer zulassen“** wählen und den Standort am Gerät eingeschaltet lassen. Den Standort
 selbst fragt HA-Pocket nie ab. Gefundene Geräte erscheinen unter Einstellungen → Geräte & Dienste.
 

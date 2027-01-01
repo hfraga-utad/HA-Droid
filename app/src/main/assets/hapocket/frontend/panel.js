@@ -1,6 +1,6 @@
 // HA-Pocket: eigene Seite in der Seitenleiste von Home Assistant – die Zentrale für das Gerät, auf dem
 // Home Assistant läuft. Drei Bereiche: Übersicht (Zustand, Updates), Display (Standby, Infos unter der
-// Uhr, Helligkeit), Zigbee & MQTT (Funkstick, MQTT im Netzwerk mit Benutzern).
+// Uhr, Helligkeit), Zigbee & Bluetooth (Funkstick, MQTT im Netzwerk mit Benutzern).
 // Bewusst ohne Bausteine aus dem HA-Frontend, die erst nachgeladen werden müssten – so läuft die Seite
 // mit jeder HA-Version. Farben kommen aus dem Theme, dazu das HA-Pocket-Blau.
 
@@ -16,7 +16,7 @@ const PIPELINE_NAME = "HA-Pocket";
 
 const TEXT = {
   de: {
-    tabs: { overview: "Übersicht", display: "Display", voice: "Sprache", clock: "Wecker", battery: "Akku", zigbee: "Zigbee & MQTT", esphome: "ESPHome", remote: "Fernzugriff", backup: "Backup" },
+    tabs: { overview: "Übersicht", display: "Display", voice: "Sprache", clock: "Wecker", battery: "Akku", zigbee: "Zigbee & Bluetooth", esphome: "ESPHome", remote: "Fernzugriff", backup: "Backup" },
     sub: "Home Assistant auf diesem Gerät",
     ok: "Alles in Ordnung", upd: "Update verfügbar", off: "App antwortet nicht", noStick: "Zigbee-Funkstick getrennt",
     battery: "Akku", charging: "lädt", discharging: "auf Akku", temp: "Akku-Temperatur", free: "Freier Speicher",
@@ -173,7 +173,7 @@ const TEXT = {
     remSafe: "Aus dem Tailnet erreichbar ist nur Home Assistant (mit Anmeldung). MQTT, Zigbee2MQTT und ESPHome bleiben gesperrt.",
   },
   en: {
-    tabs: { overview: "Overview", display: "Display", voice: "Voice", clock: "Alarm & timer", battery: "Battery", zigbee: "Zigbee & MQTT", esphome: "ESPHome", remote: "Remote access", backup: "Backup" },
+    tabs: { overview: "Overview", display: "Display", voice: "Voice", clock: "Alarm & timer", battery: "Battery", zigbee: "Zigbee & Bluetooth", esphome: "ESPHome", remote: "Remote access", backup: "Backup" },
     sub: "Home Assistant on this device",
     ok: "All good", upd: "Update available", off: "App does not answer", noStick: "Zigbee radio disconnected",
     battery: "Battery", charging: "charging", discharging: "on battery", temp: "Battery temperature", free: "Free storage",

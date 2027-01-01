@@ -49,7 +49,7 @@ PLATFORMS = [
     Platform.SWITCH, Platform.NUMBER, Platform.SELECT, Platform.ASSIST_SATELLITE,
     Platform.STT, Platform.TTS,
 ]
-PANEL_VERSION = "0.25.0"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
+PANEL_VERSION = "0.25.1"  # ändert die Adresse von panel.js, damit der Browser eine neue Fassung lädt
 
 
 def standby_options(entry: ConfigEntry) -> dict:
@@ -589,7 +589,7 @@ async def _ws_motion_get(hass: HomeAssistant, connection: websocket_api.ActiveCo
     await _mqtt_call(hass, connection, msg, "GET", "/status", view=_motion_view)
 
 
-# --- Bluetooth-Sensoren über das Handy (Reiter „Zigbee & MQTT“) ------------------------------------------
+# --- Bluetooth-Sensoren über das Handy (Reiter „Zigbee & Bluetooth“) ------------------------------------------
 
 def _ble_view(body: dict) -> dict:
     return body.get("ble", body if "available" in body else {}) if isinstance(body, dict) else {}

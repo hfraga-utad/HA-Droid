@@ -120,7 +120,7 @@ Note that all Zigbee devices must be paired again afterwards.
 
 The bundled MQTT server (Mosquitto) normally serves only the device itself. If another device on
 your Wi-Fi needs an MQTT server (a battery storage unit, for example), open the page
-**“HA-Pocket” → “Zigbee & MQTT”** in Home Assistant (or long-press “Zigbee” in the app): switch on
+**“HA-Pocket” → “Zigbee & Bluetooth”** in Home Assistant (or long-press “Zigbee” in the app): switch on
 “Allow MQTT on the network” and create a user with a password. The server is then
 reachable at the device’s Wi-Fi address on port 1883 – from outside only with user and password.
 Home Assistant and Zigbee2MQTT on the device keep working as before.
@@ -243,7 +243,7 @@ is faster. Saying the wake word interrupts an answer, a tap cancels it.
 
 ### Bluetooth sensors through the phone (beta)
 
-Off by default. Turn on “HA-Pocket” → “Zigbee & MQTT” → **“Receive sensors”**. Android asks for the location because it counts
+Off by default. Turn on “HA-Pocket” → “Zigbee & Bluetooth” → **“Receive sensors”**. Android asks for the location because it counts
 Bluetooth scanning as such: choose **“Allow all the time”** and leave location turned on. HA-Pocket never reads the location
 itself. Devices that are found appear under Settings → Devices & services.
 
