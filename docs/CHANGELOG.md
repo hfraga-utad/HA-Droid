@@ -4,6 +4,10 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.144
+
+- Local speech recognition: a misheard little word between command and device is corrected too, such as “liga ao aquecimento” → “liga o aquecimento”.
+
 ## 0.1.143
 
 - **Local voices answer sooner:** the answer is no longer converted to MP3 first, which took extra time on slower phones. Long answers start with the first sentence while the rest is still being prepared.

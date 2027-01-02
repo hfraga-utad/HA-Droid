@@ -33,3 +33,11 @@ REAL: dict[str, str] = {
     "it": "abbassi abbasso accedi accende accendo accenna accenni accenti acri ala alba alda alfa alia alla alma alta alzi alzo api apr apra apre april apro ari aspri atri attila attira attive attivi attivo aumenti aumento avvio avvisa balza calza capri cattiva chieda chiedi chiodi chiude chiudo chiusa chiusi diminuisce faccenda importa imposte imposti imposto ovvia pari pegni pri segni spegne spengo spenta spinga",
     "nl": "actiever activeert apen dopen fluit hopen kopen lopen ogen opel opent oren oven owen pen poen schakels schakelt schaken shop sluipt sluis smart snuit spuit staart staat stamt stap stapt star stark stars step stip stoep stof stok stom stomp stopt stort strop stuart stuit suit top verhoogd verhoogt verhoor verlaagd verlaagt verlaat verlang",
 }
+# Direkt nach dem Befehl und vor einem Gerät verhört: „liga ao aquecimento“ → „liga o aquecimento“
+SMALL: dict[str, dict[str, str]] = {
+    "en": {"to": "the", "at": "the", "a": "the", "de": "the", "their": "the"},
+    "pt": {"ao": "o", "aos": "os", "à": "a", "às": "as", "ou": "o", "do": "o", "da": "a", "dos": "os", "das": "as", "no": "o", "na": "a", "nos": "os", "nas": "as"},
+    "es": {"al": "el", "del": "el"},
+    "fr": {"au": "le", "aux": "les", "du": "le", "des": "les"},
+    "it": {"al": "il", "allo": "lo", "alla": "la", "ai": "i", "agli": "gli", "alle": "le", "del": "il", "dello": "lo", "della": "la", "dei": "i", "degli": "gli", "delle": "le"},
+}

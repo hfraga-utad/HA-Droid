@@ -11,7 +11,7 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
-from .verbs import NOUNS, REAL, VERBS
+from .verbs import NOUNS, REAL, SMALL, VERBS
 
 MIN_SCORE = 0.76
 MIN_LEAD = 0.05
@@ -111,6 +111,22 @@ def _near(a: str, b: str) -> bool:
         i += 1
     return (a[i + 1 :] == b[i + 1 :] or a[i + 1 :] == b[i:] or a[i:] == b[i + 1 :]
             or (a[i : i + 2] == b[i : i + 2][::-1] and a[i + 2 :] == b[i + 2 :]))
+
+
+def fix_small(text: str, lang: str, names: Iterable[str], protected: Iterable[str] = ()) -> str:
+    """„liga ao aquecimento“ → „liga o aquecimento“: nur zwischen Befehl und Gerät."""
+    lang = lang.split("-")[0].lower()
+    words = text.split()
+    if len(words) < 3 or (new := SMALL.get(lang, {}).get(words[1].casefold())) is None:
+        return text
+    if plain(words[0]) not in {plain(w) for group in VERBS[lang] for w in group.split()}:
+        return text
+    said = f"{plain(' '.join(words[2:]))} "
+    if any(f" {plain(n)} " in f" {said}" for n in protected if plain(n)):
+        return text
+    if not any(said.startswith(f"{k} ") for k in map(plain, (*names, *NOUNS[lang].split())) if k):
+        return text
+    return " ".join([words[0], new, *words[2:]])
 
 
 def fix_verb(text: str, lang: str, names: Iterable[str], protected: Iterable[str] = ()) -> str:
