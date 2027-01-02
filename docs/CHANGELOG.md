@@ -2,7 +2,16 @@
 
 What changed since HA-Droid left the project it is [built on](../README.md#where-it-comes-from).
 
-<!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
+<!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). The version is in version.txt. -->
+
+## 1.0
+
+The first release of HA-Droid: the real Home Assistant server on an Android phone, with a voice assistant that can work without
+internet and without AI. Everything before it was a pre-release.
+
+- **Tested on a Redmi Note 8 Pro:** installing, running Home Assistant, adding devices, and giving spoken commands with local speech recognition.
+- Some parts are still new and not yet tried on a phone. The [README](https://github.com/hfraga-utad/HA-Droid#how-finished-is-it) lists them.
+- HA-Droid 0.1.127 and newer update to 1.0 from within the app, with all settings.
 
 ## 0.1.144
 

@@ -48,8 +48,8 @@
 
 ## Building
 
-- **GitHub Actions** builds firmware and app on every push that touches code and replaces the release “aktuell”.
-- Version = build number + 100. Add a section `## 0.1.N` at the top of `docs/CHANGELOG.md` before pushing. The release shows them all.
+- **GitHub Actions** builds firmware and app on every push that touches code and replaces the pre-release “aktuell”, where the app looks for updates. A version with two parts (1.0, 1.1) also gets its own permanent release `v1.0`, which is never replaced.
+- The version name is in `version.txt`; raise it with every build that users get (1.0.1, 1.0.2 …). The internal number is build number + 100, and updates go by that. Add a section `## <version>` at the top of `docs/CHANGELOG.md` before pushing. The release shows them all.
 - **Locally:** `./scripts/fetch-proot.sh`, `fetch-wakeword.sh`, `fetch-localvoice.sh`, then `gradle assembleDebug` (Gradle 8.14,
   JDK 17+, Android SDK 35). Without the signing key from the GitHub secrets the result cannot be installed over an official version.
 

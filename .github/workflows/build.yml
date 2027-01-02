@@ -125,8 +125,8 @@ jobs:
         run: |
           SHA=$(sha256sum HA-Droid.apk | cut -d" " -f1)
           BUILD=$(( ${{ github.run_number }} + 100 ))   # wie in app/build.gradle.kts
-          printf '{"versionCode":%s,"versionName":"0.1.%s","sha256":"%s","commit":"%s"}\n' \
-            "$BUILD" "$BUILD" "$SHA" "${{ github.sha }}" > latest.json
+          printf '{"versionCode":%s,"versionName":"%s","sha256":"%s","commit":"%s"}\n' \
+            "$BUILD" "$(tr -d ' \r\n' < version.txt)" "$SHA" "${{ github.sha }}" > latest.json
           cat latest.json
 
       # Immer dieselbe Download-Adresse: Release "aktuell" wird bei jedem Bau ersetzt.
@@ -137,9 +137,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          ./scripts/release-notes.sh "0.1.$(( ${{ github.run_number }} + 100 ))" > release-notes.md
+          VERSION="$(tr -d ' \r\n' < version.txt)"
+          ./scripts/release-notes.sh "$VERSION" > release-notes.md
           gh release delete aktuell --yes --cleanup-tag || true
           gh release create aktuell HA-Droid.apk latest.json \
-            --title "HA-Droid 0.1.$(( ${{ github.run_number }} + 100 )) (Beta)" \
+            --title "Update channel: HA-Droid $VERSION" \
             --notes-file release-notes.md \
             --target "${{ github.sha }}" --prerelease
+          # Neue Hauptversion (1.0, 1.1, 2.0 – nicht 1.0.1): zusätzlich ein bleibendes Release. Ein vorhandenes wird nie ersetzt.
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+$ ]] && ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" HA-Droid.apk latest.json \
+              --title "HA-Droid $VERSION" \
+              --notes-file release-notes.md \
+              --target "${{ github.sha }}" --latest
+          fi

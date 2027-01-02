@@ -19,7 +19,7 @@ android {
         // vorher verteilte Versionen gingen bis 0.1.72. Muss zu latest.json im Workflow passen.
         val buildNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "0").toInt() + 100
         versionCode = buildNo
-        versionName = "0.1.$buildNo"
+        versionName = rootProject.file("version.txt").readText().trim()   // versionCode zählt weiter, danach richtet sich das Update
         // Updates der App kommen aus dem Repo, in dem sie gebaut wurde – ein Fork bekommt seine eigenen
         buildConfigField("String", "UPDATE_REPO", "\"${System.getenv("GITHUB_REPOSITORY") ?: "hfraga-utad/HA-Droid"}\"")
         ndk { abiFilters += listOf("arm64-v8a") }

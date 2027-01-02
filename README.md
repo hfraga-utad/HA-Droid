@@ -56,7 +56,8 @@ Say a wake word such as “Hey Jarvis”, and the phone listens and answers. One
 | **Understands** | fixed commands like “turn on the light” | free questions too |
 | **Needs** | one download | an API key |
 
-Local recognition is young and still mishears quite a lot. Wake words come from open collections, or you upload your own.
+Local recognition still mishears now and then. HA-Droid corrects device names and commands that are slightly off, except for
+locks, alarms and gates. Wake words come from open collections, or you upload your own.
 
 ### 🔋 Safe on the charger
 
@@ -102,13 +103,14 @@ The Bluetooth link is encrypted, and the board only talks to the phone that flas
 
 ## How finished is it?
 
-HA-Droid is a **beta**. Please set up backups before you rely on it.
+**1.0 is the first release**, tested on a **Redmi Note 8 Pro**. Some parts are still new, so please set up backups before you rely on it.
 
 | | |
 |---|---|
+| ✅ **Tested on a Redmi Note 8 Pro** | installing, running Home Assistant, adding devices, spoken commands with local speech recognition |
 | ✅ **Tested on devices by the original project** | Home Assistant on Android, Zigbee with the ESP32-C6, updates, backups, alarms, standby |
-| 🟡 **Tried on a phone for the first time** | receiving Bluetooth sensors, the new start screen and settings page, understanding speech |
-| 🧪 **Only tested on a computer so far** | local voice, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, everyday questions by voice, the radio, the setup wizard |
+| 🟡 **Tried on a phone for the first time** | receiving Bluetooth sensors, the new start screen and settings page |
+| 🧪 **Only tested on a computer so far** | the faster spoken answers, heat protection and alarm, the new clock options, restoring backups, choosing the alarm tone, updating Home Assistant at night, times without charging, everyday questions by voice, the radio, the setup wizard |
 
 The original project tested on a Motorola moto g05 (Android 15), a Redmi Pad 2 (Android 16) and a ZTE Blade A7 (Android 8.1).
 
