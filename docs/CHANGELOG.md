@@ -4,6 +4,14 @@ What changed since HA-Droid left the project it is [built on](../README.md#where
 
 <!-- One section per version, newest first. The release shows all of them (scripts/release-notes.sh). Version = build number + 100. -->
 
+## 0.1.143
+
+- **Local voices answer sooner:** the answer is no longer converted to MP3 first, which took extra time on slower phones. Long answers start with the first sentence while the rest is still being prepared.
+- The voice of the device gets ready while you are still speaking, and connects again by itself if Android had closed it.
+- Fixed “tts-not-supported”: switching a local voice or speech recognition on or off now also changes it in the assistant. Assistants that still point to a switched-off voice are repaired when Home Assistant starts.
+- **Misheard commands are corrected** with local speech recognition, without AI: “oiga o aquecimento” becomes “liga o aquecimento”. Only the first word is changed, only if a device, room or something like “lights” follows, and never for locks, alarms and gates.
+- “I didn’t catch that” on the screen now appears in all seven languages.
+
 ## 0.1.142
 
 **Many more things to ask, without AI, in all seven languages:**

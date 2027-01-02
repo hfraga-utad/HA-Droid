@@ -11,6 +11,8 @@ from difflib import SequenceMatcher
 import re
 import unicodedata
 
+from .verbs import NOUNS, REAL, VERBS
+
 MIN_SCORE = 0.76
 MIN_LEAD = 0.05
 MIN_HEAD = 0.6
@@ -98,3 +100,41 @@ def correct(text: str, names: Iterable[str], protected: Iterable[str] = ()) -> s
         return text
     tail = "".join(c for c in words[start + size - 1][-1:] if not c.isalnum())
     return " ".join([*words[:start], known[key] + tail, *words[start + size :]])
+
+
+def _near(a: str, b: str) -> bool:
+    """Ein Buchstabe anders, zu viel, zu wenig, oder zwei vertauscht."""
+    if abs(len(a) - len(b)) > 1:
+        return False
+    i = 0
+    while i < min(len(a), len(b)) and a[i] == b[i]:
+        i += 1
+    return (a[i + 1 :] == b[i + 1 :] or a[i + 1 :] == b[i:] or a[i:] == b[i + 1 :]
+            or (a[i : i + 2] == b[i : i + 2][::-1] and a[i + 2 :] == b[i + 2 :]))
+
+
+def fix_verb(text: str, lang: str, names: Iterable[str], protected: Iterable[str] = ()) -> str:
+    """„oiga o aquecimento“ → „liga o aquecimento“: nur das erste Wort, nur wenn danach etwas Steuerbares kommt."""
+    lang = lang.split("-")[0].lower()
+    words = text.split()
+    if lang not in VERBS or len(words) < 2:
+        return text
+    forms = {plain(w): (w, group) for group in VERBS[lang] for w in group.split()}
+    first, second = plain(words[0]), plain(words[1])
+    if first in forms:
+        return text
+    if len(words) > 2 and first + second in forms:   # „des liga a luz“
+        found, rest = forms[first + second][0], words[2:]
+    else:
+        if len(first) < 3 or " " in first or first in REAL[lang].split():
+            return text
+        near = [forms[k] for k in forms if len(k) >= 4 and _near(first, k)]
+        if len({group for _, group in near}) != 1:
+            return text   # nichts Ähnliches, oder nicht eindeutig
+        found, rest = near[0][0], words[1:]
+    said = f" {plain(' '.join(rest))} "
+    if any(f" {plain(n)} " in said for n in protected if plain(n)):
+        return text
+    if not any(f" {k} " in said for k in map(plain, (*names, *NOUNS[lang].split())) if len(k) > 1):
+        return text
+    return " ".join([found.capitalize() if words[0][:1].isupper() else found, *rest])

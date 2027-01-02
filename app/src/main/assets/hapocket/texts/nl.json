@@ -84,5 +84,7 @@
   "Home Assistant was not updated": "Home Assistant is niet bijgewerkt",
   "Start and end must be different.": "Begin en einde moeten verschillen.",
   "Calendar": "Kalender",
-  "Tasks": "Taken"
+  "Tasks": "Taken",
+  "I didn't catch that.": "Dat heb ik niet verstaan.",
+  "That didn't work just now.": "Dat lukte nu even niet."
 }

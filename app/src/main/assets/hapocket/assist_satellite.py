@@ -19,7 +19,7 @@ import aiohttp
 
 from homeassistant.components import intent
 from homeassistant.components.intent.const import TIMER_DATA
-from homeassistant.components.assist_pipeline import PipelineEvent, PipelineEventType, PipelineStage
+from homeassistant.components.assist_pipeline import PipelineEvent, PipelineEventType, PipelineStage, async_get_pipeline
 from homeassistant.components.assist_satellite import (
     AssistSatelliteAnnouncement,
     AssistSatelliteConfiguration,
@@ -35,6 +35,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import API_URL, DOMAIN, SATELLITE_ID
 from .entity import PocketEntity
+from .lang import tr
 from .link import async_local_session
 
 _LOGGER = logging.getLogger(__name__)
@@ -76,6 +77,15 @@ class PocketSatellite(PocketEntity, AssistSatelliteEntity):
     @property
     def vad_sensitivity_entity_id(self) -> str | None:
         return er.async_get(self.hass).async_get_entity_id(Platform.SELECT, DOMAIN, f"{SATELLITE_ID}-vad_sensitivity")
+
+    @property
+    def tts_options(self) -> dict | None:
+        """Lokale Stimmen liefern WAV: so lassen. Das Umwandeln in MP3 kostet auf dem Handy Sekunden."""
+        try:
+            engine = async_get_pipeline(self.hass, self._resolve_pipeline()).tts_engine
+        except Exception:  # noqa: BLE001 – dann wie von Home Assistant vorgesehen
+            return None
+        return {"preferred_format": "wav"} if self.coordinator.local_voice.part_of(engine) else None
 
     @callback
     def async_get_configuration(self) -> AssistSatelliteConfiguration:
@@ -281,11 +291,10 @@ class PocketSatellite(PocketEntity, AssistSatelliteEntity):
             self.coordinator.voice_last = {**self.coordinator.voice_last, "error": code}
             if self._play_task is None:  # sonst spricht der Assistent die Fehlermeldung schon selbst
                 self._failed = True
-                german = self.hass.config.language.startswith("de")
                 if code in ("stt-no-text-recognized", "stt-stream-failed"):
-                    text = "Das habe ich nicht verstanden." if german else "I didn't catch that."
+                    text = tr(self.hass, "Das habe ich nicht verstanden.", "I didn't catch that.")
                 else:
-                    text = "Das hat gerade nicht geklappt." if german else "That didn't work just now."
+                    text = tr(self.hass, "Das hat gerade nicht geklappt.", "That didn't work just now.")
                 self._fire("/voice/error", {"text": text, "code": f"{code}: {str(data.get('message') or '')[:120]}"})
 
     @callback

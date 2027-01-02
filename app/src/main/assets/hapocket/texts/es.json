@@ -84,5 +84,7 @@
   "Home Assistant was not updated": "Home Assistant no se actualizó",
   "Start and end must be different.": "El inicio y el final deben ser distintos.",
   "Calendar": "Calendario",
-  "Tasks": "Tareas"
+  "Tasks": "Tareas",
+  "I didn't catch that.": "No te he entendido.",
+  "That didn't work just now.": "No ha funcionado esta vez."
 }

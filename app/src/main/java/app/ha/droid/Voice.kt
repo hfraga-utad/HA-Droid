@@ -2,13 +2,18 @@ package app.ha.droid
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.AudioManager
+import android.media.AudioTrack
 import android.media.MediaPlayer
 import android.media.ToneGenerator
 import org.json.JSONObject
+import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -54,6 +59,7 @@ object Voice {
     private val frames = LinkedBlockingQueue<ByteArray>(800)
     private var owner: Any? = null
     private var player: MediaPlayer? = null
+    private var track: AudioTrack? = null
     private var playDone: CountDownLatch? = null
     private var savedVolume = -1
 
@@ -126,6 +132,7 @@ object Voice {
             set(State.LISTENING)
         }
         raiseVolume(ctx)
+        PhoneTts.warm(ctx)
         AppLog.i(if (interrupted) tr("Sprachassistent: unterbrochen – höre neu zu", "Voice assistant: interrupted – listening again") else tr("Sprachassistent: höre zu", "Voice assistant: listening"))
         Screen.wakeAnimation(MAX_LISTEN_MS + MAX_THINK_MS)
         Screen.voiceText()
@@ -212,6 +219,83 @@ object Voice {
         player?.let { try { it.stop() } catch (_: Exception) {}; try { it.release() } catch (_: Exception) {} }
         player = null
         playDone?.countDown()
+        track?.let { try { it.pause(); it.flush() } catch (_: Exception) {} }   // freigeben tut playWav
+        track = null
+    }
+
+    /**
+     * WAV aus Home Assistant schon abspielen, während es noch entsteht (lokale Stimmen, auch ohne bekannte Länge).
+     * true = zu Ende gespielt, false = abgebrochen, null = ging nicht und es war noch nichts zu hören.
+     */
+    private fun playWav(url: String, done: CountDownLatch): Boolean? {
+        var out: AudioTrack? = null
+        var frames = 0L
+        val begun = System.currentTimeMillis()
+        val con = URL(url).openConnection() as HttpURLConnection
+        try {
+            con.connectTimeout = 5_000; con.readTimeout = 90_000
+            if (con.responseCode != 200) return null
+            val inp = DataInputStream(con.inputStream.buffered())
+            fun le(n: Int): Long { var v = 0L; for (i in 0 until n) v = v or (inp.readUnsignedByte().toLong() shl (8 * i)); return v }
+            fun id() = ByteArray(4).also { inp.readFully(it) }.toString(Charsets.US_ASCII)
+            if (id() != "RIFF") return null
+            le(4)
+            if (id() != "WAVE") return null
+            var channels = 0; var rate = 0; var bits = 0; var left: Long
+            while (true) {
+                val name = id(); val size = le(4)
+                if (name == "data") { left = if (size == 0L || size >= 0x7FFFFFFFL) Long.MAX_VALUE else size; break }
+                if (size > 65_536) return null
+                val body = ByteArray((size + size % 2).toInt()).also { inp.readFully(it) }
+                if (name == "fmt " && size >= 16) {
+                    fun u(i: Int) = body[i].toInt() and 0xFF
+                    channels = u(2); rate = u(4) or (u(5) shl 8) or (u(6) shl 16); bits = u(14)
+                }
+            }
+            if (bits != 16 || channels !in 1..2 || rate !in 4_000..96_000) return null
+            val mask = if (channels == 1) AudioFormat.CHANNEL_OUT_MONO else AudioFormat.CHANNEL_OUT_STEREO
+            val frame = channels * 2
+            val min = AudioTrack.getMinBufferSize(rate, mask, AudioFormat.ENCODING_PCM_16BIT)
+            if (min <= 0) return null
+            val t = AudioTrack.Builder()
+                .setAudioAttributes(AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(rate).setChannelMask(mask).build())
+                .setBufferSizeInBytes(maxOf(min * 2, rate / 5 * frame)).setTransferMode(AudioTrack.MODE_STREAM).build()
+            out = t
+            synchronized(lock) { if (done.count == 0L) return false; track = t }
+            t.play()
+            val buf = ByteArray(4096); var have = 0
+            while (left > 0 && done.count > 0) {
+                val n = inp.read(buf, have, minOf((buf.size - have).toLong(), left).toInt())
+                if (n < 0) break
+                left -= n; have += n
+                val use = have - have % frame
+                var at = 0
+                while (at < use && done.count > 0) {
+                    val w = t.write(buf, at, use - at)
+                    if (w < 0) throw IOException("AudioTrack $w")
+                    if (w == 0) Thread.sleep(10)
+                    at += w
+                }
+                if (frames == 0L && use > 0) AppLog.i(tr("Sprachassistent: erster Ton nach ${System.currentTimeMillis() - begun} ms", "Voice assistant: first sound after ${System.currentTimeMillis() - begun} ms"))
+                frames += use / frame
+                System.arraycopy(buf, use, buf, 0, have - use); have -= use
+            }
+            if (done.count == 0L) return false
+            if (frames == 0L) return null
+            t.stop()   // spielt den Rest noch zu Ende
+            val until = System.currentTimeMillis() + 3_000
+            while (done.count > 0 && System.currentTimeMillis() < until && (t.playbackHeadPosition.toLong() and 0xFFFFFFFFL) < frames) Thread.sleep(20)
+            return done.count > 0
+        } catch (e: Exception) {
+            AppLog.i(tr("Sprachassistent: direkte Wiedergabe ging nicht ($e)", "Voice assistant: direct playback did not work ($e)"))
+            return if (frames == 0L && done.count > 0) null else false
+        } finally {
+            synchronized(lock) { if (out != null && track === out) track = null }
+            try { out?.release() } catch (_: Exception) {}
+            con.disconnect()
+        }
     }
 
     /**
@@ -238,7 +322,9 @@ object Voice {
         raiseVolume(ctx)
         AppLog.i(tr("Sprachassistent: spreche", "Voice assistant: speaking"))
         Screen.wakeAnimation(MAX_SPEAK_MS)
-        try {
+        val direct = if (url.startsWith("/api/tts_proxy/") && url.substringBefore('?').endsWith(".wav")) playWav(full, done) else null
+        if (direct != null) ok = direct
+        else if (done.count > 0) try {
             mp.setAudioAttributes(AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
             mp.setDataSource(full)

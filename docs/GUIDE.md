@@ -256,7 +256,8 @@ for “Listens” and “Speaks”, next to the online providers:
 
 It follows the language Home Assistant is set to. If there is nothing for listening or speaking in that language, the page
 says so, and so does Settings → System → Repairs. Name your devices the way you say them (aliases in Home Assistant):
-HA-Droid uses these names to fix slightly misheard ones, except for locks, alarms and gates.
+HA-Droid uses these names to fix slightly misheard ones, except for locks, alarms and gates. With local speech recognition it also fixes a
+misheard command at the start: “swich the lights off” becomes “switch the lights off”.
 
 Simple commands like “turn on the light” are handled by Home Assistant itself without asking the AI – that
 is faster. Saying the wake word interrupts an answer, a tap cancels it.

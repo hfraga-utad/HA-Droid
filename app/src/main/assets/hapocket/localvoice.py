@@ -26,6 +26,7 @@ from typing import Any
 import urllib.request
 import uuid
 
+from homeassistant.components.assist_pipeline import async_get_pipelines, async_update_pipeline
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
 from homeassistant.helpers import entity_registry as er, issue_registry as ir
@@ -38,6 +39,7 @@ _LOGGER = logging.getLogger(__name__)
 ROOT = Path("/localvoice")
 CONF_LOCAL_VOICE = "local_voice"
 STT_PARTS = ("tinyasr", "fastconformer")
+TTS_PARTS = ("piper", "phone")
 PARTS = (*STT_PARTS, "piper", "phone")
 ISSUE = "local_voice_language"
 # Home Assistant nennt nur die Sprache, die Stimmen nennen auch das Land
@@ -123,6 +125,7 @@ class LocalVoice:
         self._ready: set[str] = set()
         self._task: asyncio.Task | None = None
         self._again = False
+        self._picked: dict[str, str] = {}   # gerade eingeschaltet: soll der Assistent nehmen
         self._lock = asyncio.Lock()  # ein Modell zur Zeit, sonst wird der Arbeitsspeicher knapp
 
     # ------------------------------------------------------------ Zustand
@@ -182,6 +185,28 @@ class LocalVoice:
         kind = "stt" if part in STT_PARTS else "tts"
         return er.async_get(self.hass).async_get_entity_id(kind, DOMAIN, f"{DOMAIN}_{kind}_{part}")
 
+    def part_of(self, engine: str | None) -> str | None:
+        """Welcher lokale Teil ist das? None = etwas anderes."""
+        return next((p for p in PARTS if engine and self._entity(p) == engine), None)
+
+    async def _async_follow(self) -> None:
+        """Assistenten, die eine ausgeschaltete lokale Spracherkennung oder Stimme nehmen, auf eine eingeschaltete stellen."""
+        for kind, parts in (("stt", STT_PARTS), ("tts", TTS_PARTS)):
+            picked = self._picked.pop(kind, None)
+            ready = [p for p in parts if self.ready(p) and self._entity(p)]
+            if not ready:
+                continue
+            new = picked if picked in ready else ready[0]
+            for pipeline in list(async_get_pipelines(self.hass)):
+                part = self.part_of(getattr(pipeline, f"{kind}_engine"))
+                if part is None or part == new or (self.enabled(part) and new != picked):
+                    continue
+                lang = getattr(pipeline, f"{kind}_language")
+                change = {f"{kind}_engine": self._entity(new), f"{kind}_language": lang if lang in self.languages else self.languages[-1]}
+                if kind == "tts":
+                    change["tts_voice"] = None
+                await async_update_pipeline(self.hass, pipeline, **change)
+
     def info(self) -> dict:
         offers, data, lang = self.offers(), self.catalog.data, self.language
         sizes = {"phone": 0, "piper": 20}
@@ -237,6 +262,11 @@ class LocalVoice:
             if on and not self.offers()[part]:
                 raise LocalVoiceError(tr(self.hass, "Das gibt es für diese Sprache nicht.", "This is not available for this language."))
             options[part] = on
+            kind = "stt" if part in STT_PARTS else "tts"
+            if on:
+                self._picked[kind] = part
+            elif self._picked.get(kind) == part:
+                del self._picked[kind]
         if voice:
             options["voice"] = voice
         self.hass.config_entries.async_update_entry(self.entry, options={**self.entry.options, CONF_LOCAL_VOICE: options})
@@ -264,6 +294,10 @@ class LocalVoice:
             if not self._again:
                 await self.hass.async_add_executor_job(self._tidy)
                 self.coordinator.async_update_listeners()
+                try:
+                    await self._async_follow()
+                except Exception:  # noqa: BLE001 – dann bleibt der Assistent, wie er ist
+                    _LOGGER.exception("Assistent ließ sich nicht umstellen")
                 return
 
     async def _async_check_phone(self) -> None:

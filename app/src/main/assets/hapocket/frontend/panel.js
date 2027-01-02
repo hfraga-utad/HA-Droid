@@ -1634,7 +1634,8 @@ class HaPocketPanel extends HTMLElement {
   /** Die lokalen Teile, die der Knopf einrichtet: schon Eingeschaltetes zuerst, sonst das Beste für die Sprache. */
   _vmParts() {
     const p = this._lv?.parts || {};
-    const pick = (keys) => keys.find((k) => p[k]?.on && p[k].offered) || keys.find((k) => p[k]?.offered) || null;
+    const used = [this._aiPipe?.stt_engine, this._aiPipe?.tts_engine];
+    const pick = (keys) => keys.find((k) => p[k]?.ready && p[k].entity && used.includes(p[k].entity)) || keys.find((k) => p[k]?.on && p[k].offered) || keys.find((k) => p[k]?.offered) || null;
     return { stt: pick(["fastconformer", "tinyasr"]), tts: pick(["piper", "phone"]) };
   }
 
